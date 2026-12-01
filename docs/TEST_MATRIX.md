@@ -1,0 +1,106 @@
+# Feature และ acceptance test matrix
+
+ข้อกำหนด: [PRD](PRD.md)  
+แผนและรอบส่งมอบ: [Implementation plan](IMPLEMENTATION_PLAN.md)
+
+## วิธีใช้และสถานะ
+
+เอกสารนี้เป็นรายการ test ที่ต้องสร้าง ไม่ใช่รายงานว่าแอปผ่านแล้ว รอบ 0 ตรวจเฉพาะความครบของเอกสาร ทุก product FR/AC ยังเป็น **planned** Counter smoke test เดิมไม่ครอบคลุมข้อกำหนดเหล่านี้
+
+- `planned`: ยังไม่มี test/evidence ที่ยืนยันข้อกำหนด
+- `partial`: มีบางส่วนแล้ว ต้องระบุส่วนที่ผ่านและส่วนที่ยังขาด
+- `passed`: assertions ครบข้อและมีผลตรวจจริง ห้ามใช้เพียงชื่อ test หรือ coverage percentage เป็นหลักฐาน
+- `blocked`: มี test/check แต่รันไม่ได้ ระบุคำสั่ง วันที่ และสาเหตุ ไม่เท่ากับผ่าน
+- `failed`: รันแล้วไม่ผ่าน เก็บ failure และรอบแก้ให้ตรวจสอบได้
+
+ใส่รหัส `ACxx` / `RGxx` ใน test descriptions เพื่อค้นหาได้ เส้นทางในตารางเป็น **planned targets** จนกว่าจะสร้างจริง หลังสร้างให้แทนด้วย paths และ test names จริง พร้อม evidence ของ run ที่เกี่ยวข้อง Test หนึ่งรองรับหลาย AC ได้เมื่อมี assertions ครบ แต่แต่ละ AC ต้องย้อนกลับไปหาหลักฐานได้
+
+ระดับ: **U** = domain/unit, **R** = real SQLite repository, **P** = provider/application, **W** = widget, **I** = device/emulator integration, **D** = device/build acceptance ผล U/R/P/W ไม่แทนผล I/D ที่ข้อกำหนดต้องใช้
+
+## ความครอบคลุมของ feature
+
+| FR | พฤติกรรม | AC ที่เกี่ยวข้อง | รอบ implementation | ระดับที่ต้องมี | สถานะ |
+| --- | --- | --- | --- | --- | --- |
+| FR01 | สรุปรายเดือนและสูตร | AC01, AC03, AC05–AC09, AC18–AC21, AC23, AC27 | 1, 8, 9 | U/P/W/I | planned |
+| FR02 | เงินเดือนและรายรับเฉพาะเดือน | AC02, AC12–AC14, AC20, AC25 | 4–6 | U/R/P/W/I | planned |
+| FR03 | หมวดสองระดับและยอดรวม | AC03, AC04, AC25, AC26 | 3, 7, 8 | U/R/W/I | planned |
+| FR04 | คงที่ แปรผัน ผ่อน ครั้งเดียว | AC04–AC06, AC10, AC11, AC25 | 4, 7 | U/R/P/W/I | planned |
+| FR05 | ประมาณการกับยอดจริง | AC06, AC08, AC09, AC25 | 7–9 | U/R/P/W/I | planned |
+| FR06 | จ่ายเต็มยอด แก้และยกเลิก | AC07–AC09, AC19, AC27 | 9 | U/R/P/W/I | planned |
+| FR07 | รุ่นต้นแบบ ข้อยกเว้น และหยุด | AC10–AC14 | 4–7, 10 | U/R/P/W/I | planned |
+| FR08 | เดือนปัจจุบัน อนาคต และประวัติ | AC01, AC10, AC12–AC14, AC22 | 4, 5, 8, 10 | U/R/W/I | planned |
+| FR09 | กำหนดจ่ายและบิลค้าง | AC14–AC19 | 4, 5, 7–10 | U/R/P/W/I | planned |
+| FR10 | Local/offline persistence และมือถือ | AC10, AC14, AC24, AC27, AC28 | 2 เป็นต้นไป, ตรวจรับ 11 | R/I/D | planned |
+
+## Acceptance scenarios
+
+ทุก scenario ต้องตรวจผลลัพธ์ของ PRD ทั้งข้อ ตารางระบุจุดสำคัญและตำแหน่ง test ที่จะสร้าง การทดสอบหลักของแต่ละ feature อยู่ใน `test/features/<feature>/`; tests ของค่าเงิน/วันที่อยู่ใน `test/core/domain/`; end-to-end อยู่ใน `integration_test/`
+
+| AC | Assertions ที่ต้องมี | Planned target / ระดับ | รอบเจ้าของ → ตรวจครบ | สถานะ |
+| --- | --- | --- | --- | --- |
+| AC01 | ครั้งแรกใช้เดือนปัจจุบัน ยอดห้าช่องเป็นศูนย์ ไม่มีข้อมูลตัวอย่าง และเริ่มเพิ่มข้อมูลได้ | summary + first-launch flow; W/I | 1 → 8, 11 | planned |
+| AC02 | ม.ค.เงินเดือน 30,000 + เพิ่ม 2,000 = 32,000; ก.พ. 30,000 | income; U/R/P/W/I | 6 → 11 | planned |
+| AC03 | อาหารสองหมวดย่อย 4,000 + 2,000 = 6,000 และเดือนนับเพียง 6,000; รวมรายการตรงหมวดใหญ่ด้วย | summary/categories; U/W/I | 8 → 11 | planned |
+| AC04 | บันทึกภาระใต้หมวดใหญ่โดยไม่มีหมวดย่อยได้และรวมยอดถูกต้อง | categories/expenses/summary; R/W/I | 3, 7 → 8, 11 | planned |
+| AC05 | Fixture PRD: รายรับ 32,000 ภาระ 17,500 จ่ายแล้ว 0 ยังต้องจ่าย 17,500 เหลือ 14,500 | summary; U/P/W/I | 8 → 11 | planned |
+| AC06 | ค่าไฟ actual ม.ค. 1,720 ทำให้รวม 17,720 เหลือ 14,280; ก.พ.ยัง estimate 1,500 และป้ายถูกต้อง | expenses/summary; U/R/W/I | 7 → 8, 11 | planned |
+| AC07 | จ่ายค่าเช่า 8,000 + ไฟ 1,720: paid 9,720 unpaid 8,000 total 17,720 | payments/summary; U/R/P/W/I | 9 → 11 | planned |
+| AC08 | จ่ายอาหารจริง 3,800 แทน estimate 4,000 เป็น paid เต็มรายการ ไม่มีค้าง 200 และเดือนไม่เกี่ยวข้องคงเดิม | payments/recurring; U/R/W/I | 9 → 11 | planned |
+| AC09 | ยกเลิกจ่าย actual 1,720: unpaid, actual คงเดิม, payment date ว่าง และสรุปถูกต้อง | payments/summary; U/R/P/W/I | 9 → 11 | planned |
+| AC10 | ผ่อน 2,000 × 6 เริ่ม ม.ค.2027 มี ม.ค.–มิ.ย.รวม 12,000 ไม่มี ก.ค.; เปิดซ้ำ/เปิดใหม่ไม่ซ้ำ | recurring/expenses; U/R/W/I | 4 → 7, 11 | planned |
+| AC11 | รายการครั้งเดียว มี.ค.ไม่เกิดซ้ำ เม.ย.; ทดสอบทั้ง fixed และ variable | recurring/expenses; U/R/W/I | 4 → 7, 11 | planned |
+| AC12 | แก้เฉพาะ มี.ค.เปลี่ยนเพียงเดือนนั้น ไม่เปลี่ยน template/เดือนอื่น; ทดสอบรายรับและภาระ | recurring/income + scope flow; U/R/W/I | 5 → 6, 10, 11 | planned |
+| AC13 | แก้ตั้งแต่ เม.ย.รักษาเดือนก่อนหน้า paid และ monthly overrides รวม actual ที่ยืนยันแล้ว; ทดสอบรายรับ/ภาระ | recurring/income; U/R/W/I | 5 → 6, 10, 11 | planned |
+| AC14 | Stop แล้ว reopen ไม่สร้างใหม่ รักษา paid/overdue และแสดงรายการที่จะนำออกก่อนยืนยัน | recurring + stop flow; U/R/W/I | 5 → 10, 11 | planned |
+| AC15 | วันประจำ 31 ให้ 31 ม.ค., 28 ก.พ., 31 มี.ค.2027 และจำวันต้นฉบับ | calendar/recurring; U/R/W/I | 4 → 7, 8, 11 | planned |
+| AC16 | วันประจำ 29 ให้ 29 ก.พ.2028 ตาม leap year | calendar/recurring; U/R/W/I | 1, 4 → 7, 8, 11 | planned |
+| AC17 | ไม่มีกำหนดยังรวมยอด; ค้างหลังสิ้นเดือนเท่านั้น ไม่ค้างระหว่างเดือน | calendar/recurring/summary; U/R/W/I | 4 → 8, 11 | planned |
+| AC18 | ม.ค.ค้างแสดงแยกใน ก.พ. ระบุอยู่นอกภาระ ก.พ. และเปิดรายการเดิมได้ | summary + overdue flow; U/R/W/I | 8 → 11 | planned |
+| AC19 | จ่ายบิล ม.ค.ใน ก.พ.: payment date ก.พ. แต่ paid/summary เปลี่ยนที่ ม.ค. และหายจากค้าง | payments/summary; U/R/W/I | 9 → 11 | planned |
+| AC20 | เงินเหลือบวก/ลบและรายรับครั้งเดียวไม่ถูกยกเดือนถัดไป | income/summary; U/R/W/I | 6 → 8, 11 | planned |
+| AC21 | รายรับ 10,000 ภาระ 12,000 เหลือ −2,000 พร้อมข้อความภาระเกินรายรับ | summary; U/W/I | 8 → 11 | planned |
+| AC22 | ปัจจุบันถึง +12 เดือนรวม 13 เดือน ปฏิเสธ +13; กลับเดือนปัจจุบัน เปิดประวัติที่มีข้อมูล และสิ้นสุดผ่อนถูกต้อง | recurring/summary; U/R/W/I | 4 → 8, 11 | planned |
+| AC23 | Parse/save/reopen/sum/display 0.10 + 0.20 = 0.30 โดยไม่มี floating-point artifacts | money/summary + persistence flow; U/R/W/I | 1, 2 → 8, 11 | planned |
+| AC24 | ไม่มี network/login: เพิ่มและแก้ทุกชนิดที่เกี่ยวข้อง ปิด process เปิดใหม่แล้วรายการ/สรุป/สถานะยังอยู่ | persistence + offline restart flow; R/I/D | 2 เป็นต้นไป → 11 | planned |
+| AC25 | ช่องเงินว่าง/ติดลบ/>2 decimals, งวดไม่เป็นบวกหรือไม่เป็น integer, หมวดผิด ownership บันทึกไม่ได้ และ error อยู่ใกล้ช่อง | money/categories/income/expenses/payments; U/R/W/I | 1, 3, 6, 7, 9 → 11 | planned |
+| AC26 | Rename ไม่เปลี่ยนเงิน/paid; delete ที่มี children หรือ financial refs ถูกป้องกันและข้อมูลไม่หาย | categories; R/W/I | 3 → 11 | planned |
+| AC27 | แก้จ่ายคำนวณใหม่ถูกต้อง; failure rollback ทุก write, ไม่มี success ก่อนบันทึกจริง และ retry/double-tap ไม่ซ้ำ | persistence/payments + failure flow; R/P/W/I | 2 → 9, 11 | planned |
+| AC28 | เพิ่มรายรับ เพิ่มภาระ ดูสรุป และจ่าย ผ่าน Android จริง พร้อม iOS build และ core-flow results | mobile acceptance; I/D | 11 | planned |
+
+## Regression และข้อกำหนดข้าม feature
+
+รายการนี้ต้องมี tests นอกเหนือจากตัวอย่าง happy path ของ AC หากพบ defect เพิ่ม scenario และ owner ในตารางนี้ด้วย
+
+| รหัส | Scenario และผลที่ต้องตรวจ | ระดับ | รอบเจ้าของ | สถานะ |
+| --- | --- | --- | --- | --- |
+| RG01 | มี.ค.ถูกยกเลิกเฉพาะเดือนแล้ว generation/reopen/template update ไม่สร้างกลับ | U/R/I | 5, 10 | planned |
+| RG02 | เปิดแผนอนาคตไว้ก่อนแก้ template: future ปกติตามรุ่นใหม่ แต่ paid/override คงเดิม | U/R/I | 5 | planned |
+| RG03 | ไม่เคยเปิด ม.ค. แล้วเข้า ก.พ.: บิล ม.ค.ที่ควรเกิดยังตรวจพบเป็น overdue | U/R/I | 4, 8 | planned |
+| RG04 | Generator ถูกเรียกพร้อมกัน/ซ้ำข้าม revision: หนึ่ง occurrence ต่อ template/month ทั้งรายรับและภาระ | R/I | 4, 5 | planned |
+| RG05 | ตั้ง มิ.ย.9,000 แล้วแก้ตั้งแต่ เม.ย.8,500: แทนรุ่นถัดไป มี impact preview และยังรักษา paid/overrides | U/R/W/I | 5, 10 | planned |
+| RG06 | Stop/shorten รักษา overdue/paid ลบเฉพาะรายการที่ยืนยันให้นำออก; งวดใหม่เริ่มนับที่เดือนมีผล | U/R/W/I | 5, 10 | planned |
+| RG07 | วันครบกำหนดวันนี้ยังไม่ overdue; ข้ามวัน/เดือน/ปีแล้วสถานะอัปเดตโดยไม่ต้องเปลี่ยนข้อมูลการเงิน | U/P/W/I | 4, 8 | planned |
+| RG08 | เปลี่ยน timezone ไม่เลื่อน month/due/payment/received dates ที่บันทึก; วันนี้ใช้ local clock | U/R/I | 1, 2, 8, 9 | planned |
+| RG09 | เงินศูนย์ใช้ได้ทั้ง estimate/actual/payment/income; null/ช่องว่างไม่ถูกตีเป็นศูนย์ | U/R/W/I | 1, 6, 7, 9 | planned |
+| RG10 | ยอดรวมสัมพันธ์กันหลัง create/edit/actual/pay/edit-pay/undo/delete/cancel และไม่บวก subtotal ซ้ำ | U/R/P/I | 8, 9, 10 | planned |
+| RG11 | จ่ายล่วงหน้าเปลี่ยนยอดเฉพาะเดือนของภาระ และไม่เปลี่ยนเดือนของ payment date | U/R/W/I | 9 | planned |
+| RG12 | ลบ one-off paid มีคำเตือน ยอดเปลี่ยนหลัง transaction สำเร็จเท่านั้น; failure ไม่ลบครึ่งชุด | R/W/I | 7, 9 | planned |
+| RG13 | Form validation/failure คงข้อมูล ไม่มี false success ป้องกัน duplicate submit และ back แบบ unsaved มี confirmation | P/W/I | ทุก feature ที่มีฟอร์ม | planned |
+| RG14 | Income received date อยู่ในเดือนที่เลือก; เปลี่ยนหมวดใหญ่ล้าง/ปฏิเสธหมวดย่อยเดิมที่ไม่ตรง | U/R/W/I | 3, 6, 7 | planned |
+| RG15 | ชื่อไทย/ตัวอักษรระบบใหญ่ไม่ overflow; paid/unpaid/overdue/estimate มีข้อความ ไม่พึ่งสีอย่างเดียว | W/I/D | ทุก feature UI, 11 | planned |
+| RG16 | ทุก schema upgrade ที่รองรับคง IDs/versions/overrides/cancellations/actuals/payment dates และสรุปเดิม | R/I | ทุก schema change, 11 | planned |
+| RG17 | Coverage gate นับ source ที่ไม่มี coverage, แยก threshold 95/85, boundary ผ่าน/ตก และยกเว้น generated เท่านั้น | U | 1 | planned |
+| RG18 | Unit/widget tests แยก clock/container/database/fixtures ไม่มีการพึ่งลำดับหรือ network | U/R/P/W | ทุกรอบ code | planned |
+
+## หลักฐานการตรวจ
+
+| ขอบเขต | คำสั่ง/วิธี | ผล | หมายเหตุ |
+| --- | --- | --- | --- |
+| Baseline ก่อน implementation | SDK Flutter 3.47.5: `flutter test --no-pub` | blocked | ช่วงวางแผน 1 ธ.ค.2026 เขียน engine cache นอก writable workspace ไม่ได้ ยังไม่ถึงการรัน test |
+| รอบ 0: เอกสาร — 1 ธ.ค.2026 | Python 3 standard library ตรวจเทียบ identifiers กับ PRD, สถานะ, ลิงก์ภายใน, จำนวนคอลัมน์ตาราง, รอบและ commit messages | passed | ครบ 10 FR, 28 AC, 18 regression scenarios, 12 รอบ (0–11), ลิงก์ภายใน 11 จุด; product FR/AC ทุกข้อยัง planned |
+| รอบ 0: รักษาข้อมูลเดิม — 1 ธ.ค.2026 | SHA-256 ของ PRD ก่อน/หลัง และตรวจ README diff | passed | PRD คงเดิม: `f65ee81418c5daed66cd6a7ffa34afc3bbf041ac686f6bc3e4c765d69fcb8453`; README คงส่วนเดิมและเพิ่มเฉพาะทางเข้าเอกสาร |
+| รอบ 0: tracked diff — 1 ธ.ค.2026 | `git diff --check` | passed | ตรวจ tracked diff เท่านั้น; เอกสารใหม่ตรวจลิงก์/ตาราง/identifiers แยกตามรายการด้านบน ไม่มี application code เปลี่ยน จึงไม่รัน application tests ในรอบเอกสาร |
+
+เมื่อส่งมอบแต่ละรอบให้เพิ่มวันที่ SDK/อุปกรณ์ คำสั่ง test cases ผล จำนวน tests และ coverage ที่ตรวจได้จริง สำหรับอุปกรณ์จริงบันทึก OS/device และขั้นตอนโดยไม่ใส่ข้อมูลการเงินจริง
+
+Round 0 documentation checks ไม่เปลี่ยน product FR/AC เป็น passed ผลตรวจเอกสารให้รายงานแยกจาก application test results

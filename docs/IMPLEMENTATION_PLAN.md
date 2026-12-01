@@ -1,0 +1,116 @@
+# แผน implementation
+
+วันที่: 1 ธันวาคม 2026  
+ข้อกำหนด: [PRD](PRD.md)  
+การตรวจรับ: [Test matrix](TEST_MATRIX.md)
+
+## เป้าหมายและสถานะเริ่มต้น
+
+พัฒนา MVP ให้ครบ FR01–FR10 และผ่าน AC01–AC28 ทุก feature ส่งพร้อม test ในรอบเดียวกัน แบ่งส่งมอบทีละรอบ โดยผู้ใช้เป็นคน stage, commit และ push แล้วสั่งเริ่มรอบถัดไป
+
+สถานะเริ่มต้นเป็น Flutter counter scaffold มี counter smoke test ยังไม่มีระบบธุรกิจหรือ persistence ใช้ Flutter 3.47.5 / Dart 3.13.4 ตาม SDK ที่โปรเจกต์อ้างอิง ปัจจุบัน Flutter ไม่อยู่ใน PATH; SDK ที่พบคือ `/Users/paranyu.l/fvm/versions/3.47.5` ให้ใช้ SDK รุ่นเดียวกันใน local และ CI โดยไม่ฝัง absolute path นี้ลงในเครื่องมือที่แชร์
+
+ก่อนรอบ 0 มี README ที่ผู้ใช้แก้ไว้และ PRD ที่ยัง untracked ต้องรักษาเนื้อหาเดิมและรวมในชุดเอกสารที่ผู้ใช้ตรวจเพื่อ commit
+
+## สถาปัตยกรรมและ interfaces
+
+- ใช้ Drift/SQLite สำหรับข้อมูลในเครื่อง และ Riverpod แบบไม่ใช้ code generation สำหรับ state/DI เลือก dependency รุ่น stable ที่รองรับ SDK นี้และ commit lockfile ใช้ Drift code generation พร้อมเก็บ generated files และ schema snapshots ใน Git
+- จัด `lib/core/` สำหรับชนิดข้อมูลและฐานข้อมูลร่วม และ `lib/features/` สำหรับ categories, income, expenses, recurring, summary และ payments แยก domain, application, data และ presentation ตามความจำเป็น UI ไม่เรียก SQL โดยตรง
+- `Money` เก็บจำนวนเต็มสตางค์ แปลงจากข้อความที่ตรวจแล้ว แสดงเงินบาทสองตำแหน่ง แยกศูนย์จากค่าที่ไม่ได้กรอก และไม่ใช้ floating point คำนวณเงิน
+- `YearMonth` และ `LocalDate` เก็บค่าปฏิทินที่ไม่เลื่อนเมื่อเปลี่ยน timezone; `Clock` ให้วันที่ท้องถิ่นและแทนค่าใน tests ได้ หน้าจอใช้ชื่อเดือนภาษาไทยและปี ค.ศ. ตามตัวอย่าง PRD
+- Repository interfaces รองรับหมวด รายรับ ภาระ รายการประจำ และการจ่าย ส่วน application/use cases จัดการ validation, transactions, generation, scoped edits และ impact preview
+- Riverpod อ่านสถานะจาก repositories และแสดง loading/error/success อัปเดตหน้าสรุปหลัง transaction สำเร็จ ทดสอบแต่ละ provider ด้วย container ใหม่
+
+## ฐานข้อมูลและกฎธุรกิจ
+
+### ข้อมูลและความคงทน
+
+- เก็บหมวดสองระดับ ต้นแบบรายรับ/ภาระ รุ่นต้นแบบที่มีช่วงเดือน รายการรายเดือน ข้อยกเว้นเฉพาะเดือน และการยกเลิกเฉพาะเดือน
+- เก็บ snapshot ของรายการรายเดือนแยกจากต้นแบบ พร้อมระบุ explicit override การยืนยันยอดจริงเป็น override แม้ยังไม่จ่าย
+- บังคับ unique ที่ต้นแบบ + เดือน ไม่ใช่รุ่นต้นแบบ + เดือน เพื่อไม่สร้างซ้ำเมื่อเปลี่ยนรุ่น รายการครั้งเดียวมี ID ของตัวเอง
+- เก็บ actual amount, payment status และ payment date ให้สัมพันธ์กัน รายการจ่ายแล้วต้องมี actual amount และวันที่จ่าย เมื่อยกเลิกจ่ายคง actual amount และล้างวันที่
+- ไม่เก็บยอดสรุปซ้ำกับรายการต้นทาง ใช้ transactions สำหรับการจ่าย การแก้ต้นแบบ และการเปลี่ยนข้อมูลที่เกี่ยวข้อง เปิด foreign-key enforcement และห้าม cascade ลบข้อมูลการเงินผ่านการลบหมวด
+- ตั้ง schema version และ snapshots ตั้งแต่ฐานข้อมูลรุ่นแรก ทุก schema change มี migration และตรวจข้อมูลเดิมจากทุกรุ่นที่รองรับ
+
+### การสร้างแผนและแก้ประวัติ
+
+- ใช้ recurrence engine ร่วมสำหรับเงินเดือนและภาระ แยกกฎประเภทเงินได้/ภาระออกจากกฎเดือนและรุ่นที่มีผล
+- เติมรายการที่ขาดตั้งแต่เดือนเริ่มจนถึงช่วงที่ต้องใช้งาน รวมเดือนก่อนหน้าที่ไม่เคยเปิด เพื่อให้บิลค้างไม่หาย การเปิดซ้ำหรือเรียกพร้อมกันต้องได้หนึ่งรายการต่อ template/month
+- การเปิดดูอนาคตไม่ตรึงรายการจนเปลี่ยนต้นแบบไม่ได้ รายการที่ยังไม่มี override และยังไม่จ่ายต้องตามรุ่นต้นแบบที่มีผล
+- แก้เฉพาะเดือนโดยไม่เปลี่ยนต้นแบบ การแก้ตั้งแต่เดือนที่เลือกต้องรักษาเดือนก่อนหน้า รายการจ่ายแล้ว และ monthly overrides
+- การแก้ตั้งแต่เดือนที่เลือกแทนรุ่นต้นแบบที่เคยตั้งล่วงหน้าตั้งแต่เดือนนั้นทั้งหมด หลังแสดงผลกระทบก่อนยืนยัน เช่น ตั้งมิถุนายน 9,000 แล้วแก้ตั้งแต่เมษายน 8,500 จะใช้ 8,500 ต่อไป โดยไม่เขียนทับรายการที่ต้องรักษา
+- การหยุด/ย่องวดแสดงรายการที่จะนำออกก่อนยืนยันและรักษารายการจ่ายแล้วหรือค้างจ่าย จำนวนงวดใหม่เริ่มนับที่เดือนมีผล
+- การยกเลิกเฉพาะเดือนต้องคง tombstone หลังเปิดแอปใหม่ การลบรายการครั้งเดียวที่จ่ายแล้วต้องเตือนว่ายอดสรุปจะเปลี่ยน
+- วันประจำ 29–31 ใช้วันสุดท้ายของเดือนสั้นโดยจำวันเดิมไว้ งวดที่ค้างไม่เลื่อนหรือขยายตารางผ่อน
+
+### ยอดสรุปและการจ่าย
+
+- ใช้ยอดจ่ายจริงก่อน ตามด้วยยอดจริงที่ยังไม่จ่าย แล้วจึงยอดคงที่/งวด/ประมาณการตามประเภท รักษา `ภาระรวม = จ่ายแล้ว + ยังต้องจ่าย`
+- หมวดใหญ่รวมรายการโดยตรงและรายการในหมวดย่อย แต่ยอดทั้งเดือนนับแต่ละรายการครั้งเดียว
+- การจ่ายหนึ่งครั้งชำระเต็มรายการด้วยจำนวนเงินจริงที่ยืนยัน ไม่มีเศษค้างจากส่วนต่างประมาณการ แก้/ยกเลิกการจ่ายกระทบเฉพาะเดือนของรายการ
+- ใช้วันที่จริงของอุปกรณ์ตัดสินค้างจ่าย วันที่ครบกำหนดวันนี้ยังไม่ค้าง หากไม่มีกำหนดให้ค้างหลังสิ้นเดือน
+- บิลค้างอยู่เดือนเดิม แสดงยอดและรายการค้างจากเดือนก่อนในส่วนแยก ไม่รวมในภาระเดือนที่กำลังดู การจ่ายข้ามเดือนหรือล่วงหน้าปรับสรุปตามเดือนของภาระ
+- ไม่ยกยอดเงินเหลือบวกหรือลบเป็นรายรับหรือภาระเดือนถัดไป เงินเหลือติดลบแสดงตามจริงพร้อมข้อความภาระเกินรายรับ
+
+## หน้าจอและสถานะ
+
+ใช้ Material 3 ภาษาไทย/THB หน้าแรกคือสรุปรายเดือน มีเดือนปัจจุบัน อีก 12 เดือน ประวัติที่มีข้อมูล และปุ่มกลับเดือนปัจจุบัน เชื่อมไปหน้ารายรับ หมวดหมู่ รายการประจำ แบบฟอร์มภาระ และรายละเอียด/การจ่าย
+
+หน้าสรุปมียอดห้าช่อง หมวดที่ขยายได้ ป้ายประมาณการแยกจากสถานะจ่าย ลำดับงวด วันครบกำหนด และบิลค้างที่กลับไปรายการเดิมได้ หน้าผ่อนแสดงเดือนสุดท้ายก่อนบันทึก ทุก confirmation ใช้ชื่อเดือนจริงที่เลือก
+
+ทุกแบบฟอร์มตรวจข้อมูลใกล้ช่อง เก็บค่าที่กรอกเมื่อบันทึกล้มเหลว ป้องกันแตะบันทึกซ้ำ และเตือนเมื่อจะทิ้งการแก้ไข สถานะมีข้อความกำกับ รองรับขนาดตัวอักษรระบบขนาดใหญ่ ครั้งแรกไม่มีข้อมูลการเงินตัวอย่าง
+
+## รอบส่งมอบ
+
+รอบปัจจุบัน: **0 — เอกสารและข้อตกลงการทำงาน** ผ่านการตรวจเอกสารและรอผู้ใช้ commit/push ก่อนเริ่มรอบ 1 ไม่มี product AC ที่ผ่านจากงานเอกสารนี้ ดูหลักฐานใน test matrix
+
+| รอบ | Commit message ที่เสนอ | งานและ test ในรอบเดียวกัน | AC หลัก |
+| --- | --- | --- | --- |
+| 0 | `docs: define implementation and testing contract` | เก็บ PRD/README เพิ่มแผน test matrix และ AGENTS ตรวจความครบของ FR/AC, ลิงก์ และการรักษา PRD | ตรวจเอกสารเท่านั้น |
+| 1 | `build: establish app foundation and quality gates` | โครงชั้นโปรแกรม Riverpod ภาษาไทย Money/YearMonth/LocalDate/Clock หน้าเริ่มต้นยอดศูนย์ และ CI; test ศูนย์/สตางค์/ข้อมูลผิด ข้ามปี leap year และ coverage checker | AC01, AC23, AC25 บางส่วน |
+| 2 | `feat: add transactional local persistence` | Drift schema/repositories/constraints/snapshots; test real SQLite, file reopen, rollback, FK, unique และ migration เมื่อมีรุ่นก่อนหน้า | AC24, AC27 ส่วนข้อมูล |
+| 3 | `feat: manage two-level categories` | หมวด CRUD และตัวเลือกหมวดร่วม; test ownership, ระดับที่สาม, rename ไม่เปลี่ยนเงิน, delete ที่มีอ้างอิง | AC04, AC25, AC26 |
+| 4 | `feat: generate recurring monthly plans` | Engine เงินเดือน บิล ครั้งเดียว ผ่อน และ due date; test งวด/ยอดรวม เปิดซ้ำ concurrency เดือนสั้น ค้างไม่เลื่อนงวด และเดือนที่ไม่เคยเปิด | AC10, AC11, AC15–AC17, AC22 |
+| 5 | `feat: preserve history across recurring changes` | Scoped-edit/stop/shorten/cancel use cases และ impact preview; test ประวัติ paid/override/overdue, เปิดอนาคตก่อนแก้, แทนแผนรุ่นถัดไป และ tombstone | AC12–AC14 |
+| 6 | `feat: manage salary and monthly income` | หน้ารายรับประจำ/ครั้งเดียวและ scoped edits; test 30,000 + 2,000 เฉพาะเดือน วันที่รับเงิน validation persistence/failure | AC02, AC12–AC14, AC20, AC25 |
+| 7 | `feat: manage expense types and actual amounts` | แบบฟอร์มภาระครบประเภท รายละเอียด หมายเหตุ ยอดจริง ลบครั้งเดียว และ preview งวดสุดท้าย; test validation, actual zero, isolation รายเดือน และ confirmation | AC04, AC06, AC10, AC11, AC25 |
+| 8 | `feat: show monthly summaries and overdue bills` | สรุปห้าช่อง หมวด ป้ายประมาณการ ตัวเลือกเดือน ประวัติ และบิลค้าง; test ชุด PRD ไม่บวกซ้ำ ติดลบ ไม่ยกยอด และขอบเขตเดือน | AC01, AC03, AC05, AC06, AC17, AC18, AC20–AC22 |
+| 9 | `feat: record and revise full payments` | จ่าย/แก้/ยกเลิก พร้อมสรุปและบิลค้าง; test ตัวเลข PRD ข้ามเดือน/ล่วงหน้า ศูนย์ แตะซ้ำ rollback และ success หลังบันทึก | AC07–AC09, AC19, AC27 |
+| 10 | `feat: manage recurring schedules in the app` | หน้ารายการประจำและ UI scoped edits/stop/shorten; widget/integration tests ของ impact confirmation เดือนจริง ยกเลิกเฉพาะเดือน และแผนล่วงหน้า | AC12–AC14 |
+| 11 | `test: verify complete offline mobile acceptance` | ตรวจ E2E ทั้งหมด ออฟไลน์ process restart upgrade Android จริง iOS build/core flows; แก้บั๊กพร้อม regression tests | AC01–AC28 เน้น AC24, AC28 |
+
+รอบ 11 ตรวจการทำงานร่วมกันและอุปกรณ์จริง Tests ของ feature ต้องมีและผ่านตั้งแต่รอบที่เพิ่ม feature ไม่รอรอบ 11 หาก AC ยังครอบคลุมเพียงบางส่วนให้คงสถานะ partial จนมีผลครบทั้งข้อ
+
+## Test strategy และ quality gates
+
+- Unit: เงิน validation ปฏิทิน สูตรรวม การจัดหมวด recurrence/history และ invariants ใช้วันที่คงที่และข้อมูลหลายชุดที่ทำซ้ำได้
+- Repository: real SQLite ทั้ง memory และไฟล์ชั่วคราว ตรวจ constraints/transactions/reopen/migrations ใช้ฐานข้อมูลใหม่ต่อ test
+- Provider/application: container ใหม่ต่อ test แทน clock/repository ตาม boundary ตรวจ loading/error/success และการอัปเดตหลัง transaction
+- Widget: interactions validation confirmations estimates/payment labels empty/error states form retention unsaved navigation และ large text
+- Integration: UI จริง + database จริง เพิ่มรายรับ/หมวด/ภาระ ดูสรุป จ่าย แก้/หยุด และเปิดใช้ต่อ Fixture เป็นข้อมูลทดสอบ ไม่ใช้ข้อมูลการเงินจริง
+- ทุก bug fix เพิ่ม regression test ที่แสดง failure เดิมได้ก่อนแก้
+
+ตั้งแต่รอบ 1 ต้องมีคำสั่ง verification เดียวที่ local และ CI ใช้ร่วมกันสำหรับ format check, `flutter analyze`, `flutter test --coverage` และ coverage enforcement; รัน integration ที่ได้รับผลกระทบด้วย ทุก push/PR รัน suite เต็มพร้อม Android/iOS build และ integration ของ flows ที่มีแล้ว
+
+Line coverage ขั้นต่ำ 95% สำหรับ domain/application และ core money/calendar; 85% สำหรับ handwritten production Dart ทั้งหมด รวมไฟล์ที่ไม่มี coverage ด้วย ยกเว้นเฉพาะ generated files ไม่ยกเว้น handwritten bootstrap/UI/migrations ทดสอบ coverage checker เรื่อง missing file, threshold boundary และ exclusion policy ห้าม skip tests หรือลด threshold เพื่อให้ผ่าน
+
+Critical branches ด้านเงิน ประวัติ วัน และ rollback ต้องมี explicit assertions แม้ coverage ผ่าน Migration ทุกครั้งตรวจ schema และ data preservation จากทุกรุ่นที่รองรับ รุ่นแรกตรวจ fresh schema/reopen และเก็บ snapshot จริง ไม่สร้าง migration สมมติเพื่ออ้างว่าผ่าน
+
+ก่อนระบุว่าพร้อมทั้งสองระบบต้องมี Android จริงและ iOS build/core-flow evidence การปิด process/เปิดใหม่และ offline acceptance ต้องไม่ล้างข้อมูลหรือติดตั้งใหม่ระหว่างขั้นที่พิสูจน์ persistence
+
+## ขั้นตอนส่งมอบแต่ละรอบ
+
+1. ตรวจ Git state และรอบล่าสุดที่ผู้ใช้ commit แล้ว รักษางานเดิมที่ยังค้าง
+2. ทำ implementation/tests/documentation ของรอบนั้นให้ครบและตรวจ quality gates ที่เกี่ยวข้อง
+3. อัปเดต matrix ด้วย test paths จริง ผลตรวจ และหลักฐาน พร้อมระบุ AC ที่ยัง partial/unverified
+4. ส่ง behavior/files/checks/coverage/FR-AC progress และ commit message แล้วหยุดให้ผู้ใช้ stage, commit, push และสั่งเริ่มรอบถัดไป ไม่ทำ Git mutations แทน
+
+หาก required check ไม่ผ่าน ให้แก้ในรอบเดิม หากติด environment/device ให้ระบุว่ายังไม่ตรวจและไม่อ้างว่ารอบหรือ AC ผ่านครบ
+
+## ข้อจำกัดที่ทราบ
+
+Baseline `flutter test --no-pub` ในช่วงวางแผนยังรันไม่สำเร็จ เพราะ Flutter ต้องเขียน engine cache ภายนอก writable workspace จึงยังไม่มีผลยืนยัน baseline ต้องแก้ SDK/cache execution environment ก่อนยืนยัน gate ของรอบ 1
+
+Scope ยังคงตาม PRD: offline, on-device, Thai, THB ไม่มี accounts/sync/notifications/backend/backup ข้อเปลี่ยนแปลงผลิตภัณฑ์ในอนาคตต้องปรับ PRD/plan/matrix ให้สัมพันธ์กัน
+
+อ้างอิงเทคนิค: [Drift setup](https://drift.simonbinder.eu/setup/), [Drift testing](https://drift.simonbinder.eu/testing/), [Drift migrations](https://drift.simonbinder.eu/migrations/), [Riverpod testing](https://riverpod.dev/docs/how_to/testing)
