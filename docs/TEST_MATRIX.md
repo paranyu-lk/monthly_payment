@@ -5,7 +5,7 @@
 
 ## วิธีใช้และสถานะ
 
-เอกสารนี้ติดตามทั้ง tests ที่ต้องสร้างและหลักฐานที่รันแล้ว รอบ 0 ตรวจเอกสาร รอบ 1 เพิ่ม core types/หน้าเริ่มต้น และรอบ 2 เพิ่ม transactional persistence โดย AC ที่ยังขาด engine, ฟอร์ม, สรุป หรือ process-restart/offline flow ยังคง **partial** จนตรวจครบทั้งข้อ Counter smoke test เดิมถูกแทนด้วย tests ของพฤติกรรมจริง
+เอกสารนี้ติดตามทั้ง tests ที่ต้องสร้างและหลักฐานที่รันแล้ว รอบ 0 ตรวจเอกสาร รอบ 1 เพิ่ม core types/หน้าเริ่มต้น รอบ 2 เพิ่ม transactional persistence และรอบ 3 เพิ่ม category CRUD UI/service กับ reusable picker โดย AC ที่ยังขาด engine, ฟอร์มการเงิน, สรุป หรือ process-restart/offline flow ยังคง **partial** จนตรวจครบทั้งข้อ
 
 - `planned`: ยังไม่มี test/evidence ที่ยืนยันข้อกำหนด
 - `partial`: มีบางส่วนแล้ว ต้องระบุส่วนที่ผ่านและส่วนที่ยังขาด
@@ -41,7 +41,7 @@
 | AC01 | ครั้งแรกใช้เดือนปัจจุบัน ยอดห้าช่องเป็นศูนย์ ไม่มีข้อมูลตัวอย่าง และเริ่มเพิ่มข้อมูลได้ | [widget](../test/features/summary/presentation/monthly_summary_page_test.dart), [integration](../integration_test/first_launch_test.dart); W/I (round 1 shell only) | 1 → 8, 11 | partial |
 | AC02 | ม.ค.เงินเดือน 30,000 + เพิ่ม 2,000 = 32,000; ก.พ. 30,000 | income; U/R/P/W/I | 6 → 11 | planned |
 | AC03 | อาหารสองหมวดย่อย 4,000 + 2,000 = 6,000 และเดือนนับเพียง 6,000; รวมรายการตรงหมวดใหญ่ด้วย | summary/categories; U/W/I | 8 → 11 | planned |
-| AC04 | บันทึกภาระใต้หมวดใหญ่โดยไม่มีหมวดย่อยได้และรวมยอดถูกต้อง | [schema constraints](../test/core/data/schema_constraints_test.dart); R (form/summary pending) | 3, 7 → 8, 11 | partial |
+| AC04 | บันทึกภาระใต้หมวดใหญ่โดยไม่มีหมวดย่อยได้และรวมยอดถูกต้อง | [picker](../test/features/categories/presentation/category_picker_test.dart), [constraints](../test/core/data/schema_constraints_test.dart); U/R/W (expense form and summary pending) | 3, 7 → 8, 11 | partial |
 | AC05 | Fixture PRD: รายรับ 32,000 ภาระ 17,500 จ่ายแล้ว 0 ยังต้องจ่าย 17,500 เหลือ 14,500 | summary; U/P/W/I | 8 → 11 | planned |
 | AC06 | ค่าไฟ actual ม.ค. 1,720 ทำให้รวม 17,720 เหลือ 14,280; ก.พ.ยัง estimate 1,500 และป้ายถูกต้อง | expenses/summary; U/R/W/I | 7 → 8, 11 | planned |
 | AC07 | จ่ายค่าเช่า 8,000 + ไฟ 1,720: paid 9,720 unpaid 8,000 total 17,720 | payments/summary; U/R/P/W/I | 9 → 11 | planned |
@@ -62,8 +62,8 @@
 | AC22 | ปัจจุบันถึง +12 เดือนรวม 13 เดือน ปฏิเสธ +13; กลับเดือนปัจจุบัน เปิดประวัติที่มีข้อมูล และสิ้นสุดผ่อนถูกต้อง | recurring/summary; U/R/W/I | 4 → 8, 11 | planned |
 | AC23 | Parse/save/reopen/sum/display 0.10 + 0.20 = 0.30 โดยไม่มี floating-point artifacts | [money](../test/core/domain/money_test.dart), [persistence](../test/core/data/persistence_test.dart); U/R (summary UI flow pending) | 1, 2 → 8, 11 | partial |
 | AC24 | ไม่มี network/login: เพิ่มและแก้ทุกชนิดที่เกี่ยวข้อง ปิด process เปิดใหม่แล้วรายการ/สรุป/สถานะยังอยู่ | [persistence](../test/core/data/persistence_test.dart), [native integration](../integration_test/database_test.dart); R/I (close/reopen; process restart and full offline UI pending) | 2 เป็นต้นไป → 11 | partial |
-| AC25 | ช่องเงินว่าง/ติดลบ/>2 decimals, งวดไม่เป็นบวกหรือไม่เป็น integer, หมวดผิด ownership บันทึกไม่ได้ และ error อยู่ใกล้ช่อง | [money](../test/core/domain/money_test.dart), [constraints](../test/core/data/schema_constraints_test.dart); U/R (forms pending) | 1, 3, 6, 7, 9 → 11 | partial |
-| AC26 | Rename ไม่เปลี่ยนเงิน/paid; delete ที่มี children หรือ financial refs ถูกป้องกันและข้อมูลไม่หาย | [repositories](../test/core/data/repositories_test.dart), [constraints](../test/core/data/schema_constraints_test.dart); R (UI pending) | 3 → 11 | partial |
+| AC25 | ช่องเงินว่าง/ติดลบ/>2 decimals, งวดไม่เป็นบวกหรือไม่เป็น integer, หมวดผิด ownership บันทึกไม่ได้ และ error อยู่ใกล้ช่อง | [money](../test/core/domain/money_test.dart), [rules](../test/features/categories/domain/category_rules_test.dart), [picker](../test/features/categories/presentation/category_picker_test.dart), [category UI](../test/features/categories/presentation/category_management_test.dart); U/R/W (income/expense forms pending) | 1, 3, 6, 7, 9 → 11 | partial |
+| AC26 | Rename ไม่เปลี่ยนเงิน/paid; delete ที่มี children หรือ financial refs ถูกป้องกันและข้อมูลไม่หาย | [service](../test/features/categories/application/category_service_test.dart), [category UI](../test/features/categories/presentation/category_management_test.dart), [native flow](../integration_test/categories_test.dart); R/W/I | 3 → 11 | passed |
 | AC27 | แก้จ่ายคำนวณใหม่ถูกต้อง; failure rollback ทุก write, ไม่มี success ก่อนบันทึกจริง และ retry/double-tap ไม่ซ้ำ | [repositories](../test/core/data/repositories_test.dart), [native integration](../integration_test/database_test.dart); R/I (atomic storage; payment UI pending) | 2 → 9, 11 | partial |
 | AC28 | เพิ่มรายรับ เพิ่มภาระ ดูสรุป และจ่าย ผ่าน Android จริง พร้อม iOS build และ core-flow results | mobile acceptance; I/D | 11 | planned |
 
@@ -85,13 +85,14 @@
 | RG10 | ยอดรวมสัมพันธ์กันหลัง create/edit/actual/pay/edit-pay/undo/delete/cancel และไม่บวก subtotal ซ้ำ | U/R/P/I | 8, 9, 10 | planned |
 | RG11 | จ่ายล่วงหน้าเปลี่ยนยอดเฉพาะเดือนของภาระ และไม่เปลี่ยนเดือนของ payment date | U/R/W/I | 9 | planned |
 | RG12 | ลบ one-off paid มีคำเตือน ยอดเปลี่ยนหลัง transaction สำเร็จเท่านั้น; failure ไม่ลบครึ่งชุด | R/W/I | 7, 9 | planned |
-| RG13 | Form validation/failure คงข้อมูล ไม่มี false success ป้องกัน duplicate submit และ back แบบ unsaved มี confirmation | P/W/I | ทุก feature ที่มีฟอร์ม | planned |
-| RG14 | Income received date อยู่ในเดือนที่เลือก; เปลี่ยนหมวดใหญ่ล้าง/ปฏิเสธหมวดย่อยเดิมที่ไม่ตรง | U/R/W/I | 3, 6, 7 | planned |
+| RG13 | Form validation/failure คงข้อมูล ไม่มี false success ป้องกัน duplicate submit และ back แบบ unsaved มี confirmation | P/W/I | ทุก feature ที่มีฟอร์ม | partial |
+| RG14 | Income received date อยู่ในเดือนที่เลือก; เปลี่ยนหมวดใหญ่ล้าง/ปฏิเสธหมวดย่อยเดิมที่ไม่ตรง | U/R/W/I | 3, 6, 7 | partial |
 | RG15 | ชื่อไทย/ตัวอักษรระบบใหญ่ไม่ overflow; paid/unpaid/overdue/estimate มีข้อความ ไม่พึ่งสีอย่างเดียว | W/I/D | ทุก feature UI, 11 | partial |
 | RG16 | ทุก schema upgrade ที่รองรับคง IDs/versions/overrides/cancellations/actuals/payment dates และสรุปเดิม | R/I | ทุก schema change, 11 | partial |
 | RG17 | Coverage gate นับ source ที่ไม่มี coverage, แยก threshold 95/85, boundary ผ่าน/ตก และยกเว้น generated เท่านั้น | U | 1 | passed |
 | RG18 | Unit/widget tests แยก clock/container/database/fixtures ไม่มีการพึ่งลำดับหรือ network | U/R/P/W | ทุกรอบ code | partial |
 | RG19 | ต้นแบบรายรับที่ expense_kind เป็น NULL ต้องปฏิเสธ installment_count ไม่ให้ SQL CHECK ประเมิน NULL แล้วผ่าน | R | 2 | passed |
+| RG20 | หลังหลายคำสั่ง ข้อความผลของคำสั่งล่าสุดต้องแทนข้อความสำเร็จในคิว โดยไม่บังเหตุผลที่บันทึกหรือลบไม่ได้ | W/I | 3 | passed |
 
 ## หลักฐานการตรวจ
 
@@ -115,6 +116,13 @@
 | รอบ 2: schema v1 และ regressions — 2 ธ.ค.2026 | [Persistence tests](../test/core/data/persistence_test.dart), [constraints](../test/core/data/schema_constraints_test.dart) และ read-only schema gate | passed | Runtime schema ตรง snapshot v1, ข้อมูลครบหลัง reopen, ปฏิเสธ version 2 โดยไม่ล้างข้อมูล, RG19 nullable CHECK และ RG02 INSERT row-ID guard เคย fail ก่อนแก้และผ่านใน suite สุดท้าย; ไม่อ้างผล migration ข้ามรุ่นที่ยังไม่มี |
 | รอบ 2: CI definition — 2 ธ.ค.2026 | Ruby YAML parser และตรวจ quality entrypoint/dependencies ใน workflow | partial | Definition ถูกต้องและเรียก verifier เดียวกับ local จึงรวม schema gate ใหม่ด้วย; ยังไม่มีผล GitHub-hosted run ของโค้ดรอบ 2 ก่อนผู้ใช้ push |
 | รอบ 2: เอกสารและ Git diff — 2 ธ.ค.2026 | ตรวจ local links/table widths/FR-AC-RG/รอบ, PRD SHA-256, `git diff --check`, staged diff และ SQLite ignore patterns | passed | 10 FR, 28 AC, 19 RG, 12 รอบ, 48 local links; PRD คงเดิม ไม่มี product AC ถูกยกเป็น passed ก่อนครบข้อ ไม่มี staged changes และ runtime SQLite files ถูก ignore |
+| รอบ 3: quality — 2 ธ.ค.2026 | `dart run tool/verify.dart` บน Flutter 3.47.5 / Dart 3.13.4 | passed | Format 49 files ไม่เปลี่ยน, analyzer ไม่มี issues, schema consistency ผ่าน และ 103 unit/widget/repository/tool tests ผ่าน ไม่มี skip |
+| รอบ 3: coverage — 2 ธ.ค.2026 | `tool/coverage_gate.dart` หลังแก้ RG13/RG20 และเพิ่ม pending-state tests | passed | Handwritten production Dart 665/665 lines = 100.00%; domain/application 164/164 = 100.00%; ไม่มีไฟล์ handwritten หลุดจากรายงาน |
+| รอบ 3: iOS — 2 ธ.ค.2026 | `dart run tool/verify.dart mobile ios 8BA1B4B4-FD2F-4ED7-B1DE-3D5D1D21E77A` | passed | Unsigned debug simulator build และ integration 3 tests ผ่าน: category UI, first-launch, native persistence บน iPhone 18 Pro / iOS 27.0 Simulator หลังแก้ RG20 |
+| รอบ 3: Android — 2 ธ.ค.2026 | `dart run tool/verify.dart mobile android emulator-5554` | passed | APK debug build และ integration 3 tests ผ่านชุดเดียวกับ iOS บน sdk_gphone16k_arm64 / Android 17 emulator ที่เปิดอยู่ ไม่ใช่ผล Android จริง |
+| รอบ 3: AC26 และ regressions | Service/widget/native tests ที่ระบุใน AC26 และ RG20 | passed | Rename รักษาทุก financial field/paid state; การลบที่มี children/version/expense refs ถูกป้องกันพร้อมเหตุผล; unused delete และข้อมูลหลัง reopen ถูกต้อง RG13 immediate-back และ RG20 stale notification queue มีผล red ก่อนแก้และ green หลังแก้ |
+| รอบ 3: CI definition | Workflow เรียก verifier เดียวกับ local และ native integration ทั้ง directory | partial | ไม่มี workflow changes ในรอบนี้ ยังไม่มีผล GitHub-hosted run ของโค้ดรอบ 3 ก่อนผู้ใช้ push |
+| รอบ 3: เอกสารและ Git diff — 2 ธ.ค.2026 | ตรวจ links/tables/FR-AC-RG/รอบ, PRD hash, `git diff --check`, staged diff และ shared CI entrypoint | passed | 10 FR, 28 AC, 20 RG, 12 รอบ, 59 local links; PRD/schema/snapshots/dependencies คงเดิม AC26 เป็น AC เดียวที่ผ่านครบในขณะนี้ ไม่มี staged changes |
 
 ## หลักฐาน test ของรอบ 1 และส่วนที่ยังขาด
 
@@ -141,6 +149,20 @@
 รอบนี้พิสูจน์ persistence/constraints เท่านั้น Stop month และ superseded versions เป็น metadata ที่บันทึกได้ ยังไม่ใช่ recurrence/scoped-edit engine; tombstones ถูกเก็บและอ่านคืน แต่ยังไม่อ้างว่าทดสอบการ generate หลังยกเลิกแล้วครบ ฟอร์ม การจ่ายผ่าน UI การสรุปเงินจริง process restart และ offline acceptance ครบ flow ยังต้องทำในรอบของแต่ละ feature
 
 Schema version 1 เป็นรุ่นแรกและเก็บ snapshot จริง ไม่มีการอ้างว่าได้ทดสอบ upgrade จากรุ่นก่อนที่ไม่มีอยู่ RG16 จึงยัง partial และต้องเพิ่ม migration/data-integrity tests เมื่อเพิ่ม schema version ถัดไป
+
+## หลักฐาน test ของรอบ 3 และส่วนที่ยังขาด
+
+- [Category rules](../test/features/categories/domain/category_rules_test.dart): 5 tests ของชื่อว่าง/ภาษาไทย, root required, child optional, stale/wrong-owner/root-as-child, การล้าง child เมื่อเปลี่ยน root และข้อความจาก typed failures
+- [Category service](../test/features/categories/application/category_service_test.dart): 6 tests กับ SQLite จริง ของ create/rename/delete, ชื่อซ้ำ/quotes, parent missing/third level, missing IDs, financial JSON เดิมหลัง rename และห้ามลบ category ที่มี children/versions/paid/cancelled entries
+- [Category management widgets](../test/features/categories/presentation/category_management_test.dart): 13 tests ของ navigation จาก summary, empty state, CRUD สองระดับ, validation, save/delete pending + duplicate guards, failure/retry ที่คง input/ข้อมูลเดิม, confirmation/unsaved back และจอ 320×640 ที่ text scale 2.5
+- [Picker widgets](../test/features/categories/presentation/category_picker_test.dart): 8 tests ของ root required/child optional, filtered children, root-change reset, malformed/stale/deleted selection, live rename, disabled fields และ loading/error ที่ต้องไม่ bypass validation รวม large-text layout
+- [Native category flow](../integration_test/categories_test.dart): ใช้ UI จริงสร้างและแก้ชื่อสองระดับ ปฏิเสธการลบที่มีอ้างอิง ลบ unused root และเทียบข้อมูลหลัง close/reopen DB ใน temporary directory รายการจ่ายแล้วถูก seed ผ่าน storage API เพราะ payment form ยังเป็นงานรอบ 9
+- RG13 มี regression ที่เคยล้มเหลวเมื่อพิมพ์แล้วกดย้อนกลับก่อน frame ถัดไป ตรวจ controller ณ เวลา back แล้วจึงยืนยัน/ทิ้งการแก้ไข ป้องกันการออกระหว่าง save และไม่แสดง success ก่อน commit
+- RG20 เคยพบใน iOS integration และทำให้ widget regression ล้มเหลวได้ก่อนแก้ โดยคิว SnackBar ของ success เก่าบัง refusal ใหม่ หลังแก้ให้ clear คิวก่อนแจ้งผลล่าสุด และมี progress ขณะ native storage pending
+
+รอบ 3 ไม่มี schema/dependency changes รุ่น 1 และ snapshot/helpers เดิมยังตรง source/runtime FK ของ SQLite ยังมี raw-SQL guard tests เพิ่มจาก transactional preflight และ `CategoryInUse` ที่ใช้กับข้อความ UI
+
+FR03 ในตารางรวมยัง partial เพราะเชื่อม AC03/AC04/AC25 ข้าม feature: CRUD หมวดและ picker ของรอบนี้เสร็จแยกจากการรวมยอดหมวดรอบ 8 และการใช้ picker บนฟอร์มภาระรอบ 7 RG13/RG14/RG15 ยังต้องใช้กับฟอร์มการเงินอื่นและสถานะจ่ายในรอบถัดไป
 
 เมื่อส่งมอบแต่ละรอบให้เพิ่มวันที่ SDK/อุปกรณ์ คำสั่ง test cases ผล จำนวน tests และ coverage ที่ตรวจได้จริง สำหรับอุปกรณ์จริงบันทึก OS/device และขั้นตอนโดยไม่ใส่ข้อมูลการเงินจริง
 

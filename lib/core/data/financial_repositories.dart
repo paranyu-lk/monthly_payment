@@ -55,12 +55,38 @@ final class DriftCategoryRepository implements CategoryRepository {
 
   @override
   Future<void> delete(int id) async {
-    _requireOne(
-      await (_db.delete(
-        _db.categories,
-      )..where((row) => row.id.equals(id))).go(),
-      id,
-    );
+    await _db.transaction(() async {
+      final children =
+          await (_db.select(_db.categories)
+                ..where((row) => row.parentId.equals(id))
+                ..limit(1))
+              .get();
+      final versions =
+          await (_db.select(_db.planVersions)
+                ..where(
+                  (row) =>
+                      row.categoryId.equals(id) | row.subcategoryId.equals(id),
+                )
+                ..limit(1))
+              .get();
+      final expenses =
+          await (_db.select(_db.expenseEntries)
+                ..where(
+                  (row) =>
+                      row.categoryId.equals(id) | row.subcategoryId.equals(id),
+                )
+                ..limit(1))
+              .get();
+      if (children.isNotEmpty || versions.isNotEmpty || expenses.isNotEmpty) {
+        throw const CategoryInUse();
+      }
+      _requireOne(
+        await (_db.delete(
+          _db.categories,
+        )..where((row) => row.id.equals(id))).go(),
+        id,
+      );
+    });
   }
 }
 

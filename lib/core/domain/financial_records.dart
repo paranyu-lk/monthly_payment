@@ -140,6 +140,11 @@ abstract interface class CategoryRepository {
   Future<void> delete(int id);
 }
 
+/// A category is still referenced by children, versions or monthly snapshots.
+final class CategoryInUse implements Exception {
+  const CategoryInUse();
+}
+
 abstract interface class RecurringRepository {
   Future<int> createTemplate(EntryKind kind);
   Future<PlanTemplate?> getTemplate(int id);

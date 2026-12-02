@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/application/clock_provider.dart';
 import '../../../core/domain/money.dart';
 import '../../../core/presentation/thai_calendar.dart';
+import '../../categories/presentation/category_management_page.dart';
 
 /// First-launch shell. Repository-backed summaries arrive with the data features.
 class MonthlySummaryPage extends ConsumerWidget {
@@ -13,7 +14,20 @@ class MonthlySummaryPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final month = ref.watch(currentMonthProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('แผนรายเดือน')),
+      appBar: AppBar(
+        title: const Text('แผนรายเดือน'),
+        actions: [
+          IconButton(
+            tooltip: 'จัดการหมวดหมู่',
+            icon: const Icon(Icons.category_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const CategoryManagementPage(),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),

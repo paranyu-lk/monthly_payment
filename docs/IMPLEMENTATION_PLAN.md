@@ -62,7 +62,7 @@
 
 ## รอบส่งมอบ
 
-รอบปัจจุบัน: **2 — Transactional local persistence** พร้อมให้ผู้ใช้ตรวจและ commit/push รอบ 1 ถูก commit แล้วที่ `ba46778` รอบนี้เพิ่ม schema รุ่น 1, repositories, provider lifecycle และ schema consistency gate ผ่าน 71 tests, coverage gates และ Android/iOS build/integration แล้ว ดูผลตรวจและ AC ที่ยังไม่ครบใน test matrix; GitHub-hosted run จะเกิดหลังผู้ใช้ push รอบนี้
+รอบปัจจุบัน: **3 — Two-level categories** พร้อมให้ผู้ใช้ตรวจและ commit/push รอบ 2 ถูก commit แล้วที่ `231ff05` รอบนี้เชื่อม category UI กับ repositories จริง เพิ่ม category service, reusable picker และ typed refusal เมื่อมีอ้างอิง ผ่าน 103 tests, coverage gates และ Android/iOS build/integration แล้ว AC26 ผ่านครบตามหลักฐาน ส่วน AC ที่เชื่อมฟอร์มการเงิน/สรุปยังอยู่รอบถัดไป ดู test matrix; GitHub-hosted run จะเกิดหลังผู้ใช้ push
 
 | รอบ | Commit message ที่เสนอ | งานและ test ในรอบเดียวกัน | AC หลัก |
 | --- | --- | --- | --- |
@@ -101,6 +101,16 @@
 - Widget: interactions validation confirmations estimates/payment labels empty/error states form retention unsaved navigation และ large text
 - Integration: UI จริง + database จริง เพิ่มรายรับ/หมวด/ภาระ ดูสรุป จ่าย แก้/หยุด และเปิดใช้ต่อ Fixture เป็นข้อมูลทดสอบ ไม่ใช้ข้อมูลการเงินจริง
 - ทุก bug fix เพิ่ม regression test ที่แสดง failure เดิมได้ก่อนแก้
+
+### รายละเอียดหมวดหมู่ที่ตัดสินใจในรอบ 3
+
+- เปิด category management จากหน้าสรุป สร้าง root แล้วเพิ่ม child ผ่านเมนูของ root; child ไม่มีคำสั่งเพิ่มระดับที่สาม การ rename คง parent เดิม ไม่มี schema/dependency changes
+- แยก domain validation/selection, application service/providers และ presentation; service ใช้ repository interfaces และ UnitOfWork ของฐานข้อมูลเดียว
+- Repository delete ตรวจ children/version/expense references ใน transaction แล้ว throw `CategoryInUse` ที่ UI แปลเป็นเหตุผลได้ ขณะที่ raw SQLite FK ยังทำหน้าที่ guard สุดท้าย
+- ฟอร์ม intercept back เพื่อตรวจ controller ณ เวลาที่กด ไม่พึ่ง dirty state ของ frame ก่อนหน้า จึงเตือนแม้กดย้อนกลับทันทีหลังพิมพ์ ฟอร์มที่ยังไม่แก้ไขออกได้ทันทีผ่านปุ่มย้อนกลับ และระหว่าง save ป้องกันการออก/แตะบันทึกซ้ำ
+- แจ้งผลคำสั่งล่าสุดแทนคิว SnackBar ของคำสั่งเก่า มี progress ขณะ save/delete เพื่อแสดง pending state ก่อนการบันทึกฐานข้อมูลสำเร็จ
+- Picker รับ controlled selection, root required/child optional, ล้าง child เมื่อเปลี่ยน root และปฏิเสธ stale/wrong-parent selections แม้ dropdown แสดงค่าไม่เลือก รอโหลด/โหลดล้มเหลวต้องไม่ผ่าน form validation
+- CRUD หมวดมี UI จริงในรอบนี้ แต่ picker จะเชื่อมกับฟอร์มภาระรอบ 7 และยอดรวมหมวดอยู่รอบ 8 จึงยังไม่อ้างว่า AC03/AC04/AC25 ผ่านครบทั้งแอป
 
 ตั้งแต่รอบ 1 ต้องมีคำสั่ง verification เดียวที่ local และ CI ใช้ร่วมกันสำหรับ format check, `flutter analyze`, `flutter test --coverage` และ coverage enforcement; รัน integration ที่ได้รับผลกระทบด้วย ทุก push/PR รัน suite เต็มพร้อม Android/iOS build และ integration ของ flows ที่มีแล้ว
 

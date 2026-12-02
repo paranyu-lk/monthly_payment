@@ -487,8 +487,16 @@ void main() {
         paidOn: LocalDate(2027, 2, 1),
       ),
     );
-    await expectLater(f.categories.delete(f.root), constraint);
-    await expectLater(f.categories.delete(f.child), constraint);
+    await expectLater(
+      f.categories.delete(f.root),
+      throwsA(isA<CategoryInUse>()),
+    );
+    await expectLater(
+      f.categories.delete(f.child),
+      throwsA(isA<CategoryInUse>()),
+    );
+    await reject('DELETE FROM categories WHERE id=?', [f.root]);
+    await reject('DELETE FROM categories WHERE id=?', [f.child]);
     await reject('DELETE FROM plan_templates WHERE id=?', [template]);
     await reject('DELETE FROM plan_versions WHERE id=?', [version]);
     await f.categories.rename(f.root, 'ชื่อใหม่');

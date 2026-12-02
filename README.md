@@ -23,7 +23,7 @@ flutter pub get --enforce-lockfile
 flutter run
 ```
 
-รอบ 2 เพิ่มชั้นข้อมูล Drift/SQLite และ repository APIs แล้ว หน้าแอปยังเป็นหน้าเริ่มต้นภาษาไทยจากรอบ 1 ฟอร์มและการแสดงข้อมูลจาก repositories จะเชื่อมในรอบของแต่ละ feature ดูสถานะจริงใน test matrix
+รอบ 3 เปิดจัดการหมวดหมู่ได้จากปุ่มรูปหมวดหมู่ในหน้าสรุป เพิ่มหมวดใหญ่ แล้วใช้เมนูของหมวดเพื่อเพิ่มหมวดย่อย แก้ชื่อ หรือลบหมวดที่ไม่ถูกอ้างอิง ข้อมูลบันทึกใน SQLite จริง หน้าสรุปการเงินและฟอร์มรายรับ/ภาระจะเชื่อมในรอบของแต่ละ feature ดูสถานะจริงใน test matrix
 
 ## Verification
 
@@ -80,3 +80,12 @@ Commit source schema, generated Dart, snapshots และ test helpers ไปพ
 รุ่น 1 เป็นฐานข้อมูลรุ่นแรก จึงตรวจ fresh schema, เปิด snapshot เดิม และปิด/เปิดไฟล์ซ้ำ; ยังไม่มี migration ข้ามรุ่นให้กล่าวว่าผ่าน หากพบ schema ที่ไม่รองรับ แอปปฏิเสธการเปิดโดยไม่ recreate หรือล้างข้อมูล
 
 Repository `save` ใช้ id ว่างสำหรับ insert; id ที่ระบุต้องมีอยู่แล้วและเป็นการแทน snapshot ทั้งรายการ รวมการล้าง optional fields ที่ส่งเป็น null ไม่ใช่ partial patch Monthly queries คืน cancellation rows ด้วยเพื่อให้ engine แยก tombstones ออกจากภาระก่อนคำนวณ Scoped edits, generation, payment confirmation และการกรองสรุปเป็นงานรอบถัดไป
+
+## Categories
+
+- [Category service](lib/features/categories/application/category_service.dart) ตรวจชื่อและ parent ก่อนเขียนด้วย unit of work การเปลี่ยนชื่อคง ID และความเป็นเจ้าของหมวดเดิมไว้
+- การลบหมวดตรวจ children, template versions และ expense snapshots ใน transaction แล้วคืน `CategoryInUse` เมื่อมีอ้างอิง FK ของ SQLite ยังคงป้องกันการลบผ่าน SQL โดยตรงด้วย ไม่มีการลบข้อมูลการเงินตามหมวด
+- แบบฟอร์มเก็บ input เมื่อบันทึกล้มเหลว ป้องกัน submit ซ้ำระหว่างรอ และตรวจข้อความล่าสุดก่อนอนุญาตให้ย้อนกลับจากการแก้ที่ยังไม่บันทึก
+- มี progress ระหว่าง save/delete และแสดงผลของคำสั่งล่าสุดแทนข้อความเก่าในคิว เพื่อให้เหตุผลที่บันทึกหรือลบไม่ได้แสดงทันที
+- [CategoryPicker](lib/features/categories/presentation/category_picker.dart) เป็น controlled form fields รับ `CategorySelection` และ `onChanged` หมวดใหญ่บังคับ หมวดย่อยไม่บังคับ เปลี่ยนหมวดใหญ่แล้วล้างหมวดย่อยเดิม และตรวจ stale/ข้าม parent selections ได้ ตัว component จะเชื่อมในฟอร์มภาระรอบ 7
+- Category stream มี loading/error/retry states และแสดงชื่อที่อัปเดตจากฐานข้อมูล ไม่สร้างหมวดตัวอย่างอัตโนมัติ ชื่อซ้ำได้ตามขอบเขต PRD และไม่มีการย้ายหมวดย่อยไปหมวดใหญ่อื่นใน MVP
