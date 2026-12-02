@@ -1,330 +1,194 @@
-# Monthly Payment Planner PRD
+# Single-Sheet Monthly Calculator PRD
 
-Status: Confirmed MVP scope, ready for implementation planning
+Status: Product decisions confirmed; new round 0 documents the scope, implementation follows in rounds 1-4.
 
-Created: 1 December 2026
+Date: 2 December 2026
 
-Updated: 2 December 2026 — English is the primary product language; currency remains THB
+Project: `monthly_payment` (Monthly Payment)
 
-Project: `monthly_payment`
+Platforms: Flutter for Android and iOS. Physical Android acceptance and iOS build/core-flow verification are required before claiming both platforms are ready.
 
-Platforms: Flutter for Android and iOS, with Android as the primary acceptance device
+This PRD supersedes the [calendar-based monthly planner](archive/monthly-planner/README.md). Requirements use the `WS-` prefix to distinguish the worksheet from the archived planner. Historical test passes do not establish acceptance of this scope.
 
-The app helps an individual plan how much money to prepare each month and how much planned income remains after all obligations. Users enter salary, recurring bills, estimated expenses, and installments, organize them into main categories and subcategories, and track paid and unpaid items.
+## Purpose
 
-The MVP uses an English interface and Thai baht (THB). It stores data on the device and works offline, without accounts, synchronization, notifications, or an app-managed backup system. User-entered names and notes support Unicode, including Thai. Changing the interface language must preserve existing data and financial behavior.
+Provide one persistent worksheet for calculating a typical month's income, expenses, and remaining balance. Users change the same worksheet whenever their numbers change. It is independent of the calendar: opening it on another day, month, or year leaves all saved values unchanged.
 
-## Problem and goals
+The interface is English, currency is Thai baht (THB), and all core use is offline with on-device storage. User-entered Unicode names and notes, including Thai and emoji, remain unchanged. There are no accounts or sign-in.
 
-Monthly obligations include fixed amounts, bills whose actual amounts are not yet known, and installments with an end date. Manually combining them makes future obligations difficult to see, particularly when amounts change or installments finish.
+## Confirmed product decisions
 
-The app must let users:
+1. One editable worksheet, with no calendar period, month/year selector, separate monthly history, or automatic rollover/reset.
+2. Exactly three headline totals: **Income**, **Expenses**, and **Balance**.
+3. Multiple named income items, added together automatically.
+4. Each expense has one amount and a type: **Regular** or **Installment**. There is no separate estimate/actual amount.
+5. Expenses require a main category; a matching subcategory is optional. Categories have at most two levels, and each may contain multiple expense items.
+6. Category totals are computed from items. Users do not edit category-header amounts.
+7. Installments store an amount per month and a manually edited count of months remaining. The app never decreases the count automatically.
+8. Show the remaining installment amount beside each installment, for example `THB 2,000.00 × 6 months = THB 12,000.00`.
+9. At zero months remaining, retain the installment with **Completed** text and exclude its monthly amount from Expenses and category totals. Increasing the count above zero reactivates its contribution.
+10. Use one main screen. Add/edit through short forms; committed changes immediately update totals.
+11. There is no clear-all or reset-all action in this MVP. Users edit or delete individual items.
+12. Carry existing main/subcategories into the new worksheet. Start its income/expense lists empty and preserve all old monthly-planner data without automatically combining it into the worksheet.
 
-- View the current month and the next 12 months.
-- See income, total obligations, paid, unpaid, and planned balance on one screen.
-- Distinguish estimates from actual amounts to understand the certainty of a plan.
-- View main-category totals and expand subcategories without entering totals twice.
-- Edit recurring items for one month or from a selected month onward while preserving history.
-- Continue after closing the app with saved data intact.
+## Features
 
-Planned balance uses only the income and obligations entered by the user. The app does not connect to bank balances or track every purchase.
-
-## Users and main scenarios
-
-The primary user is the app owner planning personal finances, mainly on Android, with mobile data entry and no sign-in.
-
-| Scenario | Required outcome |
-| --- | --- |
-| Before a new month | See planned income, all obligations, and planned balance. |
-| Electricity bill not yet issued | Use an estimate and display an estimate label. |
-| Actual bill arrives | Change that month's amount while retaining other months' estimates. |
-| Rent has been paid | Record the amount and payment date; paid increases and unpaid decreases. |
-| Review total food costs | Combine general food and large meals under Food. |
-| Paying installments | Show each scheduled month through the last installment, with no new obligations afterward. |
-| A previous month's bill remains unpaid | Show it separately from the selected month's obligations and provide access to the original item. |
-
-## MVP scope
-
-All features below are required for first-release acceptance.
-
-| ID | Feature | Scope |
+| ID | Feature | Required behavior |
 | --- | --- | --- |
-| FR01 | Monthly summary | Calendar month, income, total obligations, paid, unpaid, and planned balance. |
-| FR02 | Income | Recurring salary, one-off extra income, and monthly amount overrides. |
-| FR03 | Categories | Create and rename main categories and subcategories, limited to two levels. |
-| FR04 | Obligations | Fixed amounts, variable amounts, installments, and one-off items. |
-| FR05 | Estimates and actual amounts | Set estimates and confirm actual amounts for individual months, with separate labels. |
-| FR06 | Payments | One full settlement per item; confirm actual amount and date, then edit or undo it. |
-| FR07 | Recurring items | Monthly templates, edits for one month or from a selected month onward, and stopping. |
-| FR08 | Forecast | Current month, next 12 months, and historical months with data. |
-| FR09 | Due dates and overdue bills | Optional due dates, short-month handling, and bills overdue across months. |
-| FR10 | Local data | Durable offline storage without an account. |
+| WS-FR01 | Persistent worksheet and summary | One calendar-independent worksheet; Income, Expenses, Balance; no automatic reset. |
+| WS-FR02 | Income items | Create, read, edit, and delete multiple named amounts; compute total income. |
+| WS-FR03 | Expense items | Create, read, edit, and delete Regular/Installment items with one amount and category selection. |
+| WS-FR04 | Two-level grouping | Main categories, optional subcategories, computed totals, and safe category management. |
+| WS-FR05 | Manual installments | Months remaining, informational remaining amount, Completed at zero, and manual reactivation. |
+| WS-FR06 | Exact money and validation | Integer-satang arithmetic, explicit zero, valid amounts/counts/relationships, and overflow protection. |
+| WS-FR07 | Local persistence and legacy handoff | Offline durable writes, imported categories, empty new financial lists, preserved legacy data, safe retries/upgrades. |
+| WS-FR08 | Usability and platform acceptance | English/THB, accessible forms and statuses, failure/empty/pending states, and Android/iOS verification. |
 
-### Out of scope for the first release
-
-- Recording every meal or purchase; food uses monthly totals.
-- Partial payments, refunds, or interest and outstanding-principal calculations.
-- Annual, weekly, or every-N-month automatic schedules.
-- Due-date notifications or notification permission requests.
-- Export, import, backup, or restore through the app.
-- Accounts, multi-device synchronization, family sharing, or a backend.
-- Bank connections, SMS reading, bill scanning, or automatic transaction retrieval.
-- Multiple interface languages or multiple currencies. The MVP interface is English and its currency is THB.
-
-Data belongs to the installation. Uninstalling, clearing app data, or changing devices can lose data because the MVP has no backup or transfer system.
-
-## Income and obligation structure
+## Data entered by users
 
 ### Income
 
-Users set recurring salary and a start month. The amount continues in later months until changed or stopped. Users can override one month's amount, change it from a selected month onward, and add one-off extra income to a selected month.
+Each item has a stable ID, required name, required amount, and optional notes. Income has no category, month, date, recurring flag, or received/paid status. Salary and extra income are ordinary items and remain until explicitly edited or deleted.
 
-Each income item has a name, amount, and income month. An optional received date must fall within that month. The MVP plans with entered income amounts and does not add a separate received-payment tracking status.
+### Expenses
 
-### Main categories and subcategories
+Each item has a stable ID, required name, required amount, required type, required main category, optional matching subcategory, and optional notes. Amount means its contribution to one month's expenses when eligible.
 
-Users create their own categories. Every obligation requires a main category; a subcategory is optional. Each subcategory belongs to exactly one main category, and a third level is not allowed.
+- **Regular:** contributes its amount. It has no months-remaining value.
+- **Installment:** also requires a non-negative integer count of months remaining. Its amount means the monthly installment, not the whole remaining commitment.
 
-| Main category | Subcategory | Monthly item amount |
-| --- | --- | ---: |
-| Food | General food | THB 4,000.00 |
-| Food | Large meals | THB 2,000.00 |
-| **Food total** | | **THB 6,000.00** |
+Types classify items; they do not generate future occurrences or schedules. Changing Regular to Installment requires a valid count. Changing Installment to Regular removes installment-only state and counts the amount as Regular, including when it was previously Completed.
 
-A main-category total includes both items directly under it and items in its subcategories. Monthly calculations count each item once; they must not add a main-category total again on top of its subcategories.
+### Categories
 
-Categories are grouping structures. Users enter money on obligation items, such as January general food for THB 4,000, rather than editing a category header total. Multiple items may belong to the same subcategory.
+Reuse the two-level category behavior: create/rename main categories and subcategories; a child belongs to one existing main category and cannot have children. An expense may belong directly to a main category. Changing the chosen main category clears an incompatible subcategory.
 
-Renaming a category does not change money or payment status. A category with subcategories or financial references cannot be deleted until those references are resolved. Category deletion must never cascade into deleting financial records.
+Duplicate names are permitted, and renaming preserves identity and financial values. Reparenting categories is outside this MVP. Block deleting a category referenced by worksheet children or expenses, including Completed installments. Do not cascade-delete financial records. Unused categories can be deleted after confirmation.
 
-### Obligation types
+## Calculation rules
 
-| Type | Required information | Behavior |
-| --- | --- | --- |
-| Fixed | Name, amount, category, start month, and optional due day | Repeat the same amount each month until changed or stopped. |
-| Variable | Name, estimate, category, start month, and optional due day | Use the estimate until an actual amount is entered for that month. |
-| Installment | Name, amount per installment, remaining count, next installment month, category, and optional due day | Generate one item per month for the remaining count, then stop. |
-| One-off | Name, amount or estimate, category, item month, and optional due date | Occur only in the selected month. |
+For each expense:
 
-One-off is a frequency option for fixed and variable obligations. Installments follow their monthly installment schedule.
+```text
+contribution(Regular) = amount
+contribution(Installment with monthsRemaining > 0) = amount
+contribution(Installment with monthsRemaining = 0) = 0
 
-All types allow an optional subcategory and notes. Due dates are optional, but an item month is always required for calculations.
+Income = sum(income item amounts)
+Expenses = sum(expense contributions)
+Balance = Income - Expenses
+Installment remaining amount = monthly amount * months remaining
+```
 
-### Estimates and actual amounts
+The informational remaining amount is not added to Expenses. No fourth headline total is required. A negative Balance is valid and displayed as its actual negative value; never clamp it to zero.
 
-A variable obligation requires a user-entered estimate before it can enter the plan. For example, electricity estimated at THB 1,500 can be confirmed as THB 1,720 for January only. February continues to use THB 1,500 unless the recurring template is explicitly changed.
+Subcategory totals sum eligible items in that subcategory. Main-category totals sum direct items plus their subcategory items. The global Expenses total counts each expense once and agrees with the sum of main-category totals. Completed installments remain visible but contribute zero at every aggregation level.
 
-Amount labels and payment status are independent. An actual amount can still be unpaid, and a paid item must always have an actual amount. Fixed amounts and installments use their configured amount without an estimate label.
+### Acceptance fixture
 
-### Installments
+All amounts are THB. This is a test fixture, never automatically seeded into a user's installation.
 
-The remaining count includes the next installment's start month. The amount per installment already includes any interest or fees known to the user; the app does not calculate installments from an interest rate.
+| Income item | Amount |
+| --- | ---: |
+| Salary | 30,000.00 |
+| Extra income | 2,000.00 |
+| **Income** | **32,000.00** |
 
-Example: THB 2,000 per month, six remaining installments, starting January 2027 produces January through June 2027, totaling THB 12,000, with no new item from July onward. Reopening a plan or restarting the app must not duplicate installments.
+| Expense | Type | Main category | Subcategory | Amount per month | Months left | Contribution |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| Rent | Regular | Housing | — | 8,000.00 | — | 8,000.00 |
+| General food | Regular | Food | General | 4,000.00 | — | 4,000.00 |
+| Large meals | Regular | Food | Large meals | 2,000.00 | — | 2,000.00 |
+| Phone | Installment | Installments | — | 2,000.00 | 6 | 2,000.00 |
+| Finished item | Installment | Installments | — | 1,000.00 | 0 | 0.00 |
 
-Missing a payment does not shift later installments or automatically extend the count. An overdue installment remains in its original month even after the schedule ends.
+Expected: Income **32,000.00**, Expenses **16,000.00**, Balance **16,000.00**, Food **6,000.00**. Phone remaining amount is **12,000.00**; Finished item is Completed with remaining amount zero.
 
-## Monthly calculation rules
+- Change Phone from six months to five: remaining amount becomes **10,000.00**; all three headline totals stay unchanged.
+- Change Phone to zero months: Expenses becomes **14,000.00**, Balance **18,000.00**, and Phone remains visible as Completed.
+- Change Phone back to three months: Expenses returns to **16,000.00**, Balance **16,000.00**, and its remaining amount is **6,000.00**.
+- Independently add a direct Food expense of **500.00** to the initial fixture: Food becomes **6,500.00**, Expenses **16,500.00**, Balance **15,500.00**.
 
-### Summary amounts
+## Validation and exactness
 
-Determine the amount used for each obligation in this order:
+- Store amounts as signed 64-bit integer satang and perform no floating-point money arithmetic. Entered income/expense amounts are non-negative; derived Balance may be negative.
+- Required money input accepts ungrouped decimal numbers with at most two decimal places. Trim surrounding whitespace; reject blank, negative, malformed, exponent, comma-grouped, and overprecise input. Explicit zero is valid and distinct from missing input.
+- Installment counts are required non-negative integers; zero is valid. Reject blank, negative, fractional, malformed, and out-of-range counts. Regular items store no count.
+- Check sum, subtraction, and multiplication ranges. Reject an operation that cannot be represented; do not wrap, truncate, partially save, or display a false result. In particular, a valid monthly amount times an excessive count can overflow the remaining amount.
+- Names are required after trimming. Category IDs and parent-child relationships must still be valid when saving.
+- Show English validation errors beside the relevant fields and retain entered values on failure.
+- Display explicit `THB` amounts with two decimals, including negatives. The English locale must not change currency to USD or alter user-entered names.
 
-1. Paid items use the actual amount confirmed when paying.
-2. Unpaid items with an actual amount use that actual amount.
-3. Other unpaid items use the fixed amount, installment amount, or estimate for their type.
+## Screen and interaction contract
 
-| Display label | Formula |
-| --- | --- |
-| Income | Salary plus extra income belonging to the selected month. |
-| Total obligations | Sum of the amounts used for all obligations in the selected month. |
-| Paid | Sum of confirmed actual amounts for paid items in the selected month. |
-| Unpaid | Sum of the amounts used for unpaid items in the selected month. |
-| Planned balance | Income − total obligations. |
+The main screen shows the three totals, an income section, and expenses grouped under expandable main/subcategories. Items show their name and amount; expenses show type. Installments also show months remaining, their remaining amount, and Completed text when applicable. No month/year label, date picker, history navigation, payment button, due/overdue marker, or automatic-progress action is needed.
 
-Always preserve `total obligations = paid + unpaid`. Estimated items must have an estimate label, and the summary must indicate whether estimates remain.
+Short add/edit forms collect the fields appropriate to the item type. Changing type reveals or removes the installment count requirement. A successful save refreshes summaries and affected category totals immediately. Calculations do not require a separate Calculate button.
 
-When obligations exceed income, display the actual negative planned balance with an English message explaining that obligations exceed income. Never clamp it to zero. With no income entered, show zero income and a prompt to add income while still showing entered obligations.
+Use confirmed individual deletion, cancellation that leaves data untouched, and an unsaved-change guard. Keep a clean form easy to leave. While saving, prevent duplicate submissions and show pending state. Show success only after durable persistence; on failure keep the form and explain how to retry. Initial and empty states show zero totals and clear add actions without sample financial data.
 
-### Acceptance calculation fixture
+Support a narrow mobile viewport and system text scaling, including 2.5x text. Status must be understandable in text and not depend on color alone. English controls must remain usable with long Unicode names.
 
-January 2027 has salary of THB 30,000 and extra income of THB 2,000. All amounts in the following table are THB.
+## Storage, handoff, and existing data
 
-| Item | Main category | Initial amount | Initial status |
-| --- | --- | ---: | --- |
-| Rent | Housing | 8,000.00 | Unpaid |
-| Electricity | Housing | 1,500.00 | Estimated and unpaid |
-| General food | Food | 4,000.00 | Estimated and unpaid |
-| Large meals | Food | 2,000.00 | Estimated and unpaid |
-| Product installment | Installments | 2,000.00 | Unpaid |
-| **Total** | | **17,500.00** | |
+Use one logical worksheet with identity independent of time. Preserve saved names, notes, amounts, type, months remaining, and category relationships across app/process restarts and offline operation. Store source items rather than independently editable summary totals.
 
-Initially: income THB 32,000, total obligations THB 17,500, paid THB 0, unpaid THB 17,500, and planned balance THB 14,500. Food totals THB 6,000.
+The existing calendar-based database is legacy data. On moving to the calculator:
 
-After confirming electricity at THB 1,720, total obligations become THB 17,720 and planned balance becomes THB 14,280. Paying rent and electricity gives paid THB 9,720 and unpaid THB 8,000; total obligations remain THB 17,720.
+1. Preserve that data and its relationships; never silently reset, recreate, or delete the legacy database.
+2. Bring its main categories and subcategories into the worksheet intact, retaining their relationships and names.
+3. Start worksheet income and expenses empty. Do not select a legacy month or merge rows from multiple months automatically.
+4. Make handoff atomic and retry-safe. Reopening must neither duplicate categories nor overwrite an existing worksheet or user edits.
+5. Handle absent/empty legacy storage as a normal fresh installation. On unsupported/corrupt storage or a failed handoff, give a recoverable failure and preserve both old and newly saved data.
 
-The following month does not automatically inherit the extra THB 2,000 income or the THB 14,280 planned balance. Electricity still uses its THB 1,500 estimate unless the recurring template changes.
+This preserves legacy data on the device; it does not add an in-app backup, restore, archive browser, or export feature. The technical plan defines the data-preserving storage transition and its tests before implementation. No user's production financial data may be used as a test fixture.
 
-### Months and due dates
+## Out of scope
 
-- Use calendar months, from the first to the last day, rather than salary cycles.
-- An item belongs to its selected month. Any due date must fall within that month.
-- For a recurring due day of 29, 30, or 31 that does not exist in a month, use that month's last day while retaining the original scheduled day. Day 31 becomes 28 February 2027 and returns to 31 March 2027.
-- An entered next-installment due date supplies the schedule's start month and day. Without a due day, select the next installment's start month instead.
-- Determine overdue status from the device's local calendar date. Store months and dates as calendar values that do not shift through timezone conversion.
-
-### Overdue bills and payments across months
-
-An unpaid item becomes overdue strictly after its due date. An item without a due date becomes overdue after its month ends. An item due today is not overdue.
-
-An overdue item stays in its original month. Do not copy it into, or add it to, the next month's obligations. The summary must separately show prior-month overdue amounts and items, label them as outside the selected month's total, and allow navigation to the originals.
-
-Paying a January bill in February records the actual February payment date but updates January's item, paid status, and totals. Reports group by obligation month rather than cash-out date. The same rule applies to advance payments.
-
-Neither positive nor negative planned balances automatically carry into the next month's income or obligations.
-
-## Recording and correcting payments
-
-Marking an item paid opens a confirmation with its current amount, an editable actual amount, and a payment date defaulting to today. One save fully settles that item. The confirmed actual amount replaces its previous amount in that month's calculations.
-
-Example: estimated food of THB 4,000 confirmed paid at THB 3,800 becomes an actual, paid THB 3,800 item with no THB 200 remainder. Users summarize monthly food spending themselves before confirming payment; the app does not accumulate partial payments during the month.
-
-Users can correct the actual amount or payment date and see recalculated totals. Undoing payment makes the item unpaid, retains the latest actual amount, and clears the payment date. The actual amount remains editable. These actions do not change another month or the template.
-
-Unpaid, paid, and overdue states require text labels as well as any colors. There is no partially-paid state in the MVP.
-
-## Recurring changes and history
-
-Salary and recurring-obligation edits require an explicit scope:
-
-| Scope | Required effect |
-| --- | --- |
-| Selected month only | Change only the selected month's item, leaving the template and other months unchanged. |
-| From selected month onward | Change the template from the selected month and apply it to future items without protected monthly exceptions. |
-| Stop from selected month | Stop generation from the selected month without deleting paid history or overdue bills. |
-
-Confirmations must show the actual selected month, such as "March 2027 only", rather than an ambiguous "this month" that could mean the current calendar month.
-
-Template edits must not overwrite earlier months, paid items, or explicit monthly overrides, including confirmed actual amounts. Paid items may be changed only through direct editing of that month's item. Before stopping removes unpaid current or future items, show the affected items and require confirmation. Preserve overdue items.
-
-A change from a selected month replaces later scheduled template revisions after an impact preview. For example, changing the amount to THB 8,500 from April replaces an already scheduled June revision of THB 9,000; earlier months, paid items, and monthly overrides remain protected.
-
-Stopping or shortening an installment schedule must retain paid and overdue installments. A new remaining count starts at the effective month and includes it as the first installment. Cancelling one monthly occurrence must persist a cancellation record so restarting cannot regenerate it.
-
-Users may delete an incorrectly entered one-off item after confirmation. Deleting a paid one-off item must warn that its month's summary will change. Related data changes must commit atomically.
-
-## Screens and user flows
-
-### Monthly summary
-
-Open at the current month with a month selector and a return-to-current-month action. Show Income, Total obligations, Paid, Unpaid, and Planned balance, with an indicator when estimates remain.
-
-Below the totals, group obligations by main category and allow expansion into subcategories and items. Each item shows its name, amount, estimate or actual status, payment status, and optional due date. Installments show their ordinal within the configured schedule.
-
-Provide a clearly separate prior-month overdue section, an add-obligation action, and navigation to income, categories, and recurring items. Month selection covers the current month, the next 12 months, and historical months with data.
-
-### Add and edit obligation
-
-Select type and frequency; enter name, amount, main category, optional subcategory, start or item month, optional due date, and notes. Installments also require the remaining count and a preview of the final month before saving.
-
-Recurring edits show the impact scope. Validate required fields and display errors beside the fields before saving.
-
-### Income
-
-Show the selected month's salary, extra income, and total. Users can add and edit income and see updated totals. Salary changes use the same selected-month-only or selected-month-onward rules as recurring obligations.
-
-### Category management
-
-Display a two-level structure with create and rename actions and guarded deletion of unused categories. Financial data must remain intact. Form subcategory choices must be restricted to the selected main category.
-
-### Recurring items
-
-Show salary templates, recurring bills, and installment schedules, with start month, optional end month, and stopped status. Show the effective month before confirming an edit or stop.
-
-### Item details and payment confirmation
-
-Show obligation month, details, amount, and status. From the original item, users can confirm actual amount and payment date, correct payment, or undo paid status.
-
-### Empty and error states
-
-- First launch shows zero totals and ways to begin adding income, categories, and obligations. Do not seed sample financial data.
-- A month without obligations displays "No obligations this month." and an add action.
-- Failed saves show an actionable reason, retain entered values, and never claim success.
-- Leaving a modified, unsaved form must protect against accidental data loss.
-
-## Data and technical requirements
-
-The initial development baseline was a Flutter counter scaffold without bills, income, or persistence. Implementation replaces that demo and adds the MVP data layer. Architecture decisions and delivery progress are maintained in the [implementation plan](IMPLEMENTATION_PLAN.md); this PRD defines the complete target scope rather than claiming all features are already implemented.
-
-### Required data model
-
-| Data | Stored responsibilities and values |
-| --- | --- |
-| Categories | ID, name, and parent ID for subcategories. |
-| Obligation templates and effective revisions | Type, amount or estimate, category, frequency, start month, scheduled day, end month or installment count, and effective month ranges. |
-| Monthly obligations | Optional source-template ID, month, monthly detail and amount snapshot, actual amount, payment status and date, monthly overrides, and cancellations. |
-| Income | Salary templates, effective month ranges, monthly overrides, and one-off extra income. |
-
-Generation must be deterministic when a month is reopened: a template can produce at most one occurrence per month across all revisions. Overrides and history must prevent template edits from overwriting protected monthly data.
-
-### Correctness, language, and persistence
-
-- Store money as integer satang and avoid floating-point monetary arithmetic. Display explicit THB amounts with two decimal places, for example `THB 1,500.00`; English must not switch the currency to USD.
-- Money input is required, non-negative, and limited to two decimal places. Explicit zero is a valid confirmed actual amount and differs from missing input.
-- Installment count is a positive integer. Categories and parent-child relationships must be valid before saving.
-- Use unambiguous calendar months, English month names, and Gregorian years. Storage must round-trip year and month exactly.
-- All create, edit, stop, delete, and status changes survive closing and reopening the app.
-- Payment and related writes either all succeed or all roll back. Guard duplicate taps from producing duplicate records.
-- Database migrations preserve existing on-device data; changing UI language requires no financial-data conversion or reset.
-- All features work without internet access and do not transmit financial data off-device for this scope.
-- Use English for UI, validation, confirmations, status text, and accessibility labels, including on a device configured in Thai. Keep user-entered Unicode names and notes, including existing Thai content, unchanged.
-- Support system text scaling, and supplement color-coded states with text.
-- Verify core usage on a physical Android device and iOS builds and core flows before claiming both platforms are fully ready.
+- Calendar month/year selection or labels, monthly history, forecasts, and rollover/reset on date changes.
+- Recurring generation, effective template revisions, scoped edits, stop/shorten schedules, and automatic installment progression.
+- Estimate versus actual amounts, paid/unpaid tracking, payment dates, due dates, overdue bills, and payment ledgers.
+- Automatic carry-forward, multiple worksheets, scenario copies, aggregate outstanding-debt headline totals, or a separate manual-progress action.
+- Clear-all/reset-all, accounts, cloud sync, notifications, backend services, bank integrations, and app-managed import/export/backup/restore.
+- Interest/principal calculations, partial payments, refunds, multiple interface languages, and multiple currencies.
+
+The legacy category handoff described above is a one-time upgrade compatibility requirement, not a general-purpose import feature.
 
 ## Acceptance criteria
 
-All monetary amounts below are THB. IDs remain stable across the English-language update.
+All monetary examples are THB. New IDs must remain distinct from archived planner criteria.
 
-| ID | Condition and action | Required result |
+| ID | Action/condition | Required result |
 | --- | --- | --- |
-| AC01 | Launch a fresh installation. | Show the current month, five zero totals, no sample financial data, and ways to start adding data. |
-| AC02 | Set salary to 30,000 and January extra income to 2,000. | January income is 32,000; the following month is 30,000 without other changes. |
-| AC03 | Create Food with General food and Large meals, then enter 4,000 and 2,000. | Food totals 6,000 and the monthly total counts only 6,000 from these two items. |
-| AC04 | Add an item directly under a main category without a subcategory. | Save successfully and include it in that main-category total. |
-| AC05 | Enter the acceptance calculation fixture. | Total obligations are 17,500 and planned balance is 14,500. |
-| AC06 | Confirm January electricity from estimated 1,500 to actual 1,720. | Obligations become 17,720, planned balance 14,280, and February remains estimated at 1,500. |
-| AC07 | Pay rent of 8,000 and electricity of 1,720 in the fixture. | Paid is 9,720, unpaid is 8,000, and obligations remain 17,720. |
-| AC08 | Confirm estimated food of 4,000 as paid at 3,800. | Fully settle at 3,800, leave no 200 remainder, and retain other months' estimates. |
-| AC09 | Undo payment on an actual-amount item of 1,720. | Make it unpaid, retain actual 1,720, clear the payment date, and recalculate totals. |
-| AC10 | Add six remaining installments of 2,000 starting January 2027. | Generate January–June totaling 12,000, none in July, and no duplicates on reopening. |
-| AC11 | Add a one-off item in March. | Do not generate a new April obligation from it. |
-| AC12 | Edit a recurring amount for March only. | Change March only; other months remain unchanged. |
-| AC13 | Change an amount from April onward. | Preserve months before April, paid items, and monthly overrides. |
-| AC14 | Stop an item from the selected month and restart the app. | Do not generate stopped items; retain paid history and overdue bills. |
-| AC15 | Set due day 31 and view January–March 2027. | Due dates are 31 January, 28 February, and 31 March. |
-| AC16 | Set due day 29 and view February 2028. | Use 29 February in the leap year. |
-| AC17 | Add an item without a due date. | Include it in its selected month and mark it overdue after month-end if unpaid. |
-| AC18 | Leave a January bill unpaid and open February. | Show it in a separate overdue section without adding it to February obligations. |
-| AC19 | Pay a January bill in February. | Store the February payment date, update January paid status and totals, and remove it from overdue items. |
-| AC20 | The previous month has a positive or negative planned balance. | Do not automatically create carried-forward income or obligations. |
-| AC21 | Income is 10,000 and obligations are 12,000. | Show planned balance −2,000 and an English message that obligations exceed income. |
-| AC22 | Select future plans. | Support the next 12 months from the current month and correctly end installment schedules. |
-| AC23 | Save amounts with satang, such as 0.10 and 0.20. | Sum and display THB 0.30 without floating-point errors. |
-| AC24 | Disable internet, add and edit data, then close and reopen the app. | Retain correct data and totals; core use works without sign-in. |
-| AC25 | Enter a blank or negative amount, a non-integer installment count, or a subcategory under the wrong parent. | Block saving and show errors beside the relevant fields. |
-| AC26 | Rename a category or attempt to delete one with references. | Renaming leaves financial data unchanged; deletion does not lose financial records. |
-| AC27 | Correct a payment or encounter a failed save. | Preserve summary invariants and atomic data; never report success before persistence. |
-| AC28 | Use Android and iOS. | Adding income, adding obligations, viewing summaries, and recording payments work, with physical Android verification. |
+| WS-AC01 | Fresh install, no legacy data | One empty worksheet, three zero totals, English add actions, no samples or calendar controls. |
+| WS-AC02 | Add Salary 30,000 and Extra income 2,000, then edit/delete an income | Income initially 32,000; each committed edit/delete immediately recalculates Income and Balance without generating other items. |
+| WS-AC03 | Add/edit/delete a Regular expense | Count its single amount once, require no remaining-months value, and refresh affected category/global totals after save. |
+| WS-AC04 | Add Phone installment 2,000 with six months left | Expenses contribution is 2,000 and remaining amount is 12,000; Balance subtracts only the monthly contribution. |
+| WS-AC05 | Set an installment to zero months | Retain the item as Completed, remaining amount zero, and contribution zero in both Expenses and category totals. |
+| WS-AC06 | Change Completed from zero to three months | Reactivate the monthly contribution and show three times its amount as remaining; retain the item's identity. |
+| WS-AC07 | Change Phone from six to five months | Remaining amount changes from 12,000 to 10,000 while Income, Expenses, and Balance stay unchanged. |
+| WS-AC08 | Enter the acceptance fixture | Income 32,000, Expenses 16,000, Balance 16,000, Food 6,000; no header/subcategory double counting or Completed contribution. |
+| WS-AC09 | Add an expense directly to a main category | Save without a child; a direct Food amount of 500 changes initial Food to 6,500 and Expenses to 16,500. |
+| WS-AC10 | Rename categories, cancel deletion, delete unused, or delete referenced categories | Rename preserves financial values; cancellation preserves data; unused deletion succeeds; children/expense references, including Completed items, prevent deletion without cascading data loss. |
+| WS-AC11 | Switch Regular/Installment, including Completed to Regular | Require a valid count for Installment; clear installment-only state for Regular and recompute its contribution correctly. |
+| WS-AC12 | Edit expense amount/category or delete it | Update old/new category totals and global Expenses/Balance together; count each item once; confirmed deletion affects only that item. |
+| WS-AC13 | Income 10,000, Expenses 12,000 | Display Balance as `THB −2,000.00` without clamping to zero. |
+| WS-AC14 | Parse/save/reopen/sum/display 0.10 and 0.20 | Exact 0.30 with two decimals and explicit THB, without floating-point artifacts. |
+| WS-AC15 | Enter blank/negative/overprecise/malformed money, or cause sum/product overflow | Block the invalid save, identify the field/reason, retain input, and leave persisted data unchanged. |
+| WS-AC16 | Enter invalid installment counts or explicit zero | Reject missing, negative, fractional, malformed, or overflowing counts; accept zero as Completed; never store a count on Regular items. |
+| WS-AC17 | Blank name, stale category, mismatched child, or changed main-category selection | Validate at save time, show field errors, and clear/reject incompatible child selection. Preserve valid Unicode names/notes. |
+| WS-AC18 | Save all supported item kinds, close/relaunch while offline | Preserve every saved field and relationship; rebuild correct totals from stored items without sign-in. |
+| WS-AC19 | Open the same worksheet on another day/month/year | Data, counts, Completed state, and totals remain unchanged; no date selection or automatic progress/reset occurs. |
+| WS-AC20 | Save fails/pends, submit twice, cancel deletion, or leave an unsaved form | Atomic data, retained input, visible pending/errors, no duplicate records/false success, confirmation before losing edits or deleting items. |
+| WS-AC21 | Upgrade an existing planner installation | Copy categories/relationships, start worksheet financial lists empty, preserve legacy financial data/schema, and exclude legacy references from worksheet-only deletion decisions. |
+| WS-AC22 | Repeat/interrupt handoff, or encounter absent/unsupported/corrupt storage | No duplicate or partially imported categories, no overwrite of existing worksheet edits, safe retry, normal fresh start when absent, and recoverable failure without wiping data. |
+| WS-AC23 | Thai device locale, long Unicode names, narrow screen and 2.5x text | English UI, explicit THB with two decimals, usable forms/summary, visible Completed text, and no overflow or loss of user text. |
+| WS-AC24 | Complete income/expense/category/installment flows on Android/iOS | Native build/core flows pass, including offline controlled process restart without reinstall/clearing state; record physical Android evidence before declaring dual-platform readiness. |
 
-## Development sequence and release readiness
+## Delivery and quality
 
-| Stage | Main work | Passing condition |
-| --- | --- | --- |
-| Data and formulas | Integer-satang money, calendar months, categories, income, obligations, and local storage. | Calculation fixtures are correct and saved data survives restart. |
-| Monthly usage | Summary, forms, categories, income, estimates, actual amounts, and payments. | Complete entry and tracking for the current month. |
-| Plans and history | Recurring templates, effective revisions, overrides, installments, and forecasts. | Correct 12-month plans and edits that preserve history. |
-| Device acceptance | Short months, overdue bills, invalid data, restart, and offline use. | Relevant Android acceptance criteria and iOS core flows pass. |
+Follow the [implementation plan](IMPLEMENTATION_PLAN.md) and [test matrix](TEST_MATRIX.md). There are five new rounds, numbered 0-4, distinct from the archived planner rounds. Every feature and bug fix includes meaningful tests in its delivery round; final acceptance supplements those tests.
 
-The MVP is ready when FR01–FR10 meet their acceptance criteria, summaries always agree with their items, and saved data survives closing the app. Every feature must ship with comprehensive tests in the same delivery round, covering success, invalid input, boundaries, and relevant failures. Emphasize monetary formulas, duplicate-free generation, history-preserving edits, and atomic payment storage. Apply the repository's coverage and verification gates.
+Keep the existing local/CI verification entry point and coverage floors: at least 95% for domain/application and monetary rules and 85% for all handwritten production Dart. Generated exclusions and missing-file enforcement remain strict. Test success, invalid inputs, boundaries, failures, persistence, and key calculation invariants explicitly; coverage alone does not establish correctness.
 
-Screen design and technical implementation must follow this scope without adding excluded MVP features. The user owns staging, commits, and pushes between delivery rounds.
+The user owns staging, commits, and pushes. Deliver one round at a time, report actual evidence and remaining acceptance work, then stop for the user's next instruction.

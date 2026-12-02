@@ -1,53 +1,57 @@
 # Working agreement
 
-## Sources of truth
+## Active sources of truth
 
 - Product scope and acceptance criteria: [docs/PRD.md](docs/PRD.md).
-- Architecture, decisions, delivery rounds: [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
-- Feature/acceptance test ownership and evidence: [docs/TEST_MATRIX.md](docs/TEST_MATRIX.md).
-- Follow the MVP scope: English UI, THB, offline, on-device storage, Android and iOS. Do not add accounts, sync, notifications, exports, or a backend without a new user request.
+- Architecture, decisions, and new delivery rounds 0-4: [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+- Worksheet test ownership and actual evidence: [docs/TEST_MATRIX.md](docs/TEST_MATRIX.md).
+- Previous planner requirements/results: [historical archive](docs/archive/monthly-planner/README.md), checkpoint `9039096`. Archived instructions and old round/FR/AC/RG identifiers are historical, not additional active requirements.
+- Follow the confirmed MVP: one persistent calendar-independent worksheet, English UI, THB, offline local storage, Android and iOS. Do not reintroduce calendar periods/history, forecasts, recurrence, payment tracking, due/overdue logic, automatic installment progression, reset-all, accounts, sync, notifications, exports, or a backend without a new user request.
 
 ## Delivery and Git ownership
 
-- Implement one delivery round at a time. Include its implementation, tests, documentation updates, and verification in the same round.
-- At the end of each round, report behavior changed, files changed, checks and their actual results, coverage when applicable, FR/AC progress, and the suggested commit message. Stop for the user to commit/push and request the next round.
-- The user owns staging, commits, and pushes. Do not run `git add`, `git commit`, or `git push` unless the user explicitly changes this agreement.
-- Before starting a round, inspect Git status and preserve existing user changes. Do not reset, discard, or overwrite unrelated work.
-- Do not mark a round complete while a required check fails or lacks evidence. Describe environment/device checks that could not run as unverified.
+- Implement one new delivery round at a time, including its implementation, tests, documentation, and verification. Distinguish these worksheet rounds 0-4 from historical planner rounds.
+- At each round's end report behavior/files changed, actual checks/results, coverage when applicable, WS-FR/WS-AC progress, limitations, and a suggested commit message. Stop for the user to commit/push and request the next round.
+- The user owns staging, commits, and pushes. Do not run `git add`, `git commit`, or `git push` unless explicitly authorized to change this agreement.
+- Inspect Git status first; preserve unrelated work. The user saved the planner code in checkpoint `9039096` before this scope change. Do not reset, discard, or overwrite user changes.
+- Do not mark a round complete while a required check fails or lacks evidence. Device/build checks that could not run are unverified, never passed.
+- New round 0 changes documentation only. Do not change application code, tests, schema, generated code, snapshots, dependencies, or CI in that round.
 
-## Tests are part of every feature
+## Tests accompany every feature
 
-- Every feature or behavior change must include meaningful automated tests in the same delivery round. Do not defer them to the final acceptance round.
-- Every bug fix must include a regression test that reproduces the original failure before the fix.
-- Cover success, invalid input, important boundaries, and relevant failures. Coverage percentages do not replace checking business rules.
-- Update the test matrix when adding or changing behavior. Keep stable FR/AC or regression scenario identifiers in test descriptions. Link actual tests and evidence when they exist; planned test paths are not evidence of a pass.
-- Test monetary formulas, calendar rules, recurrence, history protection, cancellations, and summary invariants without the UI.
-- Test constraints, persistence, transactions, and migrations against real SQLite. Mocking a repository does not prove database correctness.
-- Test providers in fresh containers and isolate each test's database and fixtures. Inject a clock; avoid tests depending on today's date, wall-clock delays, order, network, or production data.
-- Add widget tests for user interactions, validation, error/loading states, preserving entered values, confirmations, status text, and applicable accessibility behavior.
-- Add integration tests for complete user flows. Final device acceptance supplements the tests already shipped with each feature.
-- Documentation-only rounds require documentation checks; do not add placeholder application tests or claim product ACs pass from documentation checks.
+- Ship meaningful automated tests with every feature/behavior change, and a reproducing regression test with every bug fix, in the same round.
+- Cover success, invalid input, important boundaries, and relevant failures. Use stable `WS-ACxx`/`WS-RGxx` identifiers for worksheet tests. Retain archived identifiers as history rather than reusing their passes for new acceptance.
+- Update the matrix with actual test paths and assertions once implemented. Planned paths and historical component passes are not current product acceptance evidence.
+- Test money, integer count rules, Completed/reactivation, multiplication, aggregation, and summary invariants without the UI.
+- Test persistence, constraints, transactions, upgrades, category handoff, rollback, and retry against real SQLite. Repository mocks alone do not establish database correctness.
+- Isolate every container, database, fixture, and temporary directory. No production user data, network, today's date, clock-dependent resets, wall-clock delays, or test-order dependencies.
+- Add widget tests for forms, field errors, type changes, category selection, pending/failure states, preserved input, duplicate submit protection, deletion/unsaved confirmations, English/THB, Unicode, and large text where applicable.
+- Add integration tests for complete delivered flows in the same feature round. Final acceptance supplements those tests; do not defer feature tests until the last round.
+- Documentation-only rounds require documentation checks, not placeholder application tests. Do not claim WS-FR/WS-AC passes from document checks.
 
 ## Quality gates
 
-- Starting in round 1, require format checking, `flutter analyze`, and the complete unit/widget suite with coverage on every round that changes code. Run affected integration checks as well.
-- Minimum line coverage: 95% across domain/application and core monetary/calendar rules; 85% across all handwritten production Dart code. Include files with no test coverage in the denominator. Exclude generated code only, not handwritten bootstrap, UI, or migrations.
-- Test critical money, date, history, and rollback branches explicitly even when the percentage gates pass. Do not skip tests or weaken thresholds to finish a round.
-- The verification command and CI must enforce the same gates. Add tests for the coverage checker itself, including missing source files and threshold boundaries.
-- For every schema change, version the schema, keep snapshots, provide migrations from all supported previous versions, and test both schema correctness and preservation of existing financial data. Never silently recreate a populated database.
-- Record Android physical-device results and iOS build/core-flow results before claiming support is fully verified on both platforms.
+- Every code round runs formatting checks, `flutter analyze`, complete unit/widget/repository tests with coverage, and affected native integration checks through the shared local/CI verification entry points.
+- Keep at least 95% line coverage for domain/application and core monetary rules and 85% across all handwritten production Dart in `lib/`. Include untested files in the denominator; exclude only genuinely generated code under the existing gate policy.
+- While legacy production files remain in `lib/`, they still count and require tests. Retire unused calendar/planner code and its obsolete tests together in the planned code round; do not hide files or weaken thresholds to make the new scope pass.
+- Explicitly test critical arithmetic, category counting, Completed/type changes, range/overflow, handoff/retry, and rollback branches even when coverage passes.
+- Preserve the shared verifier and CI gates. A storage redesign requires versioned snapshots, real data-preservation/transition tests, and migrations for supported upgrades; never silently recreate or wipe a populated database.
+- Record physical Android results and iOS build/core-flow results before claiming both platforms are fully verified. Emulator/simulator evidence does not replace the physical-device requirement.
 
 ## Language and currency
 
-- Use English for product UI, validation, confirmations, accessibility labels, and month names. Use Gregorian years and explicit THB amounts with two decimal places.
-- Keep user-entered Unicode names and notes unchanged, including existing Thai data. UI language must not change money, calendar, or storage semantics.
+- Use English for UI, field errors, confirmations, accessibility labels, and statuses. The worksheet has no calendar month/year label or selector; `months remaining` is a user-entered count.
+- Show explicit THB with two decimal places, independently of device locale. Preserve Unicode names/notes, including Thai, exactly as saved.
 
-## Business invariants
+## Worksheet invariants
 
-- Money uses integer satang; parsing input must not use floating-point money arithmetic. Zero is a valid confirmed amount and is distinct from missing input.
-- Months and dates are calendar values that do not shift with timezone conversion. Determine overdue status using the device's local current date via the injected clock.
-- Keep `total obligations = paid + unpaid`, count each expense once, and do not carry planned balances or overdue copies into another month's totals.
-- Use at most one occurrence per template and month, across all template revisions. Retain monthly cancellation records so generation cannot restore cancelled occurrences.
-- Template changes preserve earlier months, paid occurrences, and explicit monthly overrides, including confirmed actual amounts. Stopping/shortening also preserves overdue occurrences.
-- A change effective from a selected month replaces later scheduled template revisions after the user reviews the impact. Show the actual selected month in confirmations.
-- Payment creation, correction, cancellation, and related writes must be atomic. Do not display success until persistence completes; guard against duplicate submissions.
+- Store monetary values as signed 64-bit integer satang. Parse required non-negative input with at most two decimal places without floating-point arithmetic. Explicit zero is valid and differs from missing input.
+- Regular contributes its amount. Installment contributes its monthly amount only when months remaining is greater than zero. At zero, retain the item with Completed text and contribution zero everywhere.
+- Installment months remaining is a required non-negative integer edited manually. Regular has no remaining count; switching types removes incompatible state. Increasing zero to a positive count reactivates the contribution.
+- `Income = sum(income amounts)`, `Expenses = sum(eligible expense amounts)`, `Balance = Income - Expenses`. Balance may be negative. Remaining installment amount is amount times remaining months and is informational, never another expense contribution.
+- Check arithmetic ranges before committing a change, including aggregate sums and installment multiplication. Reject overflow without wrapping, truncation, or partial writes.
+- Require a valid main category; optional child must belong to it. Count direct/main/subcategory items once; global Expenses equals summed main-category contributions. Completed contributes zero at each level.
+- Renaming categories preserves identity and amounts. Block deleting categories referenced by worksheet children/expenses, including Completed items. Never cascade-delete financial data; confirm individual deletion.
+- Saved worksheet data never changes because of date/month/year changes. No auto reset, carry-forward, recurrence generation, or decrementing remaining months.
+- Preserve legacy planner storage; copy categories safely, start new financial lists empty, and never merge old monthly financial rows automatically. Handoff is atomic/idempotent and must not overwrite an existing worksheet. Legacy-only references must not block deletion of otherwise-unused worksheet categories.
+- Commit mutations atomically, guard duplicate submits, retain input on failure, and report success only after persistence. Recompute totals from saved source items rather than independently mutable summary fields.
