@@ -102,6 +102,10 @@ final class CategoryInUse implements Exception {
   const CategoryInUse();
 }
 
+final class MissingRecord extends StateError {
+  MissingRecord(int id) : super('Record $id does not exist.');
+}
+
 abstract interface class ExpenseRepository {
   Future<int> save(ExpenseItem item);
   Future<ExpenseItem?> getById(int id);

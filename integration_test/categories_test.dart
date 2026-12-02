@@ -3,17 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:monthly_payment/app.dart';
-import 'package:monthly_payment/core/application/clock_provider.dart';
 import 'package:monthly_payment/core/data/app_database.dart';
 import 'package:monthly_payment/core/data/database_providers.dart';
 import 'package:monthly_payment/core/domain/financial_records.dart';
-import 'package:monthly_payment/core/domain/local_date.dart';
 import 'package:monthly_payment/core/domain/money.dart';
 import 'package:monthly_payment/features/categories/presentation/category_form_page.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../test/support/database_fixture.dart';
-import '../test/support/fixed_clock.dart';
 import '../test/support/persistence_fixture.dart';
 
 void main() {
@@ -35,12 +32,7 @@ void main() {
       try {
         await tester.pumpWidget(
           ProviderScope(
-            overrides: [
-              databaseProvider.overrideWithValue(db),
-              clockProvider.overrideWithValue(
-                FixedClock(LocalDate(2027, 1, 15)),
-              ),
-            ],
+            overrides: [databaseProvider.overrideWithValue(db)],
             child: const MonthlyPaymentApp(),
           ),
         );

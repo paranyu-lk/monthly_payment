@@ -11,7 +11,7 @@ String _name(String name) {
 }
 
 void _requireOne(int count, int id) {
-  if (count != 1) throw StateError('Record $id does not exist.');
+  if (count != 1) throw MissingRecord(id);
 }
 
 final class DriftCategoryRepository implements CategoryRepository {

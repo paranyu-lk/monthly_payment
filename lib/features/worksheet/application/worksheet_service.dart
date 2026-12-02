@@ -1,5 +1,6 @@
 import '../../../core/domain/financial_records.dart';
 import '../domain/worksheet_summary.dart';
+import '../domain/worksheet_snapshot.dart';
 
 final class WorksheetService {
   const WorksheetService({
@@ -13,13 +14,14 @@ final class WorksheetService {
   final ExpenseRepository expenses;
   final UnitOfWork work;
 
-  Future<WorksheetSummary> summary() => work.run(
-    () async => WorksheetSummary.calculate(
+  Future<WorksheetSnapshot> snapshot() => work.run(
+    () async => WorksheetSnapshot(
       categories: await categories.getAll(),
       income: await income.getAll(),
       expenses: await expenses.getAll(),
     ),
   );
+  Future<WorksheetSummary> summary() async => (await snapshot()).summary;
   Future<int> saveIncome(IncomeItem item) => work.run(() => income.save(item));
   Future<int> saveExpense(ExpenseItem item) =>
       work.run(() => expenses.save(item));

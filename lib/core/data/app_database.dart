@@ -35,6 +35,16 @@ class AppDatabase extends _$AppDatabase {
   final LegacyCategoryLoader? legacyCategories;
   Future<void>? _initializing;
 
+  /// Registers all worksheet tables before requesting a transactionally read
+  /// snapshot. A constant query is an invalidation signal, never display data.
+  Stream<void> watchWorksheetChanges() async* {
+    await ready();
+    yield* customSelect(
+      'SELECT 1 AS changed',
+      readsFrom: {categories, incomeItems, expenseItems},
+    ).watch().map((_) {});
+  }
+
   /// Repositories and unit of work await this before any worksheet access.
   /// Failure is retryable; the marker and all imported categories commit together.
   Future<void> ready() =>
