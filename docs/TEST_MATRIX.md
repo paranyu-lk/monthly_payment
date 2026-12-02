@@ -3,6 +3,15 @@
 ข้อกำหนด: [PRD](PRD.md)  
 แผนและรอบส่งมอบ: [Implementation plan](IMPLEMENTATION_PLAN.md)
 
+
+## Round 5 status
+
+Round 5 implements the scoped-change planner and preview/apply services on top of the preserved, uncommitted round 4 work, as explicitly requested by the user. Monthly edits, revision replacement, stop/shorten, and cancellations have backend tests. Their income/expense/recurring confirmation UI remains in rounds 6, 7, and 10. AC26 remains the only fully passed product acceptance criterion; AC12-AC14 are partial until their complete UI flows are verified.
+
+## Round 4 status
+
+Round 4 adds recurring projection, transactional materialization, and the overdue calendar rule. Generation does not yet run from the summary UI. Salary/obligation forms, month navigation, scoped-edit reconciliation, overdue lists, and complete financial summaries remain in their planned rounds. Product AC26 remains the only fully passed acceptance criterion; the engine-backed criteria below are partial until their UI and complete flows are verified.
+
 ## วิธีใช้และสถานะ
 
 เอกสารนี้ติดตามทั้ง tests ที่ต้องสร้างและหลักฐานที่รันแล้ว รอบ 0 ตรวจเอกสาร รอบ 1 เพิ่ม core types/หน้าเริ่มต้น รอบ 2 เพิ่ม transactional persistence และรอบ 3 เพิ่ม category CRUD UI/service กับ reusable picker โดย AC ที่ยังขาด engine, ฟอร์มการเงิน, สรุป หรือ process-restart/offline flow ยังคง **partial** จนตรวจครบทั้งข้อ
@@ -39,7 +48,7 @@
 | AC | Assertions ที่ต้องมี | Planned target / ระดับ | รอบเจ้าของ → ตรวจครบ | สถานะ |
 | --- | --- | --- | --- | --- |
 | AC01 | ครั้งแรกใช้เดือนปัจจุบัน ยอดห้าช่องเป็นศูนย์ ไม่มีข้อมูลตัวอย่าง และเริ่มเพิ่มข้อมูลได้ | [widget](../test/features/summary/presentation/monthly_summary_page_test.dart), [integration](../integration_test/first_launch_test.dart); W/I (round 1 shell only) | 1 → 8, 11 | partial |
-| AC02 | ม.ค.เงินเดือน 30,000 + เพิ่ม 2,000 = 32,000; ก.พ. 30,000 | income; U/R/P/W/I | 6 → 11 | planned |
+| AC02 | ม.ค.เงินเดือน 30,000 + เพิ่ม 2,000 = 32,000; ก.พ. 30,000 | [generation](../test/features/recurring/application/plan_generation_service_test.dart), [native](../integration_test/recurring_test.dart); R/P/I (salary + extra totals; income UI pending) | 4, 6 -> 11 | partial |
 | AC03 | อาหารสองหมวดย่อย 4,000 + 2,000 = 6,000 และเดือนนับเพียง 6,000; รวมรายการตรงหมวดใหญ่ด้วย | summary/categories; U/W/I | 8 → 11 | planned |
 | AC04 | บันทึกภาระใต้หมวดใหญ่โดยไม่มีหมวดย่อยได้และรวมยอดถูกต้อง | [picker](../test/features/categories/presentation/category_picker_test.dart), [constraints](../test/core/data/schema_constraints_test.dart); U/R/W (expense form and summary pending) | 3, 7 → 8, 11 | partial |
 | AC05 | Fixture PRD: รายรับ 32,000 ภาระ 17,500 จ่ายแล้ว 0 ยังต้องจ่าย 17,500 เหลือ 14,500 | summary; U/P/W/I | 8 → 11 | planned |
@@ -47,19 +56,19 @@
 | AC07 | จ่ายค่าเช่า 8,000 + ไฟ 1,720: paid 9,720 unpaid 8,000 total 17,720 | payments/summary; U/R/P/W/I | 9 → 11 | planned |
 | AC08 | จ่ายอาหารจริง 3,800 แทน estimate 4,000 เป็น paid เต็มรายการ ไม่มีค้าง 200 และเดือนไม่เกี่ยวข้องคงเดิม | payments/recurring; U/R/W/I | 9 → 11 | planned |
 | AC09 | ยกเลิกจ่าย actual 1,720: unpaid, actual คงเดิม, payment date ว่าง และสรุปถูกต้อง | payments/summary; U/R/P/W/I | 9 → 11 | planned |
-| AC10 | ผ่อน 2,000 × 6 เริ่ม ม.ค.2027 มี ม.ค.–มิ.ย.รวม 12,000 ไม่มี ก.ค.; เปิดซ้ำ/เปิดใหม่ไม่ซ้ำ | [constraints](../test/core/data/schema_constraints_test.dart), [persistence](../test/core/data/persistence_test.dart); R (uniqueness only; generation/UI pending) | 4 → 7, 11 | partial |
-| AC11 | รายการครั้งเดียว มี.ค.ไม่เกิดซ้ำ เม.ย.; ทดสอบทั้ง fixed และ variable | recurring/expenses; U/R/W/I | 4 → 7, 11 | planned |
-| AC12 | แก้เฉพาะ มี.ค.เปลี่ยนเพียงเดือนนั้น ไม่เปลี่ยน template/เดือนอื่น; ทดสอบรายรับและภาระ | recurring/income + scope flow; U/R/W/I | 5 → 6, 10, 11 | planned |
-| AC13 | แก้ตั้งแต่ เม.ย.รักษาเดือนก่อนหน้า paid และ monthly overrides รวม actual ที่ยืนยันแล้ว; ทดสอบรายรับ/ภาระ | recurring/income; U/R/W/I | 5 → 6, 10, 11 | planned |
-| AC14 | Stop แล้ว reopen ไม่สร้างใหม่ รักษา paid/overdue และแสดงรายการที่จะนำออกก่อนยืนยัน | [persistence](../test/core/data/persistence_test.dart); R (stop/tombstone metadata only; engine/UI pending) | 5 → 10, 11 | partial |
-| AC15 | วันประจำ 31 ให้ 31 ม.ค., 28 ก.พ., 31 มี.ค.2027 และจำวันต้นฉบับ | [calendar](../test/core/domain/calendar_test.dart); U (engine/UI pending) | 4 → 7, 8, 11 | partial |
-| AC16 | วันประจำ 29 ให้ 29 ก.พ.2028 ตาม leap year | [calendar](../test/core/domain/calendar_test.dart); U (engine/UI pending) | 1, 4 → 7, 8, 11 | partial |
-| AC17 | ไม่มีกำหนดยังรวมยอด; ค้างหลังสิ้นเดือนเท่านั้น ไม่ค้างระหว่างเดือน | calendar/recurring/summary; U/R/W/I | 4 → 8, 11 | planned |
+| AC10 | ผ่อน 2,000 × 6 เริ่ม ม.ค.2027 มี ม.ค.–มิ.ย.รวม 12,000 ไม่มี ก.ค.; เปิดซ้ำ/เปิดใหม่ไม่ซ้ำ | [engine](../test/features/recurring/domain/recurrence_engine_test.dart), [generation](../test/features/recurring/application/plan_generation_service_test.dart), [native](../integration_test/recurring_test.dart); U/R/P/I (schedule, repeated calls, reopen; expense UI pending) | 4 → 7, 11 | partial |
+| AC11 | รายการครั้งเดียว มี.ค.ไม่เกิดซ้ำ เม.ย.; ทดสอบทั้ง fixed และ variable | [generation](../test/features/recurring/application/plan_generation_service_test.dart), [native](../integration_test/recurring_test.dart); R/I (fixed + variable one-offs not copied; forms pending) | 4 → 7, 11 | partial |
+| AC12 | แก้เฉพาะ มี.ค.เปลี่ยนเพียงเดือนนั้น ไม่เปลี่ยน template/เดือนอื่น; ทดสอบรายรับและภาระ | [planner](../test/features/recurring/domain/scoped_change_test.dart), [service](../test/features/recurring/application/scoped_change_service_test.dart), [native](../integration_test/scoped_changes_test.dart); U/R/P/I (salary + expense monthly overrides; UI pending) | 5 → 6, 10, 11 | partial |
+| AC13 | แก้ตั้งแต่ เม.ย.รักษาเดือนก่อนหน้า paid และ monthly overrides รวม actual ที่ยืนยันแล้ว; ทดสอบรายรับ/ภาระ | [planner](../test/features/recurring/domain/scoped_change_test.dart), [service](../test/features/recurring/application/scoped_change_service_test.dart), [native](../integration_test/scoped_changes_test.dart); U/R/I (history, paid/actual/override protection and future reconciliation; UI pending) | 5 → 6, 10, 11 | partial |
+| AC14 | Stop แล้ว reopen ไม่สร้างใหม่ รักษา paid/overdue และแสดงรายการที่จะนำออกก่อนยืนยัน | [service](../test/features/recurring/application/scoped_change_service_test.dart), [native](../integration_test/scoped_changes_test.dart); U/R/I (stop impact, protected history, virtual arrears, tombstones/reopen; confirmation UI pending) | 5 → 10, 11 | partial |
+| AC15 | วันประจำ 31 ให้ 31 ม.ค., 28 ก.พ., 31 มี.ค.2027 และจำวันต้นฉบับ | [engine](../test/features/recurring/domain/recurrence_engine_test.dart), [native](../integration_test/recurring_test.dart); U/R/I (generated due dates; forms/month navigation pending) | 4 → 7, 8, 11 | partial |
+| AC16 | วันประจำ 29 ให้ 29 ก.พ.2028 ตาม leap year | [engine](../test/features/recurring/domain/recurrence_engine_test.dart); U (generated leap-year dates; forms/month navigation pending) | 1, 4 → 7, 8, 11 | partial |
+| AC17 | ไม่มีกำหนดยังรวมยอด; ค้างหลังสิ้นเดือนเท่านั้น ไม่ค้างระหว่างเดือน | [engine](../test/features/recurring/domain/recurrence_engine_test.dart), [generation](../test/features/recurring/application/plan_generation_service_test.dart); U/R (no-due generation + overdue boundaries; summary pending) | 4 → 8, 11 | partial |
 | AC18 | ม.ค.ค้างแสดงแยกใน ก.พ. ระบุอยู่นอกภาระ ก.พ. และเปิดรายการเดิมได้ | summary + overdue flow; U/R/W/I | 8 → 11 | planned |
 | AC19 | จ่ายบิล ม.ค.ใน ก.พ.: payment date ก.พ. แต่ paid/summary เปลี่ยนที่ ม.ค. และหายจากค้าง | payments/summary; U/R/W/I | 9 → 11 | planned |
 | AC20 | เงินเหลือบวก/ลบและรายรับครั้งเดียวไม่ถูกยกเดือนถัดไป | income/summary; U/R/W/I | 6 → 8, 11 | planned |
 | AC21 | รายรับ 10,000 ภาระ 12,000 เหลือ −2,000 พร้อมข้อความภาระเกินรายรับ | summary; U/W/I | 8 → 11 | planned |
-| AC22 | ปัจจุบันถึง +12 เดือนรวม 13 เดือน ปฏิเสธ +13; กลับเดือนปัจจุบัน เปิดประวัติที่มีข้อมูล และสิ้นสุดผ่อนถูกต้อง | recurring/summary; U/R/W/I | 4 → 8, 11 | planned |
+| AC22 | ปัจจุบันถึง +12 เดือนรวม 13 เดือน ปฏิเสธ +13; กลับเดือนปัจจุบัน เปิดประวัติที่มีข้อมูล และสิ้นสุดผ่อนถูกต้อง | [generation](../test/features/recurring/application/plan_generation_service_test.dart), [native](../integration_test/recurring_test.dart); R/I (13-month materialization + installment end; navigation/+13 rejection/history UI pending) | 4 → 8, 11 | partial |
 | AC23 | Parse/save/reopen/sum/display 0.10 + 0.20 = 0.30 โดยไม่มี floating-point artifacts | [money](../test/core/domain/money_test.dart), [persistence](../test/core/data/persistence_test.dart); U/R (summary UI flow pending) | 1, 2 → 8, 11 | partial |
 | AC24 | ไม่มี network/login: เพิ่มและแก้ทุกชนิดที่เกี่ยวข้อง ปิด process เปิดใหม่แล้วรายการ/สรุป/สถานะยังอยู่ | [persistence](../test/core/data/persistence_test.dart), [native integration](../integration_test/database_test.dart); R/I (close/reopen; process restart and full offline UI pending) | 2 เป็นต้นไป → 11 | partial |
 | AC25 | ช่องเงินว่าง/ติดลบ/>2 decimals, งวดไม่เป็นบวกหรือไม่เป็น integer, หมวดผิด ownership บันทึกไม่ได้ และ error อยู่ใกล้ช่อง | [money](../test/core/domain/money_test.dart), [rules](../test/features/categories/domain/category_rules_test.dart), [picker](../test/features/categories/presentation/category_picker_test.dart), [category UI](../test/features/categories/presentation/category_management_test.dart); U/R/W (income/expense forms pending) | 1, 3, 6, 7, 9 → 11 | partial |
@@ -75,11 +84,11 @@
 | --- | --- | --- | --- | --- |
 | RG01 | มี.ค.ถูกยกเลิกเฉพาะเดือนแล้ว generation/reopen/template update ไม่สร้างกลับ | U/R/I | 5, 10 | partial |
 | RG02 | เปิดแผนอนาคตไว้ก่อนแก้ template: future ปกติตามรุ่นใหม่ แต่ paid/override คงเดิม | U/R/I | 5 | partial |
-| RG03 | ไม่เคยเปิด ม.ค. แล้วเข้า ก.พ.: บิล ม.ค.ที่ควรเกิดยังตรวจพบเป็น overdue | U/R/I | 4, 8 | planned |
+| RG03 | ไม่เคยเปิด ม.ค. แล้วเข้า ก.พ.: บิล ม.ค.ที่ควรเกิดยังตรวจพบเป็น overdue | U/R/I | 4, 8 | partial |
 | RG04 | Generator ถูกเรียกพร้อมกัน/ซ้ำข้าม revision: หนึ่ง occurrence ต่อ template/month ทั้งรายรับและภาระ | R/I | 4, 5 | partial |
-| RG05 | ตั้ง มิ.ย.9,000 แล้วแก้ตั้งแต่ เม.ย.8,500: แทนรุ่นถัดไป มี impact preview และยังรักษา paid/overrides | U/R/W/I | 5, 10 | planned |
-| RG06 | Stop/shorten รักษา overdue/paid ลบเฉพาะรายการที่ยืนยันให้นำออก; งวดใหม่เริ่มนับที่เดือนมีผล | U/R/W/I | 5, 10 | planned |
-| RG07 | วันครบกำหนดวันนี้ยังไม่ overdue; ข้ามวัน/เดือน/ปีแล้วสถานะอัปเดตโดยไม่ต้องเปลี่ยนข้อมูลการเงิน | U/P/W/I | 4, 8 | planned |
+| RG05 | ตั้ง มิ.ย.9,000 แล้วแก้ตั้งแต่ เม.ย.8,500: แทนรุ่นถัดไป มี impact preview และยังรักษา paid/overrides | U/R/W/I | 5, 10 | partial |
+| RG06 | Stop/shorten รักษา overdue/paid ลบเฉพาะรายการที่ยืนยันให้นำออก; งวดใหม่เริ่มนับที่เดือนมีผล | U/R/W/I | 5, 10 | partial |
+| RG07 | วันครบกำหนดวันนี้ยังไม่ overdue; ข้ามวัน/เดือน/ปีแล้วสถานะอัปเดตโดยไม่ต้องเปลี่ยนข้อมูลการเงิน | U/P/W/I | 4, 8 | partial |
 | RG08 | เปลี่ยน timezone ไม่เลื่อน month/due/payment/received dates ที่บันทึก; วันนี้ใช้ local clock | U/R/I | 1, 2, 8, 9 | partial |
 | RG09 | เงินศูนย์ใช้ได้ทั้ง estimate/actual/payment/income; null/ช่องว่างไม่ถูกตีเป็นศูนย์ | U/R/W/I | 1, 6, 7, 9 | partial |
 | RG10 | ยอดรวมสัมพันธ์กันหลัง create/edit/actual/pay/edit-pay/undo/delete/cancel และไม่บวก subtotal ซ้ำ | U/R/P/I | 8, 9, 10 | planned |
@@ -94,6 +103,7 @@
 | RG19 | ต้นแบบรายรับที่ expense_kind เป็น NULL ต้องปฏิเสธ installment_count ไม่ให้ SQL CHECK ประเมิน NULL แล้วผ่าน | R | 2 | passed |
 | RG20 | หลังหลายคำสั่ง ข้อความผลของคำสั่งล่าสุดต้องแทนข้อความสำเร็จในคิว โดยไม่บังเหตุผลที่บันทึกหรือลบไม่ได้ | W/I | 3 | passed |
 | RG21 | English UI และชื่อเดือน/ปี ค.ศ. แม้ device locale เป็นไทย; ยอดระบุ THB สองตำแหน่ง; ชื่อหมวดไทย/Unicode และข้อมูลการเงินคงเดิมหลัง rename/reopen | U/W/I | หลัง 3 | passed |
+| RG22 | Stop/revise must retain overdue scheduled months never materialized; impact must include virtual future removals and expand through local today. | U/R/I | 5 | passed |
 
 ## หลักฐานการตรวจ
 
@@ -186,4 +196,42 @@ Round 0 documentation checks ไม่เปลี่ยน product FR/AC เป
 | Android | `dart run tool/verify.dart mobile android emulator-5554` | passed | Debug APK build and all 3 integration tests passed on the existing sdk_gphone16k_arm64 / Android 17 emulator; this is not physical-device acceptance. |
 | Documentation and scope | FR/AC/RG IDs, local links, storage/dependency diff, staged diff, and `git diff --check` | passed | 10 FR, 28 AC, 21 RG, 66 local links; English PRD and production Dart; schema/snapshots/lockfile unchanged; no staged changes. |
 
-RG21 is verified for the screens delivered in rounds 1-3. Every future feature must retain English/THB and ship with its own tests. AC26 remains the only fully passed product acceptance criterion; financial forms and the complete MVP are still pending. GitHub-hosted CI for this commit and physical Android acceptance have not been verified in this language update. Round 4 has not started.
+RG21 is verified for the screens delivered in rounds 1-3. Every future feature must retain English/THB and ship with its own tests. AC26 remains the only fully passed product acceptance criterion; financial forms and the complete MVP are still pending. GitHub-hosted CI for this commit and physical Android acceptance have not been verified in this language update. At the language-update delivery, round 4 had not started. Current round 4 evidence is recorded below.
+
+## Round 4 evidence - 2 December 2026
+
+- [Domain tests](../test/features/recurring/domain/recurrence_engine_test.dart): 12 tests for six installments/THB 12,000, fixed/variable/salary projections, exclusive intervals and gaps, superseded revisions, stop boundaries, installment numbering after a revision, Gregorian endpoints (years 1/9999), invalid persisted inputs, overlapping revisions, due-day clamping, leap years, explicit zero, and overdue boundaries. Immutable output snapshots retain source IDs, notes, categories, and Unicode data.
+- [Generation/application tests](../test/features/recurring/application/plan_generation_service_test.dart): 9 tests against real SQLite. Cover 13-month backfill, one-off fixed/variable expenses and extra income, repeated and parallel calls, uniqueness across replacement revisions, retaining paid/actual-zero/override/cancelled/one-off snapshots, overdue installments not extending, rollback of all months after injected SQL failure and successful retry, isolated Riverpod containers, drafts/gaps/stopped schedules, and two independent background connections followed by file reopen.
+- [Shared fixture](../test/support/recurrence_fixture.dart): independent input/expected values. Rent THB 8,000, electricity estimate THB 1,500, six THB 2,000 installments, salary THB 30,000, January bonus THB 2,000, and two March one-offs. Checks every month, source counts, due dates, notes, and totals rather than deriving expected values with the engine.
+- [Native integration](../integration_test/recurring_test.dart): provider/service + native SQLite flow, 13-month backfill, parallel generation, six-installment end, fixed/variable one-offs, protected actual-zero/payment date/cancellation after close/reopen, and extension to a new month without reviving installments. This is a service flow on devices; financial entry forms and process-restart UI acceptance are not yet implemented.
+- RG03 backfills skipped months and finds original overdue installments. RG07 covers strict due-date/month-end status in the pure rule. They remain partial for live UI updates and overdue lists in round 8. RG01/RG02/RG04 remain partial for the complete scoped-edit/reconciliation flows in round 5; existing snapshots are never overwritten by generation.
+- Schema version 1, source schema, generated files, snapshots, dependencies, PRD, and English/THB UI are unchanged. The only core data-layer change is the connection-level 5-second busy timeout; it does not alter the stored database format. Android physical-device acceptance and GitHub-hosted CI for this round still require later evidence.
+
+| Check | Command/scope | Result | Evidence |
+| --- | --- | --- | --- |
+| Quality | `dart run tool/verify.dart` on Flutter 3.47.5 / Dart 3.13.4 | passed | Format 56 files unchanged, analyzer no issues, schema consistency passed, 125 unit/widget/repository/tool tests passed with no skips. |
+| Coverage | `tool/coverage_gate.dart` | passed | Handwritten lib 780/780 lines = 100.00%; domain/application 279/279 = 100.00%. |
+| iOS | `dart run tool/verify.dart mobile ios 9DAB1A01-FFBC-4197-A202-79AB1540470A` | passed | Unsigned debug simulator build and all 4 integration tests passed: category UI, first-launch, SQLite persistence, and recurring generation on the existing iPhone 17 / iOS 27.0 Simulator. |
+| Android | `dart run tool/verify.dart mobile android emulator-5554` | passed | Debug APK build and all 4 integration tests passed on the existing sdk_gphone16k_arm64 / Android 17 emulator. This does not replace physical Android acceptance. |
+| Documentation and scope | FR/AC/RG ownership, links, diff and staging checks | passed | 10 FR, 28 AC, 21 RG and 84 valid local links. PRD/schema/generated files/snapshots/dependencies unchanged. No staged changes; user owns commit/push. |
+
+Round 4 implementation and required local checks are complete. FR02/FR04/FR07/FR08/FR09 gain engine/service coverage, while AC02/AC10/AC11/AC14/AC15/AC16/AC17/AC22 remain partial for their remaining forms, scoped-edit or summary/navigation flows. AC26 is still the only fully passed product acceptance criterion. Next delivery is round 5 (history-preserving scoped edits), after the user commits/pushes and requests it.
+
+## Round 5 evidence - 2 December 2026
+
+- [Pure planner tests](../test/features/recurring/domain/scoped_change_test.dart): 10 tests for valid selected-month requests, immutable state/impact, malformed drafts/ranges, amount/date/category validation, paid/cancelled restrictions, virtual income edits/cancellations, protected historical/superseded versions, stop boundaries, and explicit overdue retention.
+- [Real SQLite/application tests](../test/features/recurring/application/scoped_change_service_test.dart): 27 tests, including separate salary/expense scenarios. Verify monthly isolation, read-only previews, pre-generated future reconciliation, April 8,500 replacing June 9,000, complete protected snapshots, actual zero, received dates, stop/shorten/ordinal rules, virtual overrides/tombstones/removals, missing earlier history, stale previews after edits/category/date changes, duplicate/competing confirmations, injected update/delete failures with full rollback/retry, provider/clock injection, independent background connections, and file reopen/regeneration.
+- [Native integration](../integration_test/scoped_changes_test.dart): three service/native SQLite flows: income changes, expense changes, and skipped-month arrears. These supplement existing category/first-launch/persistence/generation tests; they do not claim that the future financial forms or confirmation screens already exist.
+- [Shared scoped fixture](../test/support/scoped_fixture.dart) uses an injected mutable local clock and isolated database inputs. No production financial data is read or modified.
+- RG22 had red evidence before the fix: the stop/revise preview ended in April rather than local August, and listed zero rather than nine virtual future removals. The fix projects the old schedule, retains/materializes original overdue snapshots, includes virtual removals, and checks all materialized future months. Native and full-suite results below record the final verification.
+- RG01/RG02/RG04/RG05/RG06 now have scoped service coverage; UI-specific confirmation and complete feature acceptance remain pending. No schema/dependency/PRD changes; repositories add only source-template history queries. The working tree still includes round 4 changes; no staging/commit/push is performed.
+
+| Check | Command/scope | Result | Evidence |
+| --- | --- | --- | --- |
+| Quality | `dart run tool/verify.dart` on Flutter 3.47.5 / Dart 3.13.4 | passed | Format 62 files unchanged, analyzer no issues, schema consistency passed, 162 tests passed with no skips. |
+| Coverage | `tool/coverage_gate.dart` | passed | Handwritten lib 1138/1138 = 100.00%; domain/application 623/623 = 100.00%. |
+| iOS | `dart run tool/verify.dart mobile ios 9DAB1A01-FFBC-4197-A202-79AB1540470A` | passed | Unsigned debug simulator build and all 7 integration tests passed on the existing iPhone 17 / iOS 27.0 Simulator, including income/expense scoped changes and RG22 skipped arrears. Database close/reopen was tested, not process restart. |
+| Android | `dart run tool/verify.dart mobile android emulator-5554` | passed | Debug APK build and all 7 integration tests passed on the existing sdk_gphone16k_arm64 / Android 17 emulator, including all three new scoped-change flows. Not physical-device acceptance. |
+| Documentation and Git | FR/AC/RG ownership, links, storage/dependency diff, staging and whitespace | passed | 10 FR, 28 AC, 22 RG, 96 valid local links. PRD/schema/generated files/snapshots/dependencies unchanged. Round 4 work preserved; no staged changes or Git mutations. |
+
+Round 5 implementation and required local checks are complete. RG22 is passed for the planner/service/native regression; red-before-fix evidence and final green results are recorded above. AC12-AC14 and UI-specific regressions remain partial pending their feature screens and confirmation interactions. GitHub-hosted CI for these uncommitted changes, physical Android acceptance, and complete offline process-restart UI flows remain unverified. The user owns commit boundaries for the combined round 4/5 working tree. Do not start round 6 until requested.

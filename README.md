@@ -81,7 +81,7 @@ Commit source schema, generated Dart, snapshots, and helpers together. Do not ha
 
 Version 1 is the first schema. Verification covers fresh schema, opening the existing snapshot, and closing/reopening files; no cross-version migration exists yet. Unsupported schemas are rejected without recreating or clearing data.
 
-Repository `save` inserts when no ID is supplied. A supplied ID must exist and replaces the whole snapshot, including clearing optional fields passed as null; it is not a partial patch. Monthly queries include cancellation rows so the engine can distinguish tombstones from obligations. Scoped edits, generation, payment confirmation, and summary filtering belong to later rounds.
+Repository `save` inserts when no ID is supplied. A supplied ID must exist and replaces the whole snapshot, including clearing optional fields passed as null; it is not a partial patch. Monthly queries include cancellation rows so the engine can distinguish tombstones from obligations. Payment confirmation and summary filtering belong to later rounds. Round 5 adds history-preserving scoped-edit services. Missing monthly occurrences are materialized by the round 4 generation service.
 
 ## Categories
 
@@ -91,3 +91,29 @@ Repository `save` inserts when no ID is supplied. A supplied ID must exist and r
 - Save/delete progress is visible. The latest operation's result replaces queued messages so refusals are shown immediately.
 - [CategoryPicker](lib/features/categories/presentation/category_picker.dart) is controlled through `CategorySelection` and `onChanged`. Main category is required, subcategory optional. Changing the main category clears the child, and stale or mismatched choices are rejected. It will connect to the obligation form in round 7.
 - Category streams have loading/error/retry states and reflect saved names. No categories are seeded automatically. Duplicate names are allowed; moving a subcategory to another parent is outside the MVP.
+
+## Recurring generation
+
+Round 4 adds a [pure recurrence engine](lib/features/recurring/domain/recurrence_engine.dart) and a [transactional generation service](lib/features/recurring/application/plan_generation_service.dart), available through [Riverpod](lib/features/recurring/application/recurring_providers.dart). `ensureThrough(YearMonth)` fills missing occurrences from each active revision's start through the requested month, including skipped historical months. Calling it for the current month plus 12 materializes the 13-month forecast; the month selector's allowed range will be enforced in round 8.
+
+Salary, fixed bills, variable estimates, and installments share effective-interval and stop rules. Installment counts include their first month, retain their original calendar schedule after missed payments, and end without extra rows. Due days clamp in short months without changing the configured day. One-off obligations and extra income remain source-less monthly rows and are never copied by generation.
+
+Generation inserts missing snapshots only. Existing IDs, actual amounts, payments, explicit overrides, cancellations, and one-off records remain intact. Active revisions determine new snapshots; the round 5 scoped-edit reconciler updates or removes eligible materialized future snapshots after a reviewed preview. A projection is not a command to overwrite existing history.
+
+A complete generation batch commits atomically. Native Drift transactions acquire the write lock before reading; connections use a 5-second SQLite busy timeout to allow a competing background writer to finish. Genuine storage errors still propagate and roll back the whole batch. The unique template/month constraints remain the final duplicate guard. The service's counts are returned only after commit.
+
+`isOverdue(expense, today)` is a pure calendar rule: unpaid, non-cancelled items become overdue strictly after their due date, or after their month ends when no date is set. Paying today or reaching a due date today does not itself make an item overdue. The overdue UI and summary grouping arrive in round 8. This round adds no financial forms and does not run generation from the summary shell yet.
+
+## Scoped recurring changes
+
+Round 5 adds a [pure change planner](lib/features/recurring/domain/scoped_change.dart) and [confirmation service](lib/features/recurring/application/scoped_change_service.dart), exposed by `scopedChangeServiceProvider`. These are application APIs; income/expense forms and the recurring-management confirmation UI arrive in rounds 6, 7, and 10.
+
+Request a monthly edit, a revision from the selected month, a stop, or a monthly cancellation. Call `preview(change, through: horizon)` to obtain an immutable impact and confirmation token; preview writes nothing. It includes the actual selected month, affected revisions, snapshots to save/remove, and retained records. The horizon expands to include today's month and all materialized future months. Removal previews include scheduled occurrences that have not yet been stored; those have a null ID and require no physical deletion. The revision or stop also applies beyond the displayed horizon through the template's effective rules.
+
+`apply(preview)` rechecks template revisions, all source-linked snapshots, categories, and the injected local date inside the write transaction. Intervening edits, payments, generation, category changes, or midnight invalidate the preview and require review again. Duplicate or competing confirmations cannot silently overwrite a newer change. Failures roll back revisions, stop metadata, removals, and snapshot writes together; the same preview remains retryable after rollback if the underlying state is unchanged.
+
+A monthly edit sets an explicit override and leaves templates and other months unchanged. Paid items can be corrected directly for that month with an actual amount while retaining payment date/status and installment ordinal. Cancelling a paid occurrence requires undoing payment first. Monthly cancellations retain tombstones, including for months that were never materialized, and cannot be edited back into active items by an ordinary edit.
+
+A revision from April replaces scheduled revisions from April onward, including a previously scheduled June revision. Earlier effective intervals are closed at April and replaced revisions are retained as superseded history for old source references. Paid items, confirmed actual amounts (including zero), explicit overrides, cancellations, and overdue expenses retain their complete snapshots. Income with an explicit received date is also retained. An overdue item can still be corrected by an explicit monthly edit. Arrears from months never opened are projected from the old schedule and materialized before a template change could erase them.
+
+Stopping or shortening removes only eligible future obligations after preview. A new installment count includes the selected month as installment one; retained paid/overdue snapshots keep their old ordinals. One-off records are never affected by template reconciliation. A stop cannot be moved later by repeating a stop request, and revising from an already stopped month does not implicitly resume the schedule. No database-format or dependency change is required.

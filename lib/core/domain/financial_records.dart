@@ -158,6 +158,7 @@ abstract interface class ExpenseRepository {
   Future<int> save(ExpenseRecord expense);
   Future<ExpenseRecord?> getById(int id);
   Future<List<ExpenseRecord>> getForMonth(YearMonth month);
+  Future<List<ExpenseRecord>> getForTemplate(int templateId);
   Stream<List<ExpenseRecord>> watchForMonth(YearMonth month);
   Future<void> delete(int id);
 }
@@ -166,6 +167,7 @@ abstract interface class IncomeRepository {
   Future<int> save(IncomeRecord income);
   Future<IncomeRecord?> getById(int id);
   Future<List<IncomeRecord>> getForMonth(YearMonth month);
+  Future<List<IncomeRecord>> getForTemplate(int templateId);
   Stream<List<IncomeRecord>> watchForMonth(YearMonth month);
   Future<void> delete(int id);
 }

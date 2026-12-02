@@ -35,6 +35,9 @@ class AppDatabase extends _$AppDatabase {
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
+      // Native Drift uses BEGIN IMMEDIATE. Let another background connection
+      // finish its atomic generation batch instead of failing immediately.
+      await customStatement('PRAGMA busy_timeout = 5000');
     },
   );
 }

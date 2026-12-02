@@ -16,7 +16,7 @@
 
 ตามคำขอผู้ใช้ เปลี่ยน PRD และภาษาแอปหลักเป็นอังกฤษ โดยคง THB ทศนิยมสองตำแหน่ง เงินระดับสตางค์ และปี ค.ศ. ใช้ภาษาอังกฤษสำหรับปุ่ม validation, confirmations, accessibility labels และชื่อเดือน แม้อุปกรณ์ใช้ภาษาไทย ข้อมูลชื่อ/หมายเหตุ Unicode ที่ผู้ใช้กรอก รวมถึงภาษาไทย ต้องคงเดิม ไม่เปลี่ยน schema หรือข้อมูลการเงิน
 
-ส่งเป็น commit แยกก่อนรอบ 4 พร้อม regression RG21, อัปเดต unit/widget/native tests, quality gate และ native integration ทั้งสองแพลตฟอร์ม ผู้ใช้ stage/commit/push เอง รอบ 4 ยังไม่เริ่ม หลักฐานรอบเก่าเป็นผลของโค้ดในรอบนั้น ไม่ใช่ผลยืนยันภาษาอังกฤษ
+ส่งเป็น commit แยกก่อนรอบ 4 พร้อม regression RG21, อัปเดต unit/widget/native tests, quality gate และ native integration ทั้งสองแพลตฟอร์ม ผู้ใช้ stage/commit/push เอง ขณะส่ง commit ปรับภาษา รอบ 4 ยังไม่เริ่ม หลักฐานรอบเก่าเป็นผลของโค้ดในรอบนั้น ไม่ใช่ผลยืนยันภาษาอังกฤษ
 
 ## สถาปัตยกรรมและ interfaces
 
@@ -142,3 +142,25 @@ Baseline `flutter test --no-pub` ในช่วงวางแผนเคย�
 Scope ยังคงตาม PRD: offline, on-device, English UI, THB ไม่มี accounts/sync/notifications/backend/backup ข้อเปลี่ยนแปลงผลิตภัณฑ์ในอนาคตต้องปรับ PRD/plan/matrix ให้สัมพันธ์กัน
 
 อ้างอิงเทคนิค: [Drift setup](https://drift.simonbinder.eu/setup/), [Drift testing](https://drift.simonbinder.eu/testing/), [Drift migrations](https://drift.simonbinder.eu/migrations/), [Riverpod testing](https://riverpod.dev/docs/how_to/testing)
+
+## Round 4 implementation decisions - 2 December 2026
+
+- Added `RecurrenceEngine.generate(template, versions, through)`: a pure projection of persisted active revisions. Intervals use an exclusive end, superseded revisions are ignored, overlapping active revisions are rejected, and stopped months are excluded. Expense snapshots retain categories, notes, source IDs, estimates, optional due dates, and installment ordinals. Salary generates income snapshots without a received date.
+- `PlanGenerationService.ensureThrough` fills every missing month from revision starts through the target, including historical months the user never opened. It does not depend on today's wall clock; callers supply the calendar target. The summary/month selector will call it in round 8. Passing current month +12 produces the forecast window; navigation restrictions are still round 8 work.
+- Generation only inserts missing template/month snapshots. Existing snapshots always win, including payments, actual zero, overrides, cancellations, historical rows, and one-offs. One-off fixed/variable expenses and extra income are stored directly as monthly records and never enter recurring generation. Reconciliation of unprotected materialized future rows after edits is explicitly round 5 work; generation alone does not perform scoped edits or deletion.
+- The complete multi-template/multi-month batch uses the shared UnitOfWork. Native Drift uses BEGIN IMMEDIATE; a connection-level `PRAGMA busy_timeout = 5000` permits concurrent background connections to wait for the writer. Two real connections, parallel calls, rollback after partial writes, and retry are tested. Schema version 1, generated code, snapshots, and dependencies are unchanged.
+- Added the pure `isOverdue(expense, today)` rule for strict due-date/month-end boundaries. It excludes paid/cancelled items, leaves overdue installments in their original month, and never extends an installment schedule. Overdue lists and live clock-driven UI updates remain round 8 work.
+- Comprehensive domain, real SQLite/application/provider, and native integration tests ship in this round. See the test matrix for actual checks and remaining UI acceptance; no new product AC is marked fully passed solely from engine tests. User staging/commit/push ownership remains unchanged.
+
+## Round 5 implementation decisions - 2 December 2026
+
+The user explicitly requested round 5 while round 4 changes were still uncommitted. Preserve all round 4 work and implement round 5 on top; do not stage, commit, or push either round. The working tree therefore contains both rounds, and the user retains ownership of the commit boundaries.
+
+- Added `ScopedChangePlanner`, typed monthly/revision/stop/cancel requests, immutable state/impact models, and `ScopedChangeService.preview/apply`. Preview is read-only. Apply checks a private confirmation fingerprint of revisions, source-linked snapshots, categories, and local date in the same UnitOfWork as all writes; stale or competing confirmations require a new preview.
+- Monthly edits create explicit overrides and keep other months/templates unchanged. Paid monthly corrections require an actual amount and retain the payment date and installment metadata; payment operations remain round 9. Cancelling paid occurrences requires undo first; cancellation writes a tombstone even when the selected month was not generated yet.
+- Revisions close earlier active intervals at the selected month, supersede every later active revision, and insert the replacement before reconciling snapshots. Superseded versions remain for protected historical references. April 8,500 replaces a scheduled June 9,000 after preview. New installment counts start at the effective month, including that month as ordinal one.
+- Reconciliation preserves earlier months, paid snapshots, explicit monthly overrides, confirmed actual amounts including zero, cancellations, and overdue expenses. Income with a received date is also protected. Existing protected source IDs and every stored field remain intact. Direct monthly edits are the explicit route to correcting an overdue or paid item.
+- Impact covers the requested horizon, today's month, and all stored future months. It includes virtual scheduled removals with null IDs. Stop/shorten removes only eligible records; virtual removals need no SQL delete. Old overdue occurrences never materialized are projected before the change and saved with their original revision, so changing a schedule cannot erase skipped-month arrears (RG22).
+- Source-scoped repository reads cover all history/future rows without assuming the last opened month. One-offs are excluded by their null source IDs. Schema version 1, source schema, generated files, snapshots, PRD, dependencies, and English/THB product UI remain unchanged.
+- Stop requests can move a stop earlier but never silently resume it. A revision effective within an already stopped interval is rejected. Explicit resume/restore workflows are outside this round.
+- Tests cover pure rules/validation, real SQLite reconciliation and rollback, stale previews, two background connections, reopen/regeneration, providers, and native salary/expense/arrears flows. Confirmation UI is still assigned to the feature rounds and round 10; do not claim complete AC12-AC14 from service-only evidence.

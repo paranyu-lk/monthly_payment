@@ -268,6 +268,15 @@ final class DriftExpenseRepository implements ExpenseRepository {
       (await _month(month).get()).map(_map).toList();
 
   @override
+  Future<List<ExpenseRecord>> getForTemplate(int templateId) async =>
+      (await (_db.select(_db.expenseEntries)
+                ..where((row) => row.sourceTemplateId.equals(templateId))
+                ..orderBy([(row) => OrderingTerm.asc(row.month)]))
+              .get())
+          .map(_map)
+          .toList();
+
+  @override
   Stream<List<ExpenseRecord>> watchForMonth(YearMonth month) =>
       _month(month).watch().map((rows) => rows.map(_map).toList());
 
@@ -340,6 +349,15 @@ final class DriftIncomeRepository implements IncomeRepository {
   @override
   Future<List<IncomeRecord>> getForMonth(YearMonth month) async =>
       (await _month(month).get()).map(_map).toList();
+
+  @override
+  Future<List<IncomeRecord>> getForTemplate(int templateId) async =>
+      (await (_db.select(_db.incomeEntries)
+                ..where((row) => row.sourceTemplateId.equals(templateId))
+                ..orderBy([(row) => OrderingTerm.asc(row.month)]))
+              .get())
+          .map(_map)
+          .toList();
 
   @override
   Stream<List<IncomeRecord>> watchForMonth(YearMonth month) =>
