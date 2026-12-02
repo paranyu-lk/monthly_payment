@@ -101,7 +101,7 @@ void main() {
   }
 
   testWidgets(
-    'AC25 no roots cannot pass validation and explains where to add one',
+    'WS-AC17 no roots cannot pass validation and explains where to add one',
     (tester) async {
       final host = await open(tester);
       expect(
@@ -115,7 +115,7 @@ void main() {
     },
   );
 
-  testWidgets('AC04 root is required while its child is optional', (
+  testWidgets('WS-AC09 root is required while its child is optional', (
     tester,
   ) async {
     await f.seedCategories();
@@ -132,7 +132,7 @@ void main() {
   });
 
   testWidgets(
-    'RG14 shows only owned children and root change clears previous child',
+    'WS-RG07 shows only owned children and root change clears previous child',
     (tester) async {
       await f.seedCategories();
       final otherChild = await f.categories.create(
@@ -158,7 +158,7 @@ void main() {
   );
 
   testWidgets(
-    'AC25 malformed incoming selections fail without dropdown assertions',
+    'WS-AC17 malformed incoming selections fail without dropdown assertions',
     (tester) async {
       await f.seedCategories();
       final wrong = await f.categories.create('อีกหมวด', parentId: f.otherRoot);
@@ -181,7 +181,7 @@ void main() {
   );
 
   testWidgets(
-    'AC26 live rename updates labels; deleted selections must validate again',
+    'WS-AC10 live rename updates labels; deleted selections must validate again',
     (tester) async {
       await f.seedCategories();
       final host = await open(
@@ -208,7 +208,7 @@ void main() {
   );
 
   testWidgets(
-    'RG13 loading/error never bypass required validation and retry retains selection',
+    'WS-RG08 loading/error never bypass required validation and retry retains selection',
     (tester) async {
       await f.seedCategories();
       final gate = Completer<void>();
@@ -239,7 +239,9 @@ void main() {
     },
   );
 
-  testWidgets('RG13 disabled picker cannot change selection', (tester) async {
+  testWidgets('WS-RG08 disabled picker cannot change selection', (
+    tester,
+  ) async {
     await f.seedCategories();
     final host = await open(
       tester,
@@ -258,7 +260,7 @@ void main() {
   });
 
   testWidgets(
-    'RG15 picker supports narrow screens, Thai long names and 2.5x text',
+    'WS-AC23 picker supports narrow screens, Thai long names and 2.5x text',
     (tester) async {
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1;

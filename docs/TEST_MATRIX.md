@@ -6,7 +6,7 @@ Requirements: [PRD](PRD.md). Delivery ownership: [implementation plan](IMPLEMENT
 
 ## Status and evidence rules
 
-New round 0 changes documentation only. Every worksheet product requirement/acceptance criterion below is **planned**: implementation and its tests are still pending. Existing Money/category/tool tests are useful foundations but have not established complete worksheet acceptance. The archived 162-test and native results describe checkpoint `9039096`, not a new worksheet run.
+New round 1 adds worksheet models/calculations, transactional repositories, an isolated store, category handoff, and adapted category UI/tests. Financial forms and the three-total/date-independent screen are still pending in rounds 2-3. Entries below distinguish current evidence from complete product acceptance. The archived 162-test results describe checkpoint `9039096`, not a worksheet run.
 
 - **planned:** no complete current-scope test/evidence yet.
 - **partial:** some assertions implemented and verified; identify missing behavior/levels explicitly.
@@ -22,14 +22,14 @@ Use stable `WS-ACxx` and `WS-RGxx` identifiers in new test descriptions. The tes
 
 | Feature | Required behavior | Acceptance | Owner rounds | Required levels | Status |
 | --- | --- | --- | --- | --- | --- |
-| WS-FR01 | One persistent date-independent worksheet; three totals | WS-AC01, WS-AC08, WS-AC13, WS-AC18, WS-AC19 | 1, 2, 3 -> 4 | U/R/P/W/I/D | planned |
-| WS-FR02 | Multiple income item CRUD and automatic totals | WS-AC02, WS-AC14, WS-AC15, WS-AC17, WS-AC18, WS-AC20 | 1, 2 -> 4 | U/R/P/W/I | planned |
-| WS-FR03 | Regular/Installment expense CRUD and type transitions | WS-AC03, WS-AC04, WS-AC11, WS-AC12, WS-AC15-18, WS-AC20 | 1, 3 -> 4 | U/R/P/W/I | planned |
-| WS-FR04 | Two-level categories, guarded CRUD, exact-once grouping | WS-AC08-10, WS-AC12, WS-AC17, WS-AC21 | 1, 2, 3 -> 4 | U/R/P/W/I | planned |
-| WS-FR05 | Manual remaining months, outstanding amount, Completed/reactivation | WS-AC04-07, WS-AC11, WS-AC16, WS-AC19 | 1, 3 -> 4 | U/R/P/W/I | planned |
-| WS-FR06 | Exact satang, zero/range/field/relationship validation | WS-AC13-17, WS-AC20 | 1, 2, 3 -> 4 | U/R/P/W/I | planned |
-| WS-FR07 | Offline durable data and non-destructive category handoff | WS-AC18-22, WS-AC24 | 1, 2, 3 -> 4 | R/P/W/I/D | planned |
-| WS-FR08 | English/THB, usable forms/states, accessibility, platform readiness | WS-AC01, WS-AC20, WS-AC23, WS-AC24 | 2, 3 -> 4 | W/I/D | planned |
+| WS-FR01 | One persistent date-independent worksheet; three totals | WS-AC01, WS-AC08, WS-AC13, WS-AC18, WS-AC19 | 1, 2, 3 -> 4 | U/R/P/W/I/D | partial |
+| WS-FR02 | Multiple income item CRUD and automatic totals | WS-AC02, WS-AC14, WS-AC15, WS-AC17, WS-AC18, WS-AC20 | 1, 2 -> 4 | U/R/P/W/I | partial |
+| WS-FR03 | Regular/Installment expense CRUD and type transitions | WS-AC03, WS-AC04, WS-AC11, WS-AC12, WS-AC15-18, WS-AC20 | 1, 3 -> 4 | U/R/P/W/I | partial |
+| WS-FR04 | Two-level categories, guarded CRUD, exact-once grouping | WS-AC08-10, WS-AC12, WS-AC17, WS-AC21 | 1, 2, 3 -> 4 | U/R/P/W/I | partial |
+| WS-FR05 | Manual remaining months, outstanding amount, Completed/reactivation | WS-AC04-07, WS-AC11, WS-AC16, WS-AC19 | 1, 3 -> 4 | U/R/P/W/I | partial |
+| WS-FR06 | Exact satang, zero/range/field/relationship validation | WS-AC13-17, WS-AC20 | 1, 2, 3 -> 4 | U/R/P/W/I | partial |
+| WS-FR07 | Offline durable data and non-destructive category handoff | WS-AC18-22, WS-AC24 | 1, 2, 3 -> 4 | R/P/W/I/D | partial |
+| WS-FR08 | English/THB, usable forms/states, accessibility, platform readiness | WS-AC01, WS-AC20, WS-AC23, WS-AC24 | 2, 3 -> 4 | W/I/D | partial |
 
 ## Acceptance ownership
 
@@ -38,28 +38,28 @@ Read the complete assertion in the PRD; these summaries do not reduce it. New fi
 | Acceptance | Assertions to implement and verify | Planned owner / levels | Implement -> complete | Status |
 | --- | --- | --- | --- | --- |
 | WS-AC01 | Fresh empty worksheet, three zeros/add actions, no samples/calendar UI | summary/bootstrap; W/I | 2 -> 4 | planned |
-| WS-AC02 | Salary 30,000 + Extra 2,000 = 32,000; edit/delete refresh Income/Balance without recurrence | income + summary; U/R/P/W/I | 1, 2 -> 4 | planned |
-| WS-AC03 | Regular amount counted once, no remaining count, CRUD updates totals | expenses/calculations; U/R/P/W/I | 1, 3 -> 4 | planned |
-| WS-AC04 | Phone 2,000 x 6 shows 12,000 remaining and contributes only 2,000 | installment/calculations; U/R/W/I | 1, 3 -> 4 | planned |
-| WS-AC05 | Zero months retains Completed row, remaining/contribution zero at every level | installment/group totals; U/R/P/W/I | 1, 3 -> 4 | planned |
-| WS-AC06 | Zero to three reactivates same ID, contributes monthly amount, remaining 6,000 | installment edit/reopen; U/R/W/I | 1, 3 -> 4 | planned |
-| WS-AC07 | Six to five changes remaining 12,000 to 10,000, headline totals unchanged | installment/calculations; U/R/W/I | 1, 3 -> 4 | planned |
-| WS-AC08 | Independent full fixture: Income 32,000, Expenses/Balance 16,000, Food 6,000; Completed excluded, no double count | summary/grouping; U/R/P/W/I | 1, 3 -> 4 | planned |
-| WS-AC09 | Optional child and direct Food 500 -> Food 6,500, Expenses 16,500 | category selection/grouping; U/R/W/I | 1, 3 -> 4 | planned |
-| WS-AC10 | Rename keeps values; delete cancel/unused succeed; children/expenses/Completed references block cascade | categories/new repository + UI; R/P/W/I | 1, 2, 3 -> 4 | planned |
-| WS-AC11 | Regular -> Installment requires count; reverse clears metadata, including Completed -> active Regular | expense type transitions; U/R/W/I | 1, 3 -> 4 | planned |
-| WS-AC12 | Expense amount/category edit and individual delete update old/new grouping and global totals atomically | expenses + summary; U/R/P/W/I | 1, 3 -> 4 | planned |
-| WS-AC13 | Income 10,000 minus Expenses 12,000 displays actual negative THB 2,000 | Money/summary; U/W/I | 1, 2, 3 -> 4 | planned |
-| WS-AC14 | 0.10 + 0.20 exact through parse/save/reopen/sum/display | Money/storage/UI; U/R/W/I | 1, 2, 3 -> 4 | planned |
-| WS-AC15 | Reject blank/negative/malformed/overprecise amounts and sum/product overflow; retain input/data | validation/services/forms; U/R/P/W/I | 1, 2, 3 -> 4 | planned |
-| WS-AC16 | Count required integer >=0 only on Installment; reject invalid/range input; accept zero | installment validation/forms/constraints; U/R/W/I | 1, 3 -> 4 | planned |
-| WS-AC17 | Required names/main category, matching optional child, stale selection checks, Unicode notes | categories/item validation/forms; U/R/P/W/I | 1, 2, 3 -> 4 | planned |
-| WS-AC18 | Every saved field/relationship and rebuilt totals survive offline close/process relaunch | source persistence/full flows; R/P/W/I/D | 1, 2, 3 -> 4 | planned |
-| WS-AC19 | Date/month/year changes do not change stored worksheet/counts/totals or introduce calendar UI | worksheet identity/bootstrap/reopen; U/R/W/I | 1, 2, 3 -> 4 | planned |
-| WS-AC20 | Pending/failure/duplicate submission, no false success, deletion cancel, unsaved back, atomic retry | services/forms/transactions; R/P/W/I | 1, 2, 3 -> 4 | planned |
-| WS-AC21 | Preserve legacy data, copy categories/relationships, new financial lists empty; legacy refs isolated | legacy handoff/category repositories; R/I | 1 -> 4 | planned |
-| WS-AC22 | Absent/empty/repeated/interrupted/unsupported/corrupt handoff, no duplicates or overwritten edits, safe failure/retry | initialization/handoff/schema; R/P/I | 1 -> 4 | planned |
-| WS-AC23 | English on Thai device, THB decimals, long Unicode, narrow 320x640/2.5x text, Completed text | summary/forms/categories/a11y; W/I/D | 2, 3 -> 4 | planned |
+| WS-AC02 | Salary 30,000 + Extra 2,000 = 32,000; edit/delete refresh Income/Balance without recurrence | [repositories](../test/core/data/repositories_test.dart); R/P (income UI pending) | 1, 2 -> 4 | partial |
+| WS-AC03 | Regular amount counted once, no remaining count, CRUD updates totals | [domain](../test/features/worksheet/domain/worksheet_test.dart), [repositories](../test/core/data/repositories_test.dart); U/R (expense UI pending) | 1, 3 -> 4 | partial |
+| WS-AC04 | Phone 2,000 x 6 shows 12,000 remaining and contributes only 2,000 | [domain](../test/features/worksheet/domain/worksheet_test.dart); U/R via fixture (installment UI pending) | 1, 3 -> 4 | partial |
+| WS-AC05 | Zero months retains Completed row, remaining/contribution zero at every level | [domain](../test/features/worksheet/domain/worksheet_test.dart), [repositories](../test/core/data/repositories_test.dart); U/R (Completed expense UI pending) | 1, 3 -> 4 | partial |
+| WS-AC06 | Zero to three reactivates same ID, contributes monthly amount, remaining 6,000 | [domain](../test/features/worksheet/domain/worksheet_test.dart), [repositories](../test/core/data/repositories_test.dart); U/R (reactivation UI pending) | 1, 3 -> 4 | partial |
+| WS-AC07 | Six to five changes remaining 12,000 to 10,000, headline totals unchanged | [domain](../test/features/worksheet/domain/worksheet_test.dart); U (count edit UI pending) | 1, 3 -> 4 | partial |
+| WS-AC08 | Independent full fixture: Income 32,000, Expenses/Balance 16,000, Food 6,000; Completed excluded, no double count | [domain](../test/features/worksheet/domain/worksheet_test.dart), [repositories](../test/core/data/repositories_test.dart); U/R (three-total UI pending) | 1, 3 -> 4 | partial |
+| WS-AC09 | Optional child and direct Food 500 -> Food 6,500, Expenses 16,500 | [domain](../test/features/worksheet/domain/worksheet_test.dart), [picker](../test/features/categories/presentation/category_picker_test.dart); U/R/W (expense form pending) | 1, 3 -> 4 | partial |
+| WS-AC10 | Rename keeps values; delete cancel/unused succeed; children/expenses/Completed references block cascade | [category service](../test/features/categories/application/category_service_test.dart), [category UI](../test/features/categories/presentation/category_management_test.dart), [native categories](../integration_test/categories_test.dart); R/W/I | 1, 2, 3 -> 4 | passed |
+| WS-AC11 | Regular -> Installment requires count; reverse clears metadata, including Completed -> active Regular | [domain](../test/features/worksheet/domain/worksheet_test.dart), [repositories](../test/core/data/repositories_test.dart); U/R (type-switch form pending) | 1, 3 -> 4 | partial |
+| WS-AC12 | Expense amount/category edit and individual delete update old/new grouping and global totals atomically | [repositories](../test/core/data/repositories_test.dart); R (expense UI/global category UI pending) | 1, 3 -> 4 | partial |
+| WS-AC13 | Income 10,000 minus Expenses 12,000 displays actual negative THB 2,000 | [domain](../test/features/worksheet/domain/worksheet_test.dart); U (Balance display pending) | 1, 2, 3 -> 4 | partial |
+| WS-AC14 | 0.10 + 0.20 exact through parse/save/reopen/sum/display | [domain](../test/features/worksheet/domain/worksheet_test.dart), [persistence](../test/core/data/persistence_test.dart); U/R (real summary display pending) | 1, 2, 3 -> 4 | partial |
+| WS-AC15 | Reject blank/negative/malformed/overprecise amounts and sum/product overflow; retain input/data | [domain](../test/features/worksheet/domain/worksheet_test.dart), [repositories](../test/core/data/repositories_test.dart), [SQL constraints](../test/core/data/schema_constraints_test.dart); U/R (financial form errors pending) | 1, 2, 3 -> 4 | partial |
+| WS-AC16 | Count required integer >=0 only on Installment; reject invalid/range input; accept zero | [domain](../test/features/worksheet/domain/worksheet_test.dart), [SQL constraints](../test/core/data/schema_constraints_test.dart); U/R (installment form pending) | 1, 3 -> 4 | partial |
+| WS-AC17 | Required names/main category, matching optional child, stale selection checks, Unicode notes | [domain](../test/features/worksheet/domain/worksheet_test.dart), [category service](../test/features/categories/application/category_service_test.dart), [category UI](../test/features/categories/presentation/category_management_test.dart), [native categories](../integration_test/categories_test.dart); U/R/W (financial forms pending) | 1, 2, 3 -> 4 | partial |
+| WS-AC18 | Every saved field/relationship and rebuilt totals survive offline close/process relaunch | [persistence](../test/core/data/persistence_test.dart), [native storage](../integration_test/database_test.dart); R/I (complete process-restart UI pending) | 1, 2, 3 -> 4 | partial |
+| WS-AC19 | Date/month/year changes do not change stored worksheet/counts/totals or introduce calendar UI | [persistence](../test/core/data/persistence_test.dart); R (date-independent backend only; calendar shell removal pending) | 1, 2, 3 -> 4 | partial |
+| WS-AC20 | Pending/failure/duplicate submission, no false success, deletion cancel, unsaved back, atomic retry | [repositories](../test/core/data/repositories_test.dart), [category service](../test/features/categories/application/category_service_test.dart), [category UI](../test/features/categories/presentation/category_management_test.dart), [native categories](../integration_test/categories_test.dart); R/W/I (financial forms pending) | 1, 2, 3 -> 4 | partial |
+| WS-AC21 | Preserve legacy data, copy categories/relationships, new financial lists empty; legacy refs isolated | [handoff](../test/core/data/legacy_categories_test.dart), [native storage](../integration_test/database_test.dart); R/I (startup/upgrade UX pending) | 1 -> 4 | partial |
+| WS-AC22 | Absent/empty/repeated/interrupted/unsupported/corrupt handoff, no duplicates or overwritten edits, safe failure/retry | [handoff](../test/core/data/legacy_categories_test.dart), [persistence](../test/core/data/persistence_test.dart); R/I (complete retry/upgrade UX pending) | 1 -> 4 | partial |
+| WS-AC23 | English on Thai device, THB decimals, long Unicode, narrow 320x640/2.5x text, Completed text | [category UI](../test/features/categories/presentation/category_management_test.dart), [picker](../test/features/categories/presentation/category_picker_test.dart); W/I (financial screen pending) | 2, 3 -> 4 | partial |
 | WS-AC24 | Complete native flows, offline process restart without reinstall/clearing proof data, Android physical + iOS build/core flows | mobile acceptance; I/D | feature rounds -> 4 | planned |
 
 ## Cross-feature regressions
@@ -68,21 +68,21 @@ These are additional scenarios, not replacements for acceptance. Add more stable
 
 | Regression | Scenario and required result | Levels | Owner rounds | Status |
 | --- | --- | --- | --- | --- |
-| WS-RG01 | Same worksheet survives local date/month/year/timezone changes; no count decrement/reset/generation | U/R/W/I | 1-4 | planned |
-| WS-RG02 | Completed excluded from direct/subcategory/main/global totals while still visible and persistent | U/R/P/W/I | 1, 3, 4 | planned |
-| WS-RG03 | Reactivation and type switches clear incompatible state and retain identity without duplicate items | U/R/W/I | 1, 3, 4 | planned |
-| WS-RG04 | Sum of main-category contributions equals Expenses; mixed direct/child items counted once | U/R/P/W/I | 1, 3, 4 | planned |
-| WS-RG05 | Explicit zero differs from blank; negative Balance allowed; entered amounts stay non-negative | U/R/W/I | 1-4 | planned |
-| WS-RG06 | Boundary satang/count input, sum/subtraction/product overflow never wraps/truncates/partially saves | U/R/P/W/I | 1-4 | planned |
-| WS-RG07 | Main-category change clears incompatible child; stale IDs/wrong parent rejected at commit | U/R/P/W/I | 1, 3, 4 | planned |
-| WS-RG08 | Pending duplicate submit, failed save/delete, retry and committed summary refresh preserve consistency | R/P/W/I | 1-4 | planned |
-| WS-RG09 | Clean/immediately dirty back navigation, keep editing/discard, delete cancellation preserve intended data | W/I | 2-4 | planned |
-| WS-RG10 | Handoff repeated/interrupted after partial category work is atomic/idempotent and never overwrites existing edits | R/P/I | 1, 4 | planned |
-| WS-RG11 | Legacy financial rows/schema remain intact and never enter worksheet totals or its category deletion guards | R/I | 1, 3, 4 | planned |
-| WS-RG12 | Referenced/completed categories reject deletion; unused delete and rename retain all financial values/IDs | R/P/W/I | 1-4 | planned |
-| WS-RG13 | English UI, THB code/decimals, Unicode names and Completed text remain usable at large text | W/I/D | 2-4 | planned |
-| WS-RG14 | Fresh containers/databases/fixtures isolated; coverage includes missing/untested handwritten files and preserves thresholds | U/R/P/W | every code round | planned |
-| WS-RG15 | Unsupported/corrupt legacy/destination storage fails safely without resetting data; retry gives truthful state | R/P/W/I | 1, 4 | planned |
+| WS-RG01 | Same worksheet survives local date/month/year/timezone changes; no count decrement/reset/generation | U/R/W/I | 1-4 | partial |
+| WS-RG02 | Completed excluded from direct/subcategory/main/global totals while still visible and persistent | U/R/P/W/I | 1, 3, 4 | partial |
+| WS-RG03 | Reactivation and type switches clear incompatible state and retain identity without duplicate items | U/R/W/I | 1, 3, 4 | partial |
+| WS-RG04 | Sum of main-category contributions equals Expenses; mixed direct/child items counted once | U/R/P/W/I | 1, 3, 4 | partial |
+| WS-RG05 | Explicit zero differs from blank; negative Balance allowed; entered amounts stay non-negative | U/R/W/I | 1-4 | partial |
+| WS-RG06 | Boundary satang/count input, sum/subtraction/product overflow never wraps/truncates/partially saves | U/R/P/W/I | 1-4 | partial |
+| WS-RG07 | Main-category change clears incompatible child; stale IDs/wrong parent rejected at commit | U/R/P/W/I | 1, 3, 4 | partial |
+| WS-RG08 | Pending duplicate submit, failed save/delete, retry and committed summary refresh preserve consistency | R/P/W/I | 1-4 | partial |
+| WS-RG09 | Clean/immediately dirty back navigation, keep editing/discard, delete cancellation preserve intended data | W/I | 2-4 | partial |
+| WS-RG10 | Handoff repeated/interrupted after partial category work is atomic/idempotent and never overwrites existing edits | R/P/I | 1, 4 | partial |
+| WS-RG11 | Legacy financial rows/schema remain intact and never enter worksheet totals or its category deletion guards | R/I | 1, 3, 4 | partial |
+| WS-RG12 | Referenced/completed categories reject deletion; unused delete and rename retain all financial values/IDs | R/P/W/I | 1-4 | partial |
+| WS-RG13 | English UI, THB code/decimals, Unicode names and Completed text remain usable at large text | W/I/D | 2-4 | partial |
+| WS-RG14 | Fresh containers/databases/fixtures isolated; coverage includes missing/untested handwritten files and preserves thresholds | U/R/P/W | every code round | partial |
+| WS-RG15 | Unsupported/corrupt legacy/destination storage fails safely without resetting data; retry gives truthful state | R/P/W/I | 1, 4 | partial |
 
 ## Confirmed-decision trace
 
@@ -108,7 +108,7 @@ Q1-Q15 refer to the scope interview in this chat, including the user's revised a
 
 English/THB, offline local persistence, Android/iOS, user-owned Git actions, and comprehensive same-round tests remain established requirements from the earlier agreement.
 
-## Quality and evidence
+## Quality gates and round 0 evidence
 
 Code rounds use the existing shared verifier and native entry points. Require at least 95% domain/application/core monetary line coverage and 85% across all handwritten `lib/`. Do not skip failures, exclude legacy handwritten files still in production, or replace scenario assertions with percentages. New source paths with no coverage fail the existing gate. Store compatibility/schemas/fixtures are tested against real SQLite.
 
@@ -124,4 +124,30 @@ No Flutter test/analyzer/build/native command is required for documentation-only
 
 Round 0 verification used local Python checks for document IDs, interview/feature/AC mapping, independent integer arithmetic, local-link and table structure, checkpoint SHA-256/archive reconstruction, and the Git scope/staging allowlist, plus `git diff --check`. No application tests, analyzer, builds, device checks, or remote CI results were run or claimed in this documentation-only round. The archived planner's recorded results remain historical.
 
-New round 0 is complete. New rounds 1-4 are still planned; the app, code and stored data remain at the checkpoint implementation. The user stages/commits/pushes this round and requests new round 1 when ready. Suggested commit: `docs: redefine single-sheet calculator scope`.
+At round 0 delivery, only documents had changed and new rounds 1-4 were planned. The new round 1 evidence below supersedes that implementation status. The user committed round 0 at `1e8327a`; its suggested commit was `docs: redefine single-sheet calculator scope`.
+
+## New round 1 evidence - 2 December 2026
+
+- [Worksheet domain](../test/features/worksheet/domain/worksheet_test.dart): 12 tests for the independent 32,000/16,000/16,000 fixture, grouping/direct items, six-to-five, Completed/reactivation, manual counts, exact satang, negatives, input/relationship/duplicate-ID validation, immutable totals, and sum/product boundaries. Existing [Money tests](../test/core/domain/money_test.dart) still cover parsing, signed range and checked addition/subtraction.
+- [Repositories](../test/core/data/repositories_test.dart): real SQLite CRUD/identity/type transitions/optional-field clearing, exact fixture, aggregate overflow rollback, atomic multi-write rollback/retry, and streams exposing only committed batches. [Raw constraints](../test/core/data/schema_constraints_test.dart) cover bad counts/types/amounts, root/child ownership, non-cascading references, singleton marker and product overflow.
+- [Handoff](../test/core/data/legacy_categories_test.dart): preserved legacy IDs/Unicode/relationships, empty new financial lists, legacy-only reference isolation, repeated/absent/empty import, injected mid-import failure/marker rollback/retry, populated destination protection, invalid trees, unsupported/corrupt inputs and two background connections.
+- [Persistence](../test/core/data/persistence_test.dart): file reopen preserves all worksheet fields/counts/totals and exact 0.10 + 0.20 income/expense sums, version-1 snapshot matches runtime, unknown destination version is not reset, Completed max amount contributes zero, and destination integrity/FK regressions fail safely even with an existing marker. WS-RG15 had a reproducing red result before the readiness guard, followed by final green full-suite evidence.
+- [Providers](../test/core/data/database_providers_test.dart): production-directory injection, shared repositories/UnitOfWork/service and isolated containers. Tests use temporary destinations and never read the user's production storage.
+- [Category service](../test/features/categories/application/category_service_test.dart), [widget management](../test/features/categories/presentation/category_management_test.dart), [picker](../test/features/categories/presentation/category_picker_test.dart), and [domain rules](../test/features/categories/domain/category_rules_test.dart) were adapted to worksheet storage/Completed references. Existing pending/failure/retry/unsaved/confirmation/large-text assertions remain meaningful under that adapter.
+- [Native data flow](../integration_test/database_test.dart) creates the old schema fixture, imports categories only, deletes a worksheet-unused category with old financial references, saves the independent worksheet fixture, verifies rollback/reopen, and compares all legacy rows, SQL schema and version before and after. [Native category UI](../integration_test/categories_test.dart) verifies new worksheet category mutations/Completed protection. [First launch](../integration_test/first_launch_test.dart) still verifies the transitional shell, not WS-AC01.
+- WS-AC02-09 and WS-AC11-20 have domain/data or retained-interaction evidence but still lack financial forms/new summary as applicable. WS-AC21/22 have real/native compatibility tests; final startup/retry UX and controlled process-upgrade acceptance remain for later rounds. WS-AC23 has English/THB/category large-text evidence but not the new financial screen. WS-AC01 and WS-AC24 remain planned.
+- Removed calendar recurrence/scoped tests with their retired production code rather than skipping them or excluding handwritten files. Retained shell clock/calendar code remains in the coverage denominator. The legacy snapshot/helpers were relocated without content changes, and their history remains at checkpoint 9039096.
+
+| Check | Command/scope | Result | Evidence |
+| --- | --- | --- | --- |
+| Quality | `dart run tool/verify.dart` on Flutter 3.47.5 / Dart 3.13.4 | passed | Format 57 files unchanged; analyzer no issues; active worksheet and frozen legacy artifact checks passed; 109 tests passed with no skips. |
+| Coverage | `tool/coverage_gate.dart` | passed | Handwritten lib 716/716 = 100.00%; domain/application 239/239 = 100.00%; thresholds and generated-only exclusion unchanged. |
+| iOS | `dart run tool/verify.dart mobile ios 9DAB1A01-FFBC-4197-A202-79AB1540470A` | passed | Unsigned debug simulator build and all 3 integration tests passed on the existing iPhone 17 / iOS 27.0 Simulator: worksheet handoff/persistence, worksheet-backed category UI, and transitional first-launch shell. Database close/reopen, not process-restart acceptance. |
+| Android | `dart run tool/verify.dart mobile android emulator-5554` | passed | Debug APK build and all 3 integration tests passed on the existing sdk_gphone16k_arm64 / Android 17 emulator; this is not physical-device acceptance. |
+| Final storage assertion recheck (iOS) | `flutter test --no-pub integration_test/database_test.dart -d 9DAB1A01-FFBC-4197-A202-79AB1540470A` | passed | Repeated the affected native storage flow after adding explicit comparison of legacy SQL schema in addition to all financial rows/version. |
+| Final storage assertion recheck (Android) | `flutter test --no-pub integration_test/database_test.dart -d emulator-5554` | passed | The affected storage flow passed again with explicit legacy SQL-schema/row/version preservation assertions after the final fixture update. |
+| Documentation, artifacts and Git | IDs, links/tables, snapshot/helper provenance, dependency lock, diff/staging | passed | 8 WS-FR, 24 WS-AC, 15 WS-RG, 103 valid local links, 30 well-formed tables. Frozen legacy artifacts byte-identical to 1e8327a. All dependency versions/hashes unchanged; only sqlite3 runtime classification changed. No staging, PRD, AGENTS, CI, SDK-pin or archive edits. |
+
+WS-AC10 is passed for the delivered worksheet-backed category CRUD/guard behavior: service and raw SQLite checks, widget confirmations/failure/pending states, Completed references, native UI, and persistence. All other worksheet AC remain planned/partial as shown; the new financial forms, three-total summary, full initialization/upgrade UX, and controlled process-restart/physical-device acceptance have not been claimed complete.
+
+New round 1 implementation and required local checks are complete. The 109-test count reflects retirement of obsolete recurrence/scoped tests with their removed code and new worksheet/handoff coverage; no tests were skipped and coverage gates were not weakened. Native full-suite results include three tests per platform, with the final affected storage assertions rechecked separately. Physical Android, complete process-restart/upgrade UI acceptance, and GitHub-hosted CI for this round remain unverified. New round 2 replaces the transitional summary and adds income entry after the user commits/pushes and requests it. Suggested commit: `feat: establish worksheet data and calculations`.

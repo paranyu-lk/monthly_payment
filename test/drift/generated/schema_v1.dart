@@ -226,12 +226,11 @@ class CategoriesCompanion extends UpdateCompanion<CategoriesData> {
   }
 }
 
-class PlanTemplates extends Table
-    with TableInfo<PlanTemplates, PlanTemplatesData> {
+class IncomeItems extends Table with TableInfo<IncomeItems, IncomeItemsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  PlanTemplates(this.attachedDatabase, [this._alias]);
+  IncomeItems(this.attachedDatabase, [this._alias]);
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -240,278 +239,6 @@ class PlanTemplates extends Table
     type: DriftSqlType.int,
     requiredDuringInsert: false,
     $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
-  );
-  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
-    'kind',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (kind IN (\'income\', \'expense\'))',
-  );
-  late final GeneratedColumn<String> stoppedFrom = GeneratedColumn<String>(
-    'stopped_from',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'CHECK (stopped_from IS NULL OR(length(stopped_from) = 7 AND substr(stopped_from, 1, 4) BETWEEN \'0001\' AND \'9999\' AND strftime(\'%Y-%m\', stopped_from || \'-01\') IS stopped_from))',
-  );
-  @override
-  List<GeneratedColumn> get $columns => [id, kind, stoppedFrom];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'plan_templates';
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  List<Set<GeneratedColumn>> get uniqueKeys => [
-    {id, kind},
-  ];
-  @override
-  PlanTemplatesData map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return PlanTemplatesData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      kind: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}kind'],
-      )!,
-      stoppedFrom: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}stopped_from'],
-      ),
-    );
-  }
-
-  @override
-  PlanTemplates createAlias(String alias) {
-    return PlanTemplates(attachedDatabase, alias);
-  }
-
-  @override
-  List<String> get customConstraints => const ['UNIQUE(id, kind)'];
-  @override
-  bool get dontWriteConstraints => true;
-}
-
-class PlanTemplatesData extends DataClass
-    implements Insertable<PlanTemplatesData> {
-  final int id;
-  final String kind;
-  final String? stoppedFrom;
-  const PlanTemplatesData({
-    required this.id,
-    required this.kind,
-    this.stoppedFrom,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['kind'] = Variable<String>(kind);
-    if (!nullToAbsent || stoppedFrom != null) {
-      map['stopped_from'] = Variable<String>(stoppedFrom);
-    }
-    return map;
-  }
-
-  PlanTemplatesCompanion toCompanion(bool nullToAbsent) {
-    return PlanTemplatesCompanion(
-      id: Value(id),
-      kind: Value(kind),
-      stoppedFrom: stoppedFrom == null && nullToAbsent
-          ? const Value.absent()
-          : Value(stoppedFrom),
-    );
-  }
-
-  factory PlanTemplatesData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return PlanTemplatesData(
-      id: serializer.fromJson<int>(json['id']),
-      kind: serializer.fromJson<String>(json['kind']),
-      stoppedFrom: serializer.fromJson<String?>(json['stoppedFrom']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'kind': serializer.toJson<String>(kind),
-      'stoppedFrom': serializer.toJson<String?>(stoppedFrom),
-    };
-  }
-
-  PlanTemplatesData copyWith({
-    int? id,
-    String? kind,
-    Value<String?> stoppedFrom = const Value.absent(),
-  }) => PlanTemplatesData(
-    id: id ?? this.id,
-    kind: kind ?? this.kind,
-    stoppedFrom: stoppedFrom.present ? stoppedFrom.value : this.stoppedFrom,
-  );
-  PlanTemplatesData copyWithCompanion(PlanTemplatesCompanion data) {
-    return PlanTemplatesData(
-      id: data.id.present ? data.id.value : this.id,
-      kind: data.kind.present ? data.kind.value : this.kind,
-      stoppedFrom: data.stoppedFrom.present
-          ? data.stoppedFrom.value
-          : this.stoppedFrom,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('PlanTemplatesData(')
-          ..write('id: $id, ')
-          ..write('kind: $kind, ')
-          ..write('stoppedFrom: $stoppedFrom')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(id, kind, stoppedFrom);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is PlanTemplatesData &&
-          other.id == this.id &&
-          other.kind == this.kind &&
-          other.stoppedFrom == this.stoppedFrom);
-}
-
-class PlanTemplatesCompanion extends UpdateCompanion<PlanTemplatesData> {
-  final Value<int> id;
-  final Value<String> kind;
-  final Value<String?> stoppedFrom;
-  const PlanTemplatesCompanion({
-    this.id = const Value.absent(),
-    this.kind = const Value.absent(),
-    this.stoppedFrom = const Value.absent(),
-  });
-  PlanTemplatesCompanion.insert({
-    this.id = const Value.absent(),
-    required String kind,
-    this.stoppedFrom = const Value.absent(),
-  }) : kind = Value(kind);
-  static Insertable<PlanTemplatesData> custom({
-    Expression<int>? id,
-    Expression<String>? kind,
-    Expression<String>? stoppedFrom,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (kind != null) 'kind': kind,
-      if (stoppedFrom != null) 'stopped_from': stoppedFrom,
-    });
-  }
-
-  PlanTemplatesCompanion copyWith({
-    Value<int>? id,
-    Value<String>? kind,
-    Value<String?>? stoppedFrom,
-  }) {
-    return PlanTemplatesCompanion(
-      id: id ?? this.id,
-      kind: kind ?? this.kind,
-      stoppedFrom: stoppedFrom ?? this.stoppedFrom,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>(id.value);
-    }
-    if (kind.present) {
-      map['kind'] = Variable<String>(kind.value);
-    }
-    if (stoppedFrom.present) {
-      map['stopped_from'] = Variable<String>(stoppedFrom.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('PlanTemplatesCompanion(')
-          ..write('id: $id, ')
-          ..write('kind: $kind, ')
-          ..write('stoppedFrom: $stoppedFrom')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class PlanVersions extends Table
-    with TableInfo<PlanVersions, PlanVersionsData> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  PlanVersions(this.attachedDatabase, [this._alias]);
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
-    aliasedName,
-    false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
-  );
-  late final GeneratedColumn<int> templateId = GeneratedColumn<int>(
-    'template_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
-    'kind',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (kind IN (\'income\', \'expense\'))',
-  );
-  late final GeneratedColumn<String> fromMonth = GeneratedColumn<String>(
-    'from_month',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (length(from_month) = 7 AND substr(from_month, 1, 4) BETWEEN \'0001\' AND \'9999\' AND strftime(\'%Y-%m\', from_month || \'-01\') IS from_month)',
-  );
-  late final GeneratedColumn<String> untilMonth = GeneratedColumn<String>(
-    'until_month',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'CHECK (until_month IS NULL OR(length(until_month) = 7 AND substr(until_month, 1, 4) BETWEEN \'0001\' AND \'9999\' AND strftime(\'%Y-%m\', until_month || \'-01\') IS until_month))',
-  );
-  late final GeneratedColumn<int> isSuperseded = GeneratedColumn<int>(
-    'is_superseded',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints:
-        'NOT NULL DEFAULT FALSE CHECK (is_superseded IN (0, 1))',
-    defaultValue: const CustomExpression('FALSE'),
   );
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
     'name',
@@ -529,47 +256,6 @@ class PlanVersions extends Table
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL CHECK (typeof(amount_satang) = \'integer\' AND amount_satang >= 0)',
   );
-  late final GeneratedColumn<String> expenseKind = GeneratedColumn<String>(
-    'expense_kind',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints:
-        'CHECK (expense_kind IN (\'fixed\', \'variable\', \'installment\'))',
-  );
-  late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
-    'category_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'REFERENCES categories(id)ON DELETE RESTRICT',
-  );
-  late final GeneratedColumn<int> subcategoryId = GeneratedColumn<int>(
-    'subcategory_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: '',
-  );
-  late final GeneratedColumn<int> dueDay = GeneratedColumn<int>(
-    'due_day',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'CHECK (due_day IS NULL OR(typeof(due_day) = \'integer\' AND due_day BETWEEN 1 AND 31))',
-  );
-  late final GeneratedColumn<int> installmentCount = GeneratedColumn<int>(
-    'installment_count',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: '',
-  );
   late final GeneratedColumn<String> notes = GeneratedColumn<String>(
     'notes',
     aliasedName,
@@ -580,60 +266,21 @@ class PlanVersions extends Table
     defaultValue: const CustomExpression('\'\''),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    templateId,
-    kind,
-    fromMonth,
-    untilMonth,
-    isSuperseded,
-    name,
-    amountSatang,
-    expenseKind,
-    categoryId,
-    subcategoryId,
-    dueDay,
-    installmentCount,
-    notes,
-  ];
+  List<GeneratedColumn> get $columns => [id, name, amountSatang, notes];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'plan_versions';
+  static const String $name = 'income_items';
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  List<Set<GeneratedColumn>> get uniqueKeys => [
-    {id, templateId, kind},
-  ];
-  @override
-  PlanVersionsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  IncomeItemsData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return PlanVersionsData(
+    return IncomeItemsData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
-      )!,
-      templateId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}template_id'],
-      )!,
-      kind: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}kind'],
-      )!,
-      fromMonth: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}from_month'],
-      )!,
-      untilMonth: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}until_month'],
-      ),
-      isSuperseded: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}is_superseded'],
       )!,
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -643,26 +290,6 @@ class PlanVersions extends Table
         DriftSqlType.int,
         data['${effectivePrefix}amount_satang'],
       )!,
-      expenseKind: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}expense_kind'],
-      ),
-      categoryId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}category_id'],
-      ),
-      subcategoryId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}subcategory_id'],
-      ),
-      dueDay: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}due_day'],
-      ),
-      installmentCount: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}installment_count'],
-      ),
       notes: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
@@ -671,137 +298,53 @@ class PlanVersions extends Table
   }
 
   @override
-  PlanVersions createAlias(String alias) {
-    return PlanVersions(attachedDatabase, alias);
+  IncomeItems createAlias(String alias) {
+    return IncomeItems(attachedDatabase, alias);
   }
 
-  @override
-  List<String> get customConstraints => const [
-    'FOREIGN KEY(template_id, kind)REFERENCES plan_templates(id, kind)ON DELETE RESTRICT',
-    'FOREIGN KEY(subcategory_id, category_id)REFERENCES categories(id, parent_id)ON DELETE RESTRICT',
-    'CHECK(until_month IS NULL OR until_month > from_month)',
-    'CHECK((kind = \'income\' AND expense_kind IS NULL AND category_id IS NULL AND subcategory_id IS NULL AND due_day IS NULL)OR(kind = \'expense\' AND expense_kind IS NOT NULL AND category_id IS NOT NULL))',
-    'CHECK((expense_kind IS \'installment\' AND installment_count IS NOT NULL AND typeof(installment_count) = \'integer\' AND installment_count > 0)OR((expense_kind IS NULL OR expense_kind != \'installment\')AND installment_count IS NULL))',
-    'UNIQUE(id, template_id, kind)',
-  ];
   @override
   bool get dontWriteConstraints => true;
 }
 
-class PlanVersionsData extends DataClass
-    implements Insertable<PlanVersionsData> {
+class IncomeItemsData extends DataClass implements Insertable<IncomeItemsData> {
   final int id;
-  final int templateId;
-  final String kind;
-  final String fromMonth;
-  final String? untilMonth;
-  final int isSuperseded;
   final String name;
   final int amountSatang;
-  final String? expenseKind;
-  final int? categoryId;
-  final int? subcategoryId;
-  final int? dueDay;
-  final int? installmentCount;
   final String notes;
-  const PlanVersionsData({
+  const IncomeItemsData({
     required this.id,
-    required this.templateId,
-    required this.kind,
-    required this.fromMonth,
-    this.untilMonth,
-    required this.isSuperseded,
     required this.name,
     required this.amountSatang,
-    this.expenseKind,
-    this.categoryId,
-    this.subcategoryId,
-    this.dueDay,
-    this.installmentCount,
     required this.notes,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['template_id'] = Variable<int>(templateId);
-    map['kind'] = Variable<String>(kind);
-    map['from_month'] = Variable<String>(fromMonth);
-    if (!nullToAbsent || untilMonth != null) {
-      map['until_month'] = Variable<String>(untilMonth);
-    }
-    map['is_superseded'] = Variable<int>(isSuperseded);
     map['name'] = Variable<String>(name);
     map['amount_satang'] = Variable<int>(amountSatang);
-    if (!nullToAbsent || expenseKind != null) {
-      map['expense_kind'] = Variable<String>(expenseKind);
-    }
-    if (!nullToAbsent || categoryId != null) {
-      map['category_id'] = Variable<int>(categoryId);
-    }
-    if (!nullToAbsent || subcategoryId != null) {
-      map['subcategory_id'] = Variable<int>(subcategoryId);
-    }
-    if (!nullToAbsent || dueDay != null) {
-      map['due_day'] = Variable<int>(dueDay);
-    }
-    if (!nullToAbsent || installmentCount != null) {
-      map['installment_count'] = Variable<int>(installmentCount);
-    }
     map['notes'] = Variable<String>(notes);
     return map;
   }
 
-  PlanVersionsCompanion toCompanion(bool nullToAbsent) {
-    return PlanVersionsCompanion(
+  IncomeItemsCompanion toCompanion(bool nullToAbsent) {
+    return IncomeItemsCompanion(
       id: Value(id),
-      templateId: Value(templateId),
-      kind: Value(kind),
-      fromMonth: Value(fromMonth),
-      untilMonth: untilMonth == null && nullToAbsent
-          ? const Value.absent()
-          : Value(untilMonth),
-      isSuperseded: Value(isSuperseded),
       name: Value(name),
       amountSatang: Value(amountSatang),
-      expenseKind: expenseKind == null && nullToAbsent
-          ? const Value.absent()
-          : Value(expenseKind),
-      categoryId: categoryId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(categoryId),
-      subcategoryId: subcategoryId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(subcategoryId),
-      dueDay: dueDay == null && nullToAbsent
-          ? const Value.absent()
-          : Value(dueDay),
-      installmentCount: installmentCount == null && nullToAbsent
-          ? const Value.absent()
-          : Value(installmentCount),
       notes: Value(notes),
     );
   }
 
-  factory PlanVersionsData.fromJson(
+  factory IncomeItemsData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return PlanVersionsData(
+    return IncomeItemsData(
       id: serializer.fromJson<int>(json['id']),
-      templateId: serializer.fromJson<int>(json['templateId']),
-      kind: serializer.fromJson<String>(json['kind']),
-      fromMonth: serializer.fromJson<String>(json['fromMonth']),
-      untilMonth: serializer.fromJson<String?>(json['untilMonth']),
-      isSuperseded: serializer.fromJson<int>(json['isSuperseded']),
       name: serializer.fromJson<String>(json['name']),
       amountSatang: serializer.fromJson<int>(json['amountSatang']),
-      expenseKind: serializer.fromJson<String?>(json['expenseKind']),
-      categoryId: serializer.fromJson<int?>(json['categoryId']),
-      subcategoryId: serializer.fromJson<int?>(json['subcategoryId']),
-      dueDay: serializer.fromJson<int?>(json['dueDay']),
-      installmentCount: serializer.fromJson<int?>(json['installmentCount']),
       notes: serializer.fromJson<String>(json['notes']),
     );
   }
@@ -810,265 +353,99 @@ class PlanVersionsData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'templateId': serializer.toJson<int>(templateId),
-      'kind': serializer.toJson<String>(kind),
-      'fromMonth': serializer.toJson<String>(fromMonth),
-      'untilMonth': serializer.toJson<String?>(untilMonth),
-      'isSuperseded': serializer.toJson<int>(isSuperseded),
       'name': serializer.toJson<String>(name),
       'amountSatang': serializer.toJson<int>(amountSatang),
-      'expenseKind': serializer.toJson<String?>(expenseKind),
-      'categoryId': serializer.toJson<int?>(categoryId),
-      'subcategoryId': serializer.toJson<int?>(subcategoryId),
-      'dueDay': serializer.toJson<int?>(dueDay),
-      'installmentCount': serializer.toJson<int?>(installmentCount),
       'notes': serializer.toJson<String>(notes),
     };
   }
 
-  PlanVersionsData copyWith({
+  IncomeItemsData copyWith({
     int? id,
-    int? templateId,
-    String? kind,
-    String? fromMonth,
-    Value<String?> untilMonth = const Value.absent(),
-    int? isSuperseded,
     String? name,
     int? amountSatang,
-    Value<String?> expenseKind = const Value.absent(),
-    Value<int?> categoryId = const Value.absent(),
-    Value<int?> subcategoryId = const Value.absent(),
-    Value<int?> dueDay = const Value.absent(),
-    Value<int?> installmentCount = const Value.absent(),
     String? notes,
-  }) => PlanVersionsData(
+  }) => IncomeItemsData(
     id: id ?? this.id,
-    templateId: templateId ?? this.templateId,
-    kind: kind ?? this.kind,
-    fromMonth: fromMonth ?? this.fromMonth,
-    untilMonth: untilMonth.present ? untilMonth.value : this.untilMonth,
-    isSuperseded: isSuperseded ?? this.isSuperseded,
     name: name ?? this.name,
     amountSatang: amountSatang ?? this.amountSatang,
-    expenseKind: expenseKind.present ? expenseKind.value : this.expenseKind,
-    categoryId: categoryId.present ? categoryId.value : this.categoryId,
-    subcategoryId: subcategoryId.present
-        ? subcategoryId.value
-        : this.subcategoryId,
-    dueDay: dueDay.present ? dueDay.value : this.dueDay,
-    installmentCount: installmentCount.present
-        ? installmentCount.value
-        : this.installmentCount,
     notes: notes ?? this.notes,
   );
-  PlanVersionsData copyWithCompanion(PlanVersionsCompanion data) {
-    return PlanVersionsData(
+  IncomeItemsData copyWithCompanion(IncomeItemsCompanion data) {
+    return IncomeItemsData(
       id: data.id.present ? data.id.value : this.id,
-      templateId: data.templateId.present
-          ? data.templateId.value
-          : this.templateId,
-      kind: data.kind.present ? data.kind.value : this.kind,
-      fromMonth: data.fromMonth.present ? data.fromMonth.value : this.fromMonth,
-      untilMonth: data.untilMonth.present
-          ? data.untilMonth.value
-          : this.untilMonth,
-      isSuperseded: data.isSuperseded.present
-          ? data.isSuperseded.value
-          : this.isSuperseded,
       name: data.name.present ? data.name.value : this.name,
       amountSatang: data.amountSatang.present
           ? data.amountSatang.value
           : this.amountSatang,
-      expenseKind: data.expenseKind.present
-          ? data.expenseKind.value
-          : this.expenseKind,
-      categoryId: data.categoryId.present
-          ? data.categoryId.value
-          : this.categoryId,
-      subcategoryId: data.subcategoryId.present
-          ? data.subcategoryId.value
-          : this.subcategoryId,
-      dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
-      installmentCount: data.installmentCount.present
-          ? data.installmentCount.value
-          : this.installmentCount,
       notes: data.notes.present ? data.notes.value : this.notes,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('PlanVersionsData(')
+    return (StringBuffer('IncomeItemsData(')
           ..write('id: $id, ')
-          ..write('templateId: $templateId, ')
-          ..write('kind: $kind, ')
-          ..write('fromMonth: $fromMonth, ')
-          ..write('untilMonth: $untilMonth, ')
-          ..write('isSuperseded: $isSuperseded, ')
           ..write('name: $name, ')
           ..write('amountSatang: $amountSatang, ')
-          ..write('expenseKind: $expenseKind, ')
-          ..write('categoryId: $categoryId, ')
-          ..write('subcategoryId: $subcategoryId, ')
-          ..write('dueDay: $dueDay, ')
-          ..write('installmentCount: $installmentCount, ')
           ..write('notes: $notes')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    templateId,
-    kind,
-    fromMonth,
-    untilMonth,
-    isSuperseded,
-    name,
-    amountSatang,
-    expenseKind,
-    categoryId,
-    subcategoryId,
-    dueDay,
-    installmentCount,
-    notes,
-  );
+  int get hashCode => Object.hash(id, name, amountSatang, notes);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is PlanVersionsData &&
+      (other is IncomeItemsData &&
           other.id == this.id &&
-          other.templateId == this.templateId &&
-          other.kind == this.kind &&
-          other.fromMonth == this.fromMonth &&
-          other.untilMonth == this.untilMonth &&
-          other.isSuperseded == this.isSuperseded &&
           other.name == this.name &&
           other.amountSatang == this.amountSatang &&
-          other.expenseKind == this.expenseKind &&
-          other.categoryId == this.categoryId &&
-          other.subcategoryId == this.subcategoryId &&
-          other.dueDay == this.dueDay &&
-          other.installmentCount == this.installmentCount &&
           other.notes == this.notes);
 }
 
-class PlanVersionsCompanion extends UpdateCompanion<PlanVersionsData> {
+class IncomeItemsCompanion extends UpdateCompanion<IncomeItemsData> {
   final Value<int> id;
-  final Value<int> templateId;
-  final Value<String> kind;
-  final Value<String> fromMonth;
-  final Value<String?> untilMonth;
-  final Value<int> isSuperseded;
   final Value<String> name;
   final Value<int> amountSatang;
-  final Value<String?> expenseKind;
-  final Value<int?> categoryId;
-  final Value<int?> subcategoryId;
-  final Value<int?> dueDay;
-  final Value<int?> installmentCount;
   final Value<String> notes;
-  const PlanVersionsCompanion({
+  const IncomeItemsCompanion({
     this.id = const Value.absent(),
-    this.templateId = const Value.absent(),
-    this.kind = const Value.absent(),
-    this.fromMonth = const Value.absent(),
-    this.untilMonth = const Value.absent(),
-    this.isSuperseded = const Value.absent(),
     this.name = const Value.absent(),
     this.amountSatang = const Value.absent(),
-    this.expenseKind = const Value.absent(),
-    this.categoryId = const Value.absent(),
-    this.subcategoryId = const Value.absent(),
-    this.dueDay = const Value.absent(),
-    this.installmentCount = const Value.absent(),
     this.notes = const Value.absent(),
   });
-  PlanVersionsCompanion.insert({
+  IncomeItemsCompanion.insert({
     this.id = const Value.absent(),
-    required int templateId,
-    required String kind,
-    required String fromMonth,
-    this.untilMonth = const Value.absent(),
-    this.isSuperseded = const Value.absent(),
     required String name,
     required int amountSatang,
-    this.expenseKind = const Value.absent(),
-    this.categoryId = const Value.absent(),
-    this.subcategoryId = const Value.absent(),
-    this.dueDay = const Value.absent(),
-    this.installmentCount = const Value.absent(),
     this.notes = const Value.absent(),
-  }) : templateId = Value(templateId),
-       kind = Value(kind),
-       fromMonth = Value(fromMonth),
-       name = Value(name),
+  }) : name = Value(name),
        amountSatang = Value(amountSatang);
-  static Insertable<PlanVersionsData> custom({
+  static Insertable<IncomeItemsData> custom({
     Expression<int>? id,
-    Expression<int>? templateId,
-    Expression<String>? kind,
-    Expression<String>? fromMonth,
-    Expression<String>? untilMonth,
-    Expression<int>? isSuperseded,
     Expression<String>? name,
     Expression<int>? amountSatang,
-    Expression<String>? expenseKind,
-    Expression<int>? categoryId,
-    Expression<int>? subcategoryId,
-    Expression<int>? dueDay,
-    Expression<int>? installmentCount,
     Expression<String>? notes,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (templateId != null) 'template_id': templateId,
-      if (kind != null) 'kind': kind,
-      if (fromMonth != null) 'from_month': fromMonth,
-      if (untilMonth != null) 'until_month': untilMonth,
-      if (isSuperseded != null) 'is_superseded': isSuperseded,
       if (name != null) 'name': name,
       if (amountSatang != null) 'amount_satang': amountSatang,
-      if (expenseKind != null) 'expense_kind': expenseKind,
-      if (categoryId != null) 'category_id': categoryId,
-      if (subcategoryId != null) 'subcategory_id': subcategoryId,
-      if (dueDay != null) 'due_day': dueDay,
-      if (installmentCount != null) 'installment_count': installmentCount,
       if (notes != null) 'notes': notes,
     });
   }
 
-  PlanVersionsCompanion copyWith({
+  IncomeItemsCompanion copyWith({
     Value<int>? id,
-    Value<int>? templateId,
-    Value<String>? kind,
-    Value<String>? fromMonth,
-    Value<String?>? untilMonth,
-    Value<int>? isSuperseded,
     Value<String>? name,
     Value<int>? amountSatang,
-    Value<String?>? expenseKind,
-    Value<int?>? categoryId,
-    Value<int?>? subcategoryId,
-    Value<int?>? dueDay,
-    Value<int?>? installmentCount,
     Value<String>? notes,
   }) {
-    return PlanVersionsCompanion(
+    return IncomeItemsCompanion(
       id: id ?? this.id,
-      templateId: templateId ?? this.templateId,
-      kind: kind ?? this.kind,
-      fromMonth: fromMonth ?? this.fromMonth,
-      untilMonth: untilMonth ?? this.untilMonth,
-      isSuperseded: isSuperseded ?? this.isSuperseded,
       name: name ?? this.name,
       amountSatang: amountSatang ?? this.amountSatang,
-      expenseKind: expenseKind ?? this.expenseKind,
-      categoryId: categoryId ?? this.categoryId,
-      subcategoryId: subcategoryId ?? this.subcategoryId,
-      dueDay: dueDay ?? this.dueDay,
-      installmentCount: installmentCount ?? this.installmentCount,
       notes: notes ?? this.notes,
     );
   }
@@ -1079,41 +456,11 @@ class PlanVersionsCompanion extends UpdateCompanion<PlanVersionsData> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (templateId.present) {
-      map['template_id'] = Variable<int>(templateId.value);
-    }
-    if (kind.present) {
-      map['kind'] = Variable<String>(kind.value);
-    }
-    if (fromMonth.present) {
-      map['from_month'] = Variable<String>(fromMonth.value);
-    }
-    if (untilMonth.present) {
-      map['until_month'] = Variable<String>(untilMonth.value);
-    }
-    if (isSuperseded.present) {
-      map['is_superseded'] = Variable<int>(isSuperseded.value);
-    }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
     if (amountSatang.present) {
       map['amount_satang'] = Variable<int>(amountSatang.value);
-    }
-    if (expenseKind.present) {
-      map['expense_kind'] = Variable<String>(expenseKind.value);
-    }
-    if (categoryId.present) {
-      map['category_id'] = Variable<int>(categoryId.value);
-    }
-    if (subcategoryId.present) {
-      map['subcategory_id'] = Variable<int>(subcategoryId.value);
-    }
-    if (dueDay.present) {
-      map['due_day'] = Variable<int>(dueDay.value);
-    }
-    if (installmentCount.present) {
-      map['installment_count'] = Variable<int>(installmentCount.value);
     }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
@@ -1123,32 +470,22 @@ class PlanVersionsCompanion extends UpdateCompanion<PlanVersionsData> {
 
   @override
   String toString() {
-    return (StringBuffer('PlanVersionsCompanion(')
+    return (StringBuffer('IncomeItemsCompanion(')
           ..write('id: $id, ')
-          ..write('templateId: $templateId, ')
-          ..write('kind: $kind, ')
-          ..write('fromMonth: $fromMonth, ')
-          ..write('untilMonth: $untilMonth, ')
-          ..write('isSuperseded: $isSuperseded, ')
           ..write('name: $name, ')
           ..write('amountSatang: $amountSatang, ')
-          ..write('expenseKind: $expenseKind, ')
-          ..write('categoryId: $categoryId, ')
-          ..write('subcategoryId: $subcategoryId, ')
-          ..write('dueDay: $dueDay, ')
-          ..write('installmentCount: $installmentCount, ')
           ..write('notes: $notes')
           ..write(')'))
         .toString();
   }
 }
 
-class ExpenseEntries extends Table
-    with TableInfo<ExpenseEntries, ExpenseEntriesData> {
+class ExpenseItems extends Table
+    with TableInfo<ExpenseItems, ExpenseItemsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  ExpenseEntries(this.attachedDatabase, [this._alias]);
+  ExpenseItems(this.attachedDatabase, [this._alias]);
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -1158,40 +495,6 @@ class ExpenseEntries extends Table
     requiredDuringInsert: false,
     $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
   );
-  late final GeneratedColumn<int> sourceTemplateId = GeneratedColumn<int>(
-    'source_template_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: '',
-  );
-  late final GeneratedColumn<int> sourceVersionId = GeneratedColumn<int>(
-    'source_version_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: '',
-  );
-  late final GeneratedColumn<String> sourceKind = GeneratedColumn<String>(
-    'source_kind',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints:
-        'NOT NULL DEFAULT \'expense\' CHECK (source_kind = \'expense\')',
-    defaultValue: const CustomExpression('\'expense\''),
-  );
-  late final GeneratedColumn<String> month = GeneratedColumn<String>(
-    'month',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (length(month) = 7 AND substr(month, 1, 4) BETWEEN \'0001\' AND \'9999\' AND strftime(\'%Y-%m\', month || \'-01\') IS month)',
-  );
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
     'name',
     aliasedName,
@@ -1200,29 +503,22 @@ class ExpenseEntries extends Table
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL CHECK (length(trim(name)) > 0)',
   );
-  late final GeneratedColumn<String> expenseKind = GeneratedColumn<String>(
-    'expense_kind',
+  late final GeneratedColumn<int> amountSatang = GeneratedColumn<int>(
+    'amount_satang',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (typeof(amount_satang) = \'integer\' AND amount_satang >= 0)',
+  );
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (expense_kind IN (\'fixed\', \'variable\', \'installment\'))',
-  );
-  late final GeneratedColumn<int> plannedSatang = GeneratedColumn<int>(
-    'planned_satang',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (typeof(planned_satang) = \'integer\' AND planned_satang >= 0)',
-  );
-  late final GeneratedColumn<int> actualSatang = GeneratedColumn<int>(
-    'actual_satang',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'CHECK (actual_satang IS NULL OR(typeof(actual_satang) = \'integer\' AND actual_satang >= 0))',
+    $customConstraints:
+        'NOT NULL CHECK (type IN (\'regular\', \'installment\'))',
   );
   late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
     'category_id',
@@ -1240,50 +536,8 @@ class ExpenseEntries extends Table
     requiredDuringInsert: false,
     $customConstraints: '',
   );
-  late final GeneratedColumn<String> dueOn = GeneratedColumn<String>(
-    'due_on',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'CHECK (due_on IS NULL OR(length(due_on) = 10 AND substr(due_on, 1, 4) BETWEEN \'0001\' AND \'9999\' AND date(due_on, \'+0 days\') IS due_on))',
-  );
-  late final GeneratedColumn<String> paidOn = GeneratedColumn<String>(
-    'paid_on',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'CHECK (paid_on IS NULL OR(length(paid_on) = 10 AND substr(paid_on, 1, 4) BETWEEN \'0001\' AND \'9999\' AND date(paid_on, \'+0 days\') IS paid_on))',
-  );
-  late final GeneratedColumn<int> isOverride = GeneratedColumn<int>(
-    'is_override',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL DEFAULT FALSE CHECK (is_override IN (0, 1))',
-    defaultValue: const CustomExpression('FALSE'),
-  );
-  late final GeneratedColumn<int> isCancelled = GeneratedColumn<int>(
-    'is_cancelled',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL DEFAULT FALSE CHECK (is_cancelled IN (0, 1))',
-    defaultValue: const CustomExpression('FALSE'),
-  );
-  late final GeneratedColumn<int> installmentNumber = GeneratedColumn<int>(
-    'installment_number',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: '',
-  );
-  late final GeneratedColumn<int> installmentCount = GeneratedColumn<int>(
-    'installment_count',
+  late final GeneratedColumn<int> monthsRemaining = GeneratedColumn<int>(
+    'months_remaining',
     aliasedName,
     true,
     type: DriftSqlType.int,
@@ -1302,851 +556,28 @@ class ExpenseEntries extends Table
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    sourceTemplateId,
-    sourceVersionId,
-    sourceKind,
-    month,
-    name,
-    expenseKind,
-    plannedSatang,
-    actualSatang,
-    categoryId,
-    subcategoryId,
-    dueOn,
-    paidOn,
-    isOverride,
-    isCancelled,
-    installmentNumber,
-    installmentCount,
-    notes,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'expense_entries';
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  List<Set<GeneratedColumn>> get uniqueKeys => [
-    {sourceTemplateId, month},
-  ];
-  @override
-  ExpenseEntriesData map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ExpenseEntriesData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      sourceTemplateId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}source_template_id'],
-      ),
-      sourceVersionId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}source_version_id'],
-      ),
-      sourceKind: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}source_kind'],
-      )!,
-      month: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}month'],
-      )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      expenseKind: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}expense_kind'],
-      )!,
-      plannedSatang: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}planned_satang'],
-      )!,
-      actualSatang: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}actual_satang'],
-      ),
-      categoryId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}category_id'],
-      )!,
-      subcategoryId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}subcategory_id'],
-      ),
-      dueOn: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}due_on'],
-      ),
-      paidOn: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}paid_on'],
-      ),
-      isOverride: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}is_override'],
-      )!,
-      isCancelled: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}is_cancelled'],
-      )!,
-      installmentNumber: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}installment_number'],
-      ),
-      installmentCount: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}installment_count'],
-      ),
-      notes: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}notes'],
-      )!,
-    );
-  }
-
-  @override
-  ExpenseEntries createAlias(String alias) {
-    return ExpenseEntries(attachedDatabase, alias);
-  }
-
-  @override
-  List<String> get customConstraints => const [
-    'FOREIGN KEY(source_version_id, source_template_id, source_kind)REFERENCES plan_versions(id, template_id, kind)ON DELETE RESTRICT',
-    'FOREIGN KEY(subcategory_id, category_id)REFERENCES categories(id, parent_id)ON DELETE RESTRICT',
-    'CHECK((source_template_id IS NULL)=(source_version_id IS NULL))',
-    'CHECK(due_on IS NULL OR substr(due_on, 1, 7) = month)',
-    'CHECK(paid_on IS NULL OR actual_satang IS NOT NULL)',
-    'CHECK(is_cancelled = FALSE OR(paid_on IS NULL AND source_template_id IS NOT NULL))',
-    'CHECK((expense_kind = \'installment\' AND source_template_id IS NOT NULL AND installment_number IS NOT NULL AND installment_count IS NOT NULL AND typeof(installment_number) = \'integer\' AND typeof(installment_count) = \'integer\' AND installment_number BETWEEN 1 AND installment_count)OR(expense_kind != \'installment\' AND installment_number IS NULL AND installment_count IS NULL))',
-    'UNIQUE(source_template_id, month)',
-  ];
-  @override
-  bool get dontWriteConstraints => true;
-}
-
-class ExpenseEntriesData extends DataClass
-    implements Insertable<ExpenseEntriesData> {
-  final int id;
-  final int? sourceTemplateId;
-  final int? sourceVersionId;
-  final String sourceKind;
-  final String month;
-  final String name;
-  final String expenseKind;
-  final int plannedSatang;
-  final int? actualSatang;
-  final int categoryId;
-  final int? subcategoryId;
-  final String? dueOn;
-  final String? paidOn;
-  final int isOverride;
-  final int isCancelled;
-  final int? installmentNumber;
-  final int? installmentCount;
-  final String notes;
-  const ExpenseEntriesData({
-    required this.id,
-    this.sourceTemplateId,
-    this.sourceVersionId,
-    required this.sourceKind,
-    required this.month,
-    required this.name,
-    required this.expenseKind,
-    required this.plannedSatang,
-    this.actualSatang,
-    required this.categoryId,
-    this.subcategoryId,
-    this.dueOn,
-    this.paidOn,
-    required this.isOverride,
-    required this.isCancelled,
-    this.installmentNumber,
-    this.installmentCount,
-    required this.notes,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    if (!nullToAbsent || sourceTemplateId != null) {
-      map['source_template_id'] = Variable<int>(sourceTemplateId);
-    }
-    if (!nullToAbsent || sourceVersionId != null) {
-      map['source_version_id'] = Variable<int>(sourceVersionId);
-    }
-    map['source_kind'] = Variable<String>(sourceKind);
-    map['month'] = Variable<String>(month);
-    map['name'] = Variable<String>(name);
-    map['expense_kind'] = Variable<String>(expenseKind);
-    map['planned_satang'] = Variable<int>(plannedSatang);
-    if (!nullToAbsent || actualSatang != null) {
-      map['actual_satang'] = Variable<int>(actualSatang);
-    }
-    map['category_id'] = Variable<int>(categoryId);
-    if (!nullToAbsent || subcategoryId != null) {
-      map['subcategory_id'] = Variable<int>(subcategoryId);
-    }
-    if (!nullToAbsent || dueOn != null) {
-      map['due_on'] = Variable<String>(dueOn);
-    }
-    if (!nullToAbsent || paidOn != null) {
-      map['paid_on'] = Variable<String>(paidOn);
-    }
-    map['is_override'] = Variable<int>(isOverride);
-    map['is_cancelled'] = Variable<int>(isCancelled);
-    if (!nullToAbsent || installmentNumber != null) {
-      map['installment_number'] = Variable<int>(installmentNumber);
-    }
-    if (!nullToAbsent || installmentCount != null) {
-      map['installment_count'] = Variable<int>(installmentCount);
-    }
-    map['notes'] = Variable<String>(notes);
-    return map;
-  }
-
-  ExpenseEntriesCompanion toCompanion(bool nullToAbsent) {
-    return ExpenseEntriesCompanion(
-      id: Value(id),
-      sourceTemplateId: sourceTemplateId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(sourceTemplateId),
-      sourceVersionId: sourceVersionId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(sourceVersionId),
-      sourceKind: Value(sourceKind),
-      month: Value(month),
-      name: Value(name),
-      expenseKind: Value(expenseKind),
-      plannedSatang: Value(plannedSatang),
-      actualSatang: actualSatang == null && nullToAbsent
-          ? const Value.absent()
-          : Value(actualSatang),
-      categoryId: Value(categoryId),
-      subcategoryId: subcategoryId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(subcategoryId),
-      dueOn: dueOn == null && nullToAbsent
-          ? const Value.absent()
-          : Value(dueOn),
-      paidOn: paidOn == null && nullToAbsent
-          ? const Value.absent()
-          : Value(paidOn),
-      isOverride: Value(isOverride),
-      isCancelled: Value(isCancelled),
-      installmentNumber: installmentNumber == null && nullToAbsent
-          ? const Value.absent()
-          : Value(installmentNumber),
-      installmentCount: installmentCount == null && nullToAbsent
-          ? const Value.absent()
-          : Value(installmentCount),
-      notes: Value(notes),
-    );
-  }
-
-  factory ExpenseEntriesData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ExpenseEntriesData(
-      id: serializer.fromJson<int>(json['id']),
-      sourceTemplateId: serializer.fromJson<int?>(json['sourceTemplateId']),
-      sourceVersionId: serializer.fromJson<int?>(json['sourceVersionId']),
-      sourceKind: serializer.fromJson<String>(json['sourceKind']),
-      month: serializer.fromJson<String>(json['month']),
-      name: serializer.fromJson<String>(json['name']),
-      expenseKind: serializer.fromJson<String>(json['expenseKind']),
-      plannedSatang: serializer.fromJson<int>(json['plannedSatang']),
-      actualSatang: serializer.fromJson<int?>(json['actualSatang']),
-      categoryId: serializer.fromJson<int>(json['categoryId']),
-      subcategoryId: serializer.fromJson<int?>(json['subcategoryId']),
-      dueOn: serializer.fromJson<String?>(json['dueOn']),
-      paidOn: serializer.fromJson<String?>(json['paidOn']),
-      isOverride: serializer.fromJson<int>(json['isOverride']),
-      isCancelled: serializer.fromJson<int>(json['isCancelled']),
-      installmentNumber: serializer.fromJson<int?>(json['installmentNumber']),
-      installmentCount: serializer.fromJson<int?>(json['installmentCount']),
-      notes: serializer.fromJson<String>(json['notes']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'sourceTemplateId': serializer.toJson<int?>(sourceTemplateId),
-      'sourceVersionId': serializer.toJson<int?>(sourceVersionId),
-      'sourceKind': serializer.toJson<String>(sourceKind),
-      'month': serializer.toJson<String>(month),
-      'name': serializer.toJson<String>(name),
-      'expenseKind': serializer.toJson<String>(expenseKind),
-      'plannedSatang': serializer.toJson<int>(plannedSatang),
-      'actualSatang': serializer.toJson<int?>(actualSatang),
-      'categoryId': serializer.toJson<int>(categoryId),
-      'subcategoryId': serializer.toJson<int?>(subcategoryId),
-      'dueOn': serializer.toJson<String?>(dueOn),
-      'paidOn': serializer.toJson<String?>(paidOn),
-      'isOverride': serializer.toJson<int>(isOverride),
-      'isCancelled': serializer.toJson<int>(isCancelled),
-      'installmentNumber': serializer.toJson<int?>(installmentNumber),
-      'installmentCount': serializer.toJson<int?>(installmentCount),
-      'notes': serializer.toJson<String>(notes),
-    };
-  }
-
-  ExpenseEntriesData copyWith({
-    int? id,
-    Value<int?> sourceTemplateId = const Value.absent(),
-    Value<int?> sourceVersionId = const Value.absent(),
-    String? sourceKind,
-    String? month,
-    String? name,
-    String? expenseKind,
-    int? plannedSatang,
-    Value<int?> actualSatang = const Value.absent(),
-    int? categoryId,
-    Value<int?> subcategoryId = const Value.absent(),
-    Value<String?> dueOn = const Value.absent(),
-    Value<String?> paidOn = const Value.absent(),
-    int? isOverride,
-    int? isCancelled,
-    Value<int?> installmentNumber = const Value.absent(),
-    Value<int?> installmentCount = const Value.absent(),
-    String? notes,
-  }) => ExpenseEntriesData(
-    id: id ?? this.id,
-    sourceTemplateId: sourceTemplateId.present
-        ? sourceTemplateId.value
-        : this.sourceTemplateId,
-    sourceVersionId: sourceVersionId.present
-        ? sourceVersionId.value
-        : this.sourceVersionId,
-    sourceKind: sourceKind ?? this.sourceKind,
-    month: month ?? this.month,
-    name: name ?? this.name,
-    expenseKind: expenseKind ?? this.expenseKind,
-    plannedSatang: plannedSatang ?? this.plannedSatang,
-    actualSatang: actualSatang.present ? actualSatang.value : this.actualSatang,
-    categoryId: categoryId ?? this.categoryId,
-    subcategoryId: subcategoryId.present
-        ? subcategoryId.value
-        : this.subcategoryId,
-    dueOn: dueOn.present ? dueOn.value : this.dueOn,
-    paidOn: paidOn.present ? paidOn.value : this.paidOn,
-    isOverride: isOverride ?? this.isOverride,
-    isCancelled: isCancelled ?? this.isCancelled,
-    installmentNumber: installmentNumber.present
-        ? installmentNumber.value
-        : this.installmentNumber,
-    installmentCount: installmentCount.present
-        ? installmentCount.value
-        : this.installmentCount,
-    notes: notes ?? this.notes,
-  );
-  ExpenseEntriesData copyWithCompanion(ExpenseEntriesCompanion data) {
-    return ExpenseEntriesData(
-      id: data.id.present ? data.id.value : this.id,
-      sourceTemplateId: data.sourceTemplateId.present
-          ? data.sourceTemplateId.value
-          : this.sourceTemplateId,
-      sourceVersionId: data.sourceVersionId.present
-          ? data.sourceVersionId.value
-          : this.sourceVersionId,
-      sourceKind: data.sourceKind.present
-          ? data.sourceKind.value
-          : this.sourceKind,
-      month: data.month.present ? data.month.value : this.month,
-      name: data.name.present ? data.name.value : this.name,
-      expenseKind: data.expenseKind.present
-          ? data.expenseKind.value
-          : this.expenseKind,
-      plannedSatang: data.plannedSatang.present
-          ? data.plannedSatang.value
-          : this.plannedSatang,
-      actualSatang: data.actualSatang.present
-          ? data.actualSatang.value
-          : this.actualSatang,
-      categoryId: data.categoryId.present
-          ? data.categoryId.value
-          : this.categoryId,
-      subcategoryId: data.subcategoryId.present
-          ? data.subcategoryId.value
-          : this.subcategoryId,
-      dueOn: data.dueOn.present ? data.dueOn.value : this.dueOn,
-      paidOn: data.paidOn.present ? data.paidOn.value : this.paidOn,
-      isOverride: data.isOverride.present
-          ? data.isOverride.value
-          : this.isOverride,
-      isCancelled: data.isCancelled.present
-          ? data.isCancelled.value
-          : this.isCancelled,
-      installmentNumber: data.installmentNumber.present
-          ? data.installmentNumber.value
-          : this.installmentNumber,
-      installmentCount: data.installmentCount.present
-          ? data.installmentCount.value
-          : this.installmentCount,
-      notes: data.notes.present ? data.notes.value : this.notes,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ExpenseEntriesData(')
-          ..write('id: $id, ')
-          ..write('sourceTemplateId: $sourceTemplateId, ')
-          ..write('sourceVersionId: $sourceVersionId, ')
-          ..write('sourceKind: $sourceKind, ')
-          ..write('month: $month, ')
-          ..write('name: $name, ')
-          ..write('expenseKind: $expenseKind, ')
-          ..write('plannedSatang: $plannedSatang, ')
-          ..write('actualSatang: $actualSatang, ')
-          ..write('categoryId: $categoryId, ')
-          ..write('subcategoryId: $subcategoryId, ')
-          ..write('dueOn: $dueOn, ')
-          ..write('paidOn: $paidOn, ')
-          ..write('isOverride: $isOverride, ')
-          ..write('isCancelled: $isCancelled, ')
-          ..write('installmentNumber: $installmentNumber, ')
-          ..write('installmentCount: $installmentCount, ')
-          ..write('notes: $notes')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    sourceTemplateId,
-    sourceVersionId,
-    sourceKind,
-    month,
-    name,
-    expenseKind,
-    plannedSatang,
-    actualSatang,
-    categoryId,
-    subcategoryId,
-    dueOn,
-    paidOn,
-    isOverride,
-    isCancelled,
-    installmentNumber,
-    installmentCount,
-    notes,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is ExpenseEntriesData &&
-          other.id == this.id &&
-          other.sourceTemplateId == this.sourceTemplateId &&
-          other.sourceVersionId == this.sourceVersionId &&
-          other.sourceKind == this.sourceKind &&
-          other.month == this.month &&
-          other.name == this.name &&
-          other.expenseKind == this.expenseKind &&
-          other.plannedSatang == this.plannedSatang &&
-          other.actualSatang == this.actualSatang &&
-          other.categoryId == this.categoryId &&
-          other.subcategoryId == this.subcategoryId &&
-          other.dueOn == this.dueOn &&
-          other.paidOn == this.paidOn &&
-          other.isOverride == this.isOverride &&
-          other.isCancelled == this.isCancelled &&
-          other.installmentNumber == this.installmentNumber &&
-          other.installmentCount == this.installmentCount &&
-          other.notes == this.notes);
-}
-
-class ExpenseEntriesCompanion extends UpdateCompanion<ExpenseEntriesData> {
-  final Value<int> id;
-  final Value<int?> sourceTemplateId;
-  final Value<int?> sourceVersionId;
-  final Value<String> sourceKind;
-  final Value<String> month;
-  final Value<String> name;
-  final Value<String> expenseKind;
-  final Value<int> plannedSatang;
-  final Value<int?> actualSatang;
-  final Value<int> categoryId;
-  final Value<int?> subcategoryId;
-  final Value<String?> dueOn;
-  final Value<String?> paidOn;
-  final Value<int> isOverride;
-  final Value<int> isCancelled;
-  final Value<int?> installmentNumber;
-  final Value<int?> installmentCount;
-  final Value<String> notes;
-  const ExpenseEntriesCompanion({
-    this.id = const Value.absent(),
-    this.sourceTemplateId = const Value.absent(),
-    this.sourceVersionId = const Value.absent(),
-    this.sourceKind = const Value.absent(),
-    this.month = const Value.absent(),
-    this.name = const Value.absent(),
-    this.expenseKind = const Value.absent(),
-    this.plannedSatang = const Value.absent(),
-    this.actualSatang = const Value.absent(),
-    this.categoryId = const Value.absent(),
-    this.subcategoryId = const Value.absent(),
-    this.dueOn = const Value.absent(),
-    this.paidOn = const Value.absent(),
-    this.isOverride = const Value.absent(),
-    this.isCancelled = const Value.absent(),
-    this.installmentNumber = const Value.absent(),
-    this.installmentCount = const Value.absent(),
-    this.notes = const Value.absent(),
-  });
-  ExpenseEntriesCompanion.insert({
-    this.id = const Value.absent(),
-    this.sourceTemplateId = const Value.absent(),
-    this.sourceVersionId = const Value.absent(),
-    this.sourceKind = const Value.absent(),
-    required String month,
-    required String name,
-    required String expenseKind,
-    required int plannedSatang,
-    this.actualSatang = const Value.absent(),
-    required int categoryId,
-    this.subcategoryId = const Value.absent(),
-    this.dueOn = const Value.absent(),
-    this.paidOn = const Value.absent(),
-    this.isOverride = const Value.absent(),
-    this.isCancelled = const Value.absent(),
-    this.installmentNumber = const Value.absent(),
-    this.installmentCount = const Value.absent(),
-    this.notes = const Value.absent(),
-  }) : month = Value(month),
-       name = Value(name),
-       expenseKind = Value(expenseKind),
-       plannedSatang = Value(plannedSatang),
-       categoryId = Value(categoryId);
-  static Insertable<ExpenseEntriesData> custom({
-    Expression<int>? id,
-    Expression<int>? sourceTemplateId,
-    Expression<int>? sourceVersionId,
-    Expression<String>? sourceKind,
-    Expression<String>? month,
-    Expression<String>? name,
-    Expression<String>? expenseKind,
-    Expression<int>? plannedSatang,
-    Expression<int>? actualSatang,
-    Expression<int>? categoryId,
-    Expression<int>? subcategoryId,
-    Expression<String>? dueOn,
-    Expression<String>? paidOn,
-    Expression<int>? isOverride,
-    Expression<int>? isCancelled,
-    Expression<int>? installmentNumber,
-    Expression<int>? installmentCount,
-    Expression<String>? notes,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (sourceTemplateId != null) 'source_template_id': sourceTemplateId,
-      if (sourceVersionId != null) 'source_version_id': sourceVersionId,
-      if (sourceKind != null) 'source_kind': sourceKind,
-      if (month != null) 'month': month,
-      if (name != null) 'name': name,
-      if (expenseKind != null) 'expense_kind': expenseKind,
-      if (plannedSatang != null) 'planned_satang': plannedSatang,
-      if (actualSatang != null) 'actual_satang': actualSatang,
-      if (categoryId != null) 'category_id': categoryId,
-      if (subcategoryId != null) 'subcategory_id': subcategoryId,
-      if (dueOn != null) 'due_on': dueOn,
-      if (paidOn != null) 'paid_on': paidOn,
-      if (isOverride != null) 'is_override': isOverride,
-      if (isCancelled != null) 'is_cancelled': isCancelled,
-      if (installmentNumber != null) 'installment_number': installmentNumber,
-      if (installmentCount != null) 'installment_count': installmentCount,
-      if (notes != null) 'notes': notes,
-    });
-  }
-
-  ExpenseEntriesCompanion copyWith({
-    Value<int>? id,
-    Value<int?>? sourceTemplateId,
-    Value<int?>? sourceVersionId,
-    Value<String>? sourceKind,
-    Value<String>? month,
-    Value<String>? name,
-    Value<String>? expenseKind,
-    Value<int>? plannedSatang,
-    Value<int?>? actualSatang,
-    Value<int>? categoryId,
-    Value<int?>? subcategoryId,
-    Value<String?>? dueOn,
-    Value<String?>? paidOn,
-    Value<int>? isOverride,
-    Value<int>? isCancelled,
-    Value<int?>? installmentNumber,
-    Value<int?>? installmentCount,
-    Value<String>? notes,
-  }) {
-    return ExpenseEntriesCompanion(
-      id: id ?? this.id,
-      sourceTemplateId: sourceTemplateId ?? this.sourceTemplateId,
-      sourceVersionId: sourceVersionId ?? this.sourceVersionId,
-      sourceKind: sourceKind ?? this.sourceKind,
-      month: month ?? this.month,
-      name: name ?? this.name,
-      expenseKind: expenseKind ?? this.expenseKind,
-      plannedSatang: plannedSatang ?? this.plannedSatang,
-      actualSatang: actualSatang ?? this.actualSatang,
-      categoryId: categoryId ?? this.categoryId,
-      subcategoryId: subcategoryId ?? this.subcategoryId,
-      dueOn: dueOn ?? this.dueOn,
-      paidOn: paidOn ?? this.paidOn,
-      isOverride: isOverride ?? this.isOverride,
-      isCancelled: isCancelled ?? this.isCancelled,
-      installmentNumber: installmentNumber ?? this.installmentNumber,
-      installmentCount: installmentCount ?? this.installmentCount,
-      notes: notes ?? this.notes,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>(id.value);
-    }
-    if (sourceTemplateId.present) {
-      map['source_template_id'] = Variable<int>(sourceTemplateId.value);
-    }
-    if (sourceVersionId.present) {
-      map['source_version_id'] = Variable<int>(sourceVersionId.value);
-    }
-    if (sourceKind.present) {
-      map['source_kind'] = Variable<String>(sourceKind.value);
-    }
-    if (month.present) {
-      map['month'] = Variable<String>(month.value);
-    }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
-    }
-    if (expenseKind.present) {
-      map['expense_kind'] = Variable<String>(expenseKind.value);
-    }
-    if (plannedSatang.present) {
-      map['planned_satang'] = Variable<int>(plannedSatang.value);
-    }
-    if (actualSatang.present) {
-      map['actual_satang'] = Variable<int>(actualSatang.value);
-    }
-    if (categoryId.present) {
-      map['category_id'] = Variable<int>(categoryId.value);
-    }
-    if (subcategoryId.present) {
-      map['subcategory_id'] = Variable<int>(subcategoryId.value);
-    }
-    if (dueOn.present) {
-      map['due_on'] = Variable<String>(dueOn.value);
-    }
-    if (paidOn.present) {
-      map['paid_on'] = Variable<String>(paidOn.value);
-    }
-    if (isOverride.present) {
-      map['is_override'] = Variable<int>(isOverride.value);
-    }
-    if (isCancelled.present) {
-      map['is_cancelled'] = Variable<int>(isCancelled.value);
-    }
-    if (installmentNumber.present) {
-      map['installment_number'] = Variable<int>(installmentNumber.value);
-    }
-    if (installmentCount.present) {
-      map['installment_count'] = Variable<int>(installmentCount.value);
-    }
-    if (notes.present) {
-      map['notes'] = Variable<String>(notes.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ExpenseEntriesCompanion(')
-          ..write('id: $id, ')
-          ..write('sourceTemplateId: $sourceTemplateId, ')
-          ..write('sourceVersionId: $sourceVersionId, ')
-          ..write('sourceKind: $sourceKind, ')
-          ..write('month: $month, ')
-          ..write('name: $name, ')
-          ..write('expenseKind: $expenseKind, ')
-          ..write('plannedSatang: $plannedSatang, ')
-          ..write('actualSatang: $actualSatang, ')
-          ..write('categoryId: $categoryId, ')
-          ..write('subcategoryId: $subcategoryId, ')
-          ..write('dueOn: $dueOn, ')
-          ..write('paidOn: $paidOn, ')
-          ..write('isOverride: $isOverride, ')
-          ..write('isCancelled: $isCancelled, ')
-          ..write('installmentNumber: $installmentNumber, ')
-          ..write('installmentCount: $installmentCount, ')
-          ..write('notes: $notes')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class IncomeEntries extends Table
-    with TableInfo<IncomeEntries, IncomeEntriesData> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  IncomeEntries(this.attachedDatabase, [this._alias]);
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
-    aliasedName,
-    false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
-  );
-  late final GeneratedColumn<int> sourceTemplateId = GeneratedColumn<int>(
-    'source_template_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: '',
-  );
-  late final GeneratedColumn<int> sourceVersionId = GeneratedColumn<int>(
-    'source_version_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: '',
-  );
-  late final GeneratedColumn<String> sourceKind = GeneratedColumn<String>(
-    'source_kind',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints:
-        'NOT NULL DEFAULT \'income\' CHECK (source_kind = \'income\')',
-    defaultValue: const CustomExpression('\'income\''),
-  );
-  late final GeneratedColumn<String> month = GeneratedColumn<String>(
-    'month',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (length(month) = 7 AND substr(month, 1, 4) BETWEEN \'0001\' AND \'9999\' AND strftime(\'%Y-%m\', month || \'-01\') IS month)',
-  );
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (length(trim(name)) > 0)',
-  );
-  late final GeneratedColumn<int> amountSatang = GeneratedColumn<int>(
-    'amount_satang',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (typeof(amount_satang) = \'integer\' AND amount_satang >= 0)',
-  );
-  late final GeneratedColumn<String> receivedOn = GeneratedColumn<String>(
-    'received_on',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'CHECK (received_on IS NULL OR(length(received_on) = 10 AND substr(received_on, 1, 4) BETWEEN \'0001\' AND \'9999\' AND date(received_on, \'+0 days\') IS received_on))',
-  );
-  late final GeneratedColumn<int> isOverride = GeneratedColumn<int>(
-    'is_override',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL DEFAULT FALSE CHECK (is_override IN (0, 1))',
-    defaultValue: const CustomExpression('FALSE'),
-  );
-  late final GeneratedColumn<int> isCancelled = GeneratedColumn<int>(
-    'is_cancelled',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL DEFAULT FALSE CHECK (is_cancelled IN (0, 1))',
-    defaultValue: const CustomExpression('FALSE'),
-  );
-  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
-    'notes',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL DEFAULT \'\'',
-    defaultValue: const CustomExpression('\'\''),
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    sourceTemplateId,
-    sourceVersionId,
-    sourceKind,
-    month,
     name,
     amountSatang,
-    receivedOn,
-    isOverride,
-    isCancelled,
+    type,
+    categoryId,
+    subcategoryId,
+    monthsRemaining,
     notes,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'income_entries';
+  static const String $name = 'expense_items';
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  List<Set<GeneratedColumn>> get uniqueKeys => [
-    {sourceTemplateId, month},
-  ];
-  @override
-  IncomeEntriesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ExpenseItemsData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return IncomeEntriesData(
+    return ExpenseItemsData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
-      )!,
-      sourceTemplateId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}source_template_id'],
-      ),
-      sourceVersionId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}source_version_id'],
-      ),
-      sourceKind: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}source_kind'],
-      )!,
-      month: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}month'],
       )!,
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -2156,18 +587,22 @@ class IncomeEntries extends Table
         DriftSqlType.int,
         data['${effectivePrefix}amount_satang'],
       )!,
-      receivedOn: attachedDatabase.typeMapping.read(
+      type: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}received_on'],
+        data['${effectivePrefix}type'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}category_id'],
+      )!,
+      subcategoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}subcategory_id'],
       ),
-      isOverride: attachedDatabase.typeMapping.read(
+      monthsRemaining: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}is_override'],
-      )!,
-      isCancelled: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}is_cancelled'],
-      )!,
+        data['${effectivePrefix}months_remaining'],
+      ),
       notes: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
@@ -2176,109 +611,88 @@ class IncomeEntries extends Table
   }
 
   @override
-  IncomeEntries createAlias(String alias) {
-    return IncomeEntries(attachedDatabase, alias);
+  ExpenseItems createAlias(String alias) {
+    return ExpenseItems(attachedDatabase, alias);
   }
 
   @override
   List<String> get customConstraints => const [
-    'FOREIGN KEY(source_version_id, source_template_id, source_kind)REFERENCES plan_versions(id, template_id, kind)ON DELETE RESTRICT',
-    'CHECK((source_template_id IS NULL)=(source_version_id IS NULL))',
-    'CHECK(received_on IS NULL OR substr(received_on, 1, 7) = month)',
-    'CHECK(is_cancelled = FALSE OR source_template_id IS NOT NULL)',
-    'UNIQUE(source_template_id, month)',
+    'FOREIGN KEY(subcategory_id, category_id)REFERENCES categories(id, parent_id)ON DELETE RESTRICT',
+    'CHECK((type = \'regular\' AND months_remaining IS NULL)OR(type = \'installment\' AND months_remaining IS NOT NULL AND typeof(months_remaining) = \'integer\' AND months_remaining >= 0))',
+    'CHECK(type = \'regular\' OR months_remaining = 0 OR amount_satang <= 9223372036854775807 / months_remaining)',
   ];
   @override
   bool get dontWriteConstraints => true;
 }
 
-class IncomeEntriesData extends DataClass
-    implements Insertable<IncomeEntriesData> {
+class ExpenseItemsData extends DataClass
+    implements Insertable<ExpenseItemsData> {
   final int id;
-  final int? sourceTemplateId;
-  final int? sourceVersionId;
-  final String sourceKind;
-  final String month;
   final String name;
   final int amountSatang;
-  final String? receivedOn;
-  final int isOverride;
-  final int isCancelled;
+  final String type;
+  final int categoryId;
+  final int? subcategoryId;
+  final int? monthsRemaining;
   final String notes;
-  const IncomeEntriesData({
+  const ExpenseItemsData({
     required this.id,
-    this.sourceTemplateId,
-    this.sourceVersionId,
-    required this.sourceKind,
-    required this.month,
     required this.name,
     required this.amountSatang,
-    this.receivedOn,
-    required this.isOverride,
-    required this.isCancelled,
+    required this.type,
+    required this.categoryId,
+    this.subcategoryId,
+    this.monthsRemaining,
     required this.notes,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    if (!nullToAbsent || sourceTemplateId != null) {
-      map['source_template_id'] = Variable<int>(sourceTemplateId);
-    }
-    if (!nullToAbsent || sourceVersionId != null) {
-      map['source_version_id'] = Variable<int>(sourceVersionId);
-    }
-    map['source_kind'] = Variable<String>(sourceKind);
-    map['month'] = Variable<String>(month);
     map['name'] = Variable<String>(name);
     map['amount_satang'] = Variable<int>(amountSatang);
-    if (!nullToAbsent || receivedOn != null) {
-      map['received_on'] = Variable<String>(receivedOn);
+    map['type'] = Variable<String>(type);
+    map['category_id'] = Variable<int>(categoryId);
+    if (!nullToAbsent || subcategoryId != null) {
+      map['subcategory_id'] = Variable<int>(subcategoryId);
     }
-    map['is_override'] = Variable<int>(isOverride);
-    map['is_cancelled'] = Variable<int>(isCancelled);
+    if (!nullToAbsent || monthsRemaining != null) {
+      map['months_remaining'] = Variable<int>(monthsRemaining);
+    }
     map['notes'] = Variable<String>(notes);
     return map;
   }
 
-  IncomeEntriesCompanion toCompanion(bool nullToAbsent) {
-    return IncomeEntriesCompanion(
+  ExpenseItemsCompanion toCompanion(bool nullToAbsent) {
+    return ExpenseItemsCompanion(
       id: Value(id),
-      sourceTemplateId: sourceTemplateId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(sourceTemplateId),
-      sourceVersionId: sourceVersionId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(sourceVersionId),
-      sourceKind: Value(sourceKind),
-      month: Value(month),
       name: Value(name),
       amountSatang: Value(amountSatang),
-      receivedOn: receivedOn == null && nullToAbsent
+      type: Value(type),
+      categoryId: Value(categoryId),
+      subcategoryId: subcategoryId == null && nullToAbsent
           ? const Value.absent()
-          : Value(receivedOn),
-      isOverride: Value(isOverride),
-      isCancelled: Value(isCancelled),
+          : Value(subcategoryId),
+      monthsRemaining: monthsRemaining == null && nullToAbsent
+          ? const Value.absent()
+          : Value(monthsRemaining),
       notes: Value(notes),
     );
   }
 
-  factory IncomeEntriesData.fromJson(
+  factory ExpenseItemsData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return IncomeEntriesData(
+    return ExpenseItemsData(
       id: serializer.fromJson<int>(json['id']),
-      sourceTemplateId: serializer.fromJson<int?>(json['sourceTemplateId']),
-      sourceVersionId: serializer.fromJson<int?>(json['sourceVersionId']),
-      sourceKind: serializer.fromJson<String>(json['sourceKind']),
-      month: serializer.fromJson<String>(json['month']),
       name: serializer.fromJson<String>(json['name']),
       amountSatang: serializer.fromJson<int>(json['amountSatang']),
-      receivedOn: serializer.fromJson<String?>(json['receivedOn']),
-      isOverride: serializer.fromJson<int>(json['isOverride']),
-      isCancelled: serializer.fromJson<int>(json['isCancelled']),
+      type: serializer.fromJson<String>(json['type']),
+      categoryId: serializer.fromJson<int>(json['categoryId']),
+      subcategoryId: serializer.fromJson<int?>(json['subcategoryId']),
+      monthsRemaining: serializer.fromJson<int?>(json['monthsRemaining']),
       notes: serializer.fromJson<String>(json['notes']),
     );
   }
@@ -2287,91 +701,70 @@ class IncomeEntriesData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'sourceTemplateId': serializer.toJson<int?>(sourceTemplateId),
-      'sourceVersionId': serializer.toJson<int?>(sourceVersionId),
-      'sourceKind': serializer.toJson<String>(sourceKind),
-      'month': serializer.toJson<String>(month),
       'name': serializer.toJson<String>(name),
       'amountSatang': serializer.toJson<int>(amountSatang),
-      'receivedOn': serializer.toJson<String?>(receivedOn),
-      'isOverride': serializer.toJson<int>(isOverride),
-      'isCancelled': serializer.toJson<int>(isCancelled),
+      'type': serializer.toJson<String>(type),
+      'categoryId': serializer.toJson<int>(categoryId),
+      'subcategoryId': serializer.toJson<int?>(subcategoryId),
+      'monthsRemaining': serializer.toJson<int?>(monthsRemaining),
       'notes': serializer.toJson<String>(notes),
     };
   }
 
-  IncomeEntriesData copyWith({
+  ExpenseItemsData copyWith({
     int? id,
-    Value<int?> sourceTemplateId = const Value.absent(),
-    Value<int?> sourceVersionId = const Value.absent(),
-    String? sourceKind,
-    String? month,
     String? name,
     int? amountSatang,
-    Value<String?> receivedOn = const Value.absent(),
-    int? isOverride,
-    int? isCancelled,
+    String? type,
+    int? categoryId,
+    Value<int?> subcategoryId = const Value.absent(),
+    Value<int?> monthsRemaining = const Value.absent(),
     String? notes,
-  }) => IncomeEntriesData(
+  }) => ExpenseItemsData(
     id: id ?? this.id,
-    sourceTemplateId: sourceTemplateId.present
-        ? sourceTemplateId.value
-        : this.sourceTemplateId,
-    sourceVersionId: sourceVersionId.present
-        ? sourceVersionId.value
-        : this.sourceVersionId,
-    sourceKind: sourceKind ?? this.sourceKind,
-    month: month ?? this.month,
     name: name ?? this.name,
     amountSatang: amountSatang ?? this.amountSatang,
-    receivedOn: receivedOn.present ? receivedOn.value : this.receivedOn,
-    isOverride: isOverride ?? this.isOverride,
-    isCancelled: isCancelled ?? this.isCancelled,
+    type: type ?? this.type,
+    categoryId: categoryId ?? this.categoryId,
+    subcategoryId: subcategoryId.present
+        ? subcategoryId.value
+        : this.subcategoryId,
+    monthsRemaining: monthsRemaining.present
+        ? monthsRemaining.value
+        : this.monthsRemaining,
     notes: notes ?? this.notes,
   );
-  IncomeEntriesData copyWithCompanion(IncomeEntriesCompanion data) {
-    return IncomeEntriesData(
+  ExpenseItemsData copyWithCompanion(ExpenseItemsCompanion data) {
+    return ExpenseItemsData(
       id: data.id.present ? data.id.value : this.id,
-      sourceTemplateId: data.sourceTemplateId.present
-          ? data.sourceTemplateId.value
-          : this.sourceTemplateId,
-      sourceVersionId: data.sourceVersionId.present
-          ? data.sourceVersionId.value
-          : this.sourceVersionId,
-      sourceKind: data.sourceKind.present
-          ? data.sourceKind.value
-          : this.sourceKind,
-      month: data.month.present ? data.month.value : this.month,
       name: data.name.present ? data.name.value : this.name,
       amountSatang: data.amountSatang.present
           ? data.amountSatang.value
           : this.amountSatang,
-      receivedOn: data.receivedOn.present
-          ? data.receivedOn.value
-          : this.receivedOn,
-      isOverride: data.isOverride.present
-          ? data.isOverride.value
-          : this.isOverride,
-      isCancelled: data.isCancelled.present
-          ? data.isCancelled.value
-          : this.isCancelled,
+      type: data.type.present ? data.type.value : this.type,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      subcategoryId: data.subcategoryId.present
+          ? data.subcategoryId.value
+          : this.subcategoryId,
+      monthsRemaining: data.monthsRemaining.present
+          ? data.monthsRemaining.value
+          : this.monthsRemaining,
       notes: data.notes.present ? data.notes.value : this.notes,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('IncomeEntriesData(')
+    return (StringBuffer('ExpenseItemsData(')
           ..write('id: $id, ')
-          ..write('sourceTemplateId: $sourceTemplateId, ')
-          ..write('sourceVersionId: $sourceVersionId, ')
-          ..write('sourceKind: $sourceKind, ')
-          ..write('month: $month, ')
           ..write('name: $name, ')
           ..write('amountSatang: $amountSatang, ')
-          ..write('receivedOn: $receivedOn, ')
-          ..write('isOverride: $isOverride, ')
-          ..write('isCancelled: $isCancelled, ')
+          ..write('type: $type, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('subcategoryId: $subcategoryId, ')
+          ..write('monthsRemaining: $monthsRemaining, ')
           ..write('notes: $notes')
           ..write(')'))
         .toString();
@@ -2380,126 +773,100 @@ class IncomeEntriesData extends DataClass
   @override
   int get hashCode => Object.hash(
     id,
-    sourceTemplateId,
-    sourceVersionId,
-    sourceKind,
-    month,
     name,
     amountSatang,
-    receivedOn,
-    isOverride,
-    isCancelled,
+    type,
+    categoryId,
+    subcategoryId,
+    monthsRemaining,
     notes,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is IncomeEntriesData &&
+      (other is ExpenseItemsData &&
           other.id == this.id &&
-          other.sourceTemplateId == this.sourceTemplateId &&
-          other.sourceVersionId == this.sourceVersionId &&
-          other.sourceKind == this.sourceKind &&
-          other.month == this.month &&
           other.name == this.name &&
           other.amountSatang == this.amountSatang &&
-          other.receivedOn == this.receivedOn &&
-          other.isOverride == this.isOverride &&
-          other.isCancelled == this.isCancelled &&
+          other.type == this.type &&
+          other.categoryId == this.categoryId &&
+          other.subcategoryId == this.subcategoryId &&
+          other.monthsRemaining == this.monthsRemaining &&
           other.notes == this.notes);
 }
 
-class IncomeEntriesCompanion extends UpdateCompanion<IncomeEntriesData> {
+class ExpenseItemsCompanion extends UpdateCompanion<ExpenseItemsData> {
   final Value<int> id;
-  final Value<int?> sourceTemplateId;
-  final Value<int?> sourceVersionId;
-  final Value<String> sourceKind;
-  final Value<String> month;
   final Value<String> name;
   final Value<int> amountSatang;
-  final Value<String?> receivedOn;
-  final Value<int> isOverride;
-  final Value<int> isCancelled;
+  final Value<String> type;
+  final Value<int> categoryId;
+  final Value<int?> subcategoryId;
+  final Value<int?> monthsRemaining;
   final Value<String> notes;
-  const IncomeEntriesCompanion({
+  const ExpenseItemsCompanion({
     this.id = const Value.absent(),
-    this.sourceTemplateId = const Value.absent(),
-    this.sourceVersionId = const Value.absent(),
-    this.sourceKind = const Value.absent(),
-    this.month = const Value.absent(),
     this.name = const Value.absent(),
     this.amountSatang = const Value.absent(),
-    this.receivedOn = const Value.absent(),
-    this.isOverride = const Value.absent(),
-    this.isCancelled = const Value.absent(),
+    this.type = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.subcategoryId = const Value.absent(),
+    this.monthsRemaining = const Value.absent(),
     this.notes = const Value.absent(),
   });
-  IncomeEntriesCompanion.insert({
+  ExpenseItemsCompanion.insert({
     this.id = const Value.absent(),
-    this.sourceTemplateId = const Value.absent(),
-    this.sourceVersionId = const Value.absent(),
-    this.sourceKind = const Value.absent(),
-    required String month,
     required String name,
     required int amountSatang,
-    this.receivedOn = const Value.absent(),
-    this.isOverride = const Value.absent(),
-    this.isCancelled = const Value.absent(),
+    required String type,
+    required int categoryId,
+    this.subcategoryId = const Value.absent(),
+    this.monthsRemaining = const Value.absent(),
     this.notes = const Value.absent(),
-  }) : month = Value(month),
-       name = Value(name),
-       amountSatang = Value(amountSatang);
-  static Insertable<IncomeEntriesData> custom({
+  }) : name = Value(name),
+       amountSatang = Value(amountSatang),
+       type = Value(type),
+       categoryId = Value(categoryId);
+  static Insertable<ExpenseItemsData> custom({
     Expression<int>? id,
-    Expression<int>? sourceTemplateId,
-    Expression<int>? sourceVersionId,
-    Expression<String>? sourceKind,
-    Expression<String>? month,
     Expression<String>? name,
     Expression<int>? amountSatang,
-    Expression<String>? receivedOn,
-    Expression<int>? isOverride,
-    Expression<int>? isCancelled,
+    Expression<String>? type,
+    Expression<int>? categoryId,
+    Expression<int>? subcategoryId,
+    Expression<int>? monthsRemaining,
     Expression<String>? notes,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (sourceTemplateId != null) 'source_template_id': sourceTemplateId,
-      if (sourceVersionId != null) 'source_version_id': sourceVersionId,
-      if (sourceKind != null) 'source_kind': sourceKind,
-      if (month != null) 'month': month,
       if (name != null) 'name': name,
       if (amountSatang != null) 'amount_satang': amountSatang,
-      if (receivedOn != null) 'received_on': receivedOn,
-      if (isOverride != null) 'is_override': isOverride,
-      if (isCancelled != null) 'is_cancelled': isCancelled,
+      if (type != null) 'type': type,
+      if (categoryId != null) 'category_id': categoryId,
+      if (subcategoryId != null) 'subcategory_id': subcategoryId,
+      if (monthsRemaining != null) 'months_remaining': monthsRemaining,
       if (notes != null) 'notes': notes,
     });
   }
 
-  IncomeEntriesCompanion copyWith({
+  ExpenseItemsCompanion copyWith({
     Value<int>? id,
-    Value<int?>? sourceTemplateId,
-    Value<int?>? sourceVersionId,
-    Value<String>? sourceKind,
-    Value<String>? month,
     Value<String>? name,
     Value<int>? amountSatang,
-    Value<String?>? receivedOn,
-    Value<int>? isOverride,
-    Value<int>? isCancelled,
+    Value<String>? type,
+    Value<int>? categoryId,
+    Value<int?>? subcategoryId,
+    Value<int?>? monthsRemaining,
     Value<String>? notes,
   }) {
-    return IncomeEntriesCompanion(
+    return ExpenseItemsCompanion(
       id: id ?? this.id,
-      sourceTemplateId: sourceTemplateId ?? this.sourceTemplateId,
-      sourceVersionId: sourceVersionId ?? this.sourceVersionId,
-      sourceKind: sourceKind ?? this.sourceKind,
-      month: month ?? this.month,
       name: name ?? this.name,
       amountSatang: amountSatang ?? this.amountSatang,
-      receivedOn: receivedOn ?? this.receivedOn,
-      isOverride: isOverride ?? this.isOverride,
-      isCancelled: isCancelled ?? this.isCancelled,
+      type: type ?? this.type,
+      categoryId: categoryId ?? this.categoryId,
+      subcategoryId: subcategoryId ?? this.subcategoryId,
+      monthsRemaining: monthsRemaining ?? this.monthsRemaining,
       notes: notes ?? this.notes,
     );
   }
@@ -2510,32 +877,23 @@ class IncomeEntriesCompanion extends UpdateCompanion<IncomeEntriesData> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (sourceTemplateId.present) {
-      map['source_template_id'] = Variable<int>(sourceTemplateId.value);
-    }
-    if (sourceVersionId.present) {
-      map['source_version_id'] = Variable<int>(sourceVersionId.value);
-    }
-    if (sourceKind.present) {
-      map['source_kind'] = Variable<String>(sourceKind.value);
-    }
-    if (month.present) {
-      map['month'] = Variable<String>(month.value);
-    }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
     if (amountSatang.present) {
       map['amount_satang'] = Variable<int>(amountSatang.value);
     }
-    if (receivedOn.present) {
-      map['received_on'] = Variable<String>(receivedOn.value);
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
     }
-    if (isOverride.present) {
-      map['is_override'] = Variable<int>(isOverride.value);
+    if (categoryId.present) {
+      map['category_id'] = Variable<int>(categoryId.value);
     }
-    if (isCancelled.present) {
-      map['is_cancelled'] = Variable<int>(isCancelled.value);
+    if (subcategoryId.present) {
+      map['subcategory_id'] = Variable<int>(subcategoryId.value);
+    }
+    if (monthsRemaining.present) {
+      map['months_remaining'] = Variable<int>(monthsRemaining.value);
     }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
@@ -2545,18 +903,148 @@ class IncomeEntriesCompanion extends UpdateCompanion<IncomeEntriesData> {
 
   @override
   String toString() {
-    return (StringBuffer('IncomeEntriesCompanion(')
+    return (StringBuffer('ExpenseItemsCompanion(')
           ..write('id: $id, ')
-          ..write('sourceTemplateId: $sourceTemplateId, ')
-          ..write('sourceVersionId: $sourceVersionId, ')
-          ..write('sourceKind: $sourceKind, ')
-          ..write('month: $month, ')
           ..write('name: $name, ')
           ..write('amountSatang: $amountSatang, ')
-          ..write('receivedOn: $receivedOn, ')
-          ..write('isOverride: $isOverride, ')
-          ..write('isCancelled: $isCancelled, ')
+          ..write('type: $type, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('subcategoryId: $subcategoryId, ')
+          ..write('monthsRemaining: $monthsRemaining, ')
           ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class WorksheetInitialization extends Table
+    with TableInfo<WorksheetInitialization, WorksheetInitializationData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  WorksheetInitialization(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (id = 1)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'worksheet_initialization';
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WorksheetInitializationData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WorksheetInitializationData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+    );
+  }
+
+  @override
+  WorksheetInitialization createAlias(String alias) {
+    return WorksheetInitialization(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class WorksheetInitializationData extends DataClass
+    implements Insertable<WorksheetInitializationData> {
+  final int id;
+  const WorksheetInitializationData({required this.id});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    return map;
+  }
+
+  WorksheetInitializationCompanion toCompanion(bool nullToAbsent) {
+    return WorksheetInitializationCompanion(id: Value(id));
+  }
+
+  factory WorksheetInitializationData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WorksheetInitializationData(
+      id: serializer.fromJson<int>(json['id']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{'id': serializer.toJson<int>(id)};
+  }
+
+  WorksheetInitializationData copyWith({int? id}) =>
+      WorksheetInitializationData(id: id ?? this.id);
+  WorksheetInitializationData copyWithCompanion(
+    WorksheetInitializationCompanion data,
+  ) {
+    return WorksheetInitializationData(
+      id: data.id.present ? data.id.value : this.id,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorksheetInitializationData(')
+          ..write('id: $id')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => id.hashCode;
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WorksheetInitializationData && other.id == this.id);
+}
+
+class WorksheetInitializationCompanion
+    extends UpdateCompanion<WorksheetInitializationData> {
+  final Value<int> id;
+  const WorksheetInitializationCompanion({this.id = const Value.absent()});
+  WorksheetInitializationCompanion.insert({this.id = const Value.absent()});
+  static Insertable<WorksheetInitializationData> custom({Expression<int>? id}) {
+    return RawValuesInsertable({if (id != null) 'id': id});
+  }
+
+  WorksheetInitializationCompanion copyWith({Value<int>? id}) {
+    return WorksheetInitializationCompanion(id: id ?? this.id);
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorksheetInitializationCompanion(')
+          ..write('id: $id')
           ..write(')'))
         .toString();
   }
@@ -2565,26 +1053,10 @@ class IncomeEntriesCompanion extends UpdateCompanion<IncomeEntriesData> {
 class DatabaseAtV1 extends GeneratedDatabase {
   DatabaseAtV1(QueryExecutor e) : super(e);
   late final Categories categories = Categories(this);
-  late final PlanTemplates planTemplates = PlanTemplates(this);
-  late final PlanVersions planVersions = PlanVersions(this);
-  late final ExpenseEntries expenseEntries = ExpenseEntries(this);
-  late final IncomeEntries incomeEntries = IncomeEntries(this);
-  late final Index expenseMonth = Index(
-    'expense_month',
-    'CREATE INDEX expense_month ON expense_entries (month)',
-  );
-  late final Index expenseUnpaid = Index(
-    'expense_unpaid',
-    'CREATE INDEX expense_unpaid ON expense_entries (month) WHERE paid_on IS NULL AND is_cancelled = FALSE',
-  );
-  late final Index incomeMonth = Index(
-    'income_month',
-    'CREATE INDEX income_month ON income_entries (month)',
-  );
-  late final Index versionTemplateMonth = Index(
-    'version_template_month',
-    'CREATE INDEX version_template_month ON plan_versions (template_id, from_month)',
-  );
+  late final IncomeItems incomeItems = IncomeItems(this);
+  late final ExpenseItems expenseItems = ExpenseItems(this);
+  late final WorksheetInitialization worksheetInitialization =
+      WorksheetInitialization(this);
   late final Trigger categoryParentRoot = Trigger(
     'CREATE TRIGGER category_parent_root BEFORE INSERT ON categories WHEN NEW.parent_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM categories WHERE id = NEW.parent_id AND parent_id IS NULL) BEGIN SELECT RAISE (ABORT, \'category parent must be a root\');END',
     'category_parent_root',
@@ -2593,29 +1065,13 @@ class DatabaseAtV1 extends GeneratedDatabase {
     'CREATE TRIGGER category_parent_immutable BEFORE UPDATE OF parent_id ON categories WHEN NEW.parent_id IS NOT OLD.parent_id BEGIN SELECT RAISE (ABORT, \'category ownership cannot change\');END',
     'category_parent_immutable',
   );
-  late final Trigger planVersionsRootInsert = Trigger(
-    'CREATE TRIGGER plan_versions_root_insert BEFORE INSERT ON plan_versions WHEN NEW.category_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM categories WHERE id = NEW.category_id AND parent_id IS NULL) BEGIN SELECT RAISE (ABORT, \'financial category must be a root\');END',
-    'plan_versions_root_insert',
+  late final Trigger expenseRootInsert = Trigger(
+    'CREATE TRIGGER expense_root_insert BEFORE INSERT ON expense_items WHEN NOT EXISTS (SELECT 1 FROM categories WHERE id = NEW.category_id AND parent_id IS NULL) BEGIN SELECT RAISE (ABORT, \'expense category must be a root\');END',
+    'expense_root_insert',
   );
-  late final Trigger planVersionsRootUpdate = Trigger(
-    'CREATE TRIGGER plan_versions_root_update BEFORE UPDATE ON plan_versions WHEN NEW.category_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM categories WHERE id = NEW.category_id AND parent_id IS NULL) BEGIN SELECT RAISE (ABORT, \'financial category must be a root\');END',
-    'plan_versions_root_update',
-  );
-  late final Trigger expenseEntriesRootInsert = Trigger(
-    'CREATE TRIGGER expense_entries_root_insert BEFORE INSERT ON expense_entries WHEN NEW.category_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM categories WHERE id = NEW.category_id AND parent_id IS NULL) BEGIN SELECT RAISE (ABORT, \'financial category must be a root\');END',
-    'expense_entries_root_insert',
-  );
-  late final Trigger expenseEntriesRootUpdate = Trigger(
-    'CREATE TRIGGER expense_entries_root_update BEFORE UPDATE ON expense_entries WHEN NEW.category_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM categories WHERE id = NEW.category_id AND parent_id IS NULL) BEGIN SELECT RAISE (ABORT, \'financial category must be a root\');END',
-    'expense_entries_root_update',
-  );
-  late final Trigger versionOverlapInsert = Trigger(
-    'CREATE TRIGGER version_overlap_insert BEFORE INSERT ON plan_versions WHEN NEW.is_superseded = FALSE AND EXISTS (SELECT 1 FROM plan_versions AS v WHERE v.template_id = NEW.template_id AND v.is_superseded = FALSE AND(v.until_month IS NULL OR NEW.from_month < v.until_month)AND(NEW.until_month IS NULL OR v.from_month < NEW.until_month)) BEGIN SELECT RAISE (ABORT, \'active version intervals overlap\');END',
-    'version_overlap_insert',
-  );
-  late final Trigger versionOverlapUpdate = Trigger(
-    'CREATE TRIGGER version_overlap_update BEFORE UPDATE ON plan_versions WHEN NEW.is_superseded = FALSE AND EXISTS (SELECT 1 FROM plan_versions AS v WHERE v.template_id = NEW.template_id AND v.id != NEW.id AND v.is_superseded = FALSE AND(v.until_month IS NULL OR NEW.from_month < v.until_month)AND(NEW.until_month IS NULL OR v.from_month < NEW.until_month)) BEGIN SELECT RAISE (ABORT, \'active version intervals overlap\');END',
-    'version_overlap_update',
+  late final Trigger expenseRootUpdate = Trigger(
+    'CREATE TRIGGER expense_root_update BEFORE UPDATE ON expense_items WHEN NOT EXISTS (SELECT 1 FROM categories WHERE id = NEW.category_id AND parent_id IS NULL) BEGIN SELECT RAISE (ABORT, \'expense category must be a root\');END',
+    'expense_root_update',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -2623,22 +1079,13 @@ class DatabaseAtV1 extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     categories,
-    planTemplates,
-    planVersions,
-    expenseEntries,
-    incomeEntries,
-    expenseMonth,
-    expenseUnpaid,
-    incomeMonth,
-    versionTemplateMonth,
+    incomeItems,
+    expenseItems,
+    worksheetInitialization,
     categoryParentRoot,
     categoryParentImmutable,
-    planVersionsRootInsert,
-    planVersionsRootUpdate,
-    expenseEntriesRootInsert,
-    expenseEntriesRootUpdate,
-    versionOverlapInsert,
-    versionOverlapUpdate,
+    expenseRootInsert,
+    expenseRootUpdate,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2658,42 +1105,14 @@ class DatabaseAtV1 extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
-        'plan_versions',
+        'expense_items',
         limitUpdateKind: UpdateKind.insert,
       ),
       result: [],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
-        'plan_versions',
-        limitUpdateKind: UpdateKind.update,
-      ),
-      result: [],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'expense_entries',
-        limitUpdateKind: UpdateKind.insert,
-      ),
-      result: [],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'expense_entries',
-        limitUpdateKind: UpdateKind.update,
-      ),
-      result: [],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'plan_versions',
-        limitUpdateKind: UpdateKind.insert,
-      ),
-      result: [],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'plan_versions',
+        'expense_items',
         limitUpdateKind: UpdateKind.update,
       ),
       result: [],

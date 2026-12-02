@@ -41,6 +41,13 @@ final class Money implements Comparable<Money> {
   Money operator -(Money other) =>
       _checked(BigInt.from(satang) - BigInt.from(other.satang));
 
+  Money operator *(int count) {
+    if (count < 0) {
+      throw ArgumentError('Enter a non-negative whole multiplier.');
+    }
+    return _checked(BigInt.from(satang) * BigInt.from(count));
+  }
+
   String format() {
     final absolute = BigInt.from(satang).abs();
     final whole = (absolute ~/ BigInt.from(100)).toString().replaceAllMapped(

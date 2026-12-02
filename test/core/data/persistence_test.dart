@@ -1,213 +1,226 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
-import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monthly_payment/core/data/app_database.dart';
 import 'package:monthly_payment/core/domain/financial_records.dart';
-import 'package:monthly_payment/core/domain/local_date.dart';
 import 'package:monthly_payment/core/domain/money.dart';
-import 'package:monthly_payment/core/domain/year_month.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../../drift/generated/schema.dart';
 import '../../support/database_fixture.dart';
 import '../../support/persistence_fixture.dart';
 
-Object rootCause(Object error) {
-  while (error is DriftRemoteException) {
-    error = error.remoteCause;
-  }
-  return error;
-}
-
 void main() {
   late Directory directory;
-
   AppDatabase open() => AppDatabase.open(
     directory: () async => directory,
     temporaryDirectory: () async => Directory.systemTemp,
   );
-
   setUp(
     () => directory = Directory.systemTemp.createTempSync(
-      'monthly_payment_persistence_',
+      'worksheet_persistence_',
     ),
   );
-  tearDown(() => directory.deleteSync(recursive: true));
-
-  test(
-    'AC24 fresh database is empty with version 1 and no sample financial data',
-    () async {
-      final db = open();
-      addTearDown(db.close);
-      final f = DatabaseFixture(db);
-      expect(await f.categories.getAll(), isEmpty);
-      expect(await f.recurring.getTemplates(), isEmpty);
-      expect(await f.expenses.getForMonth(YearMonth(2027, 1)), isEmpty);
-      expect(await f.income.getForMonth(YearMonth(2027, 1)), isEmpty);
-      expect(
-        (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
-          'user_version',
-        ),
-        1,
-      );
-      expect(
-        File('${directory.path}/monthly_payment.sqlite').existsSync(),
-        isTrue,
-      );
-      await db.validateDatabaseSchema(
-        options: const ValidationOptions(validateDropped: true),
-      );
-    },
-  );
-
-  test('AC23 / AC24 / RG08 reopen preserves every field, source ID, override, payment, stop and cancellation', () async {
-    final first = open();
+  tearDown(() => directory.delete(recursive: true));
+  test('WS-AC18 fresh store initializes once with no calendar or financial samples', () async {
+    final db = open();
+    addTearDown(db.close);
+    final f = DatabaseFixture(db);
+    await db.ready();
+    expect(await f.categories.getAll(), isEmpty);
+    expect(await f.income.getAll(), isEmpty);
+    expect(await f.expenses.getAll(), isEmpty);
+    expect(
+      File('${directory.path}/worksheet_calculator.sqlite').existsSync(),
+      isTrue,
+    );
+    expect(
+      File('${directory.path}/monthly_payment.sqlite').existsSync(),
+      isFalse,
+    );
+    expect(
+      (await db.customSelect('SELECT * FROM worksheet_initialization').get()),
+      hasLength(1),
+    );
+    await db.validateDatabaseSchema(
+      options: const ValidationOptions(validateDropped: true),
+    );
+  });
+  test('WS-AC18 / WS-AC19 close/reopen preserves all source fields, counts, notes and exact summary', () async {
+    final db = open();
     late String before;
     try {
-      final f = DatabaseFixture(first);
-      await f.work.run(() => populatePersistenceFixture(f));
-      before = await snapshot(first);
+      await populatePersistenceFixture(DatabaseFixture(db));
+      before = await snapshot(db);
     } finally {
-      await first.close();
+      await db.close();
     }
     final reopened = open();
     addTearDown(reopened.close);
+    await reopened.ready();
     expect(await snapshot(reopened), before);
     final f = DatabaseFixture(reopened);
-    final january = await f.expenses.getForMonth(YearMonth(2027, 1));
-    expect(january.first.paidOn, LocalDate(2027, 2, 1));
-    expect(january.first.dueOn, LocalDate(2027, 1, 31));
-    expect(january.first.month, YearMonth(2027, 1));
-    expect(january.first.actual, Money.parse('1720'));
-    expect(january.first.isOverride, isTrue);
-    final satangItems = january.where((row) => row.sourceTemplateId == null);
-    expect(
-      satangItems.fold(Money.zero, (sum, row) => sum + row.planned).format(),
-      '0.30',
+    final summary = await worksheetService(f).summary();
+    expect(summary.balance, Money.parse('16000'));
+    final phone = (await f.expenses.getAll()).singleWhere(
+      (r) => r.name == 'Phone',
     );
-    expect(
-      (await f.expenses.getForMonth(YearMonth(2027, 2))).single.isCancelled,
-      isTrue,
-    );
-    expect(
-      (await f.income.getForMonth(YearMonth(2027, 2))).single.isCancelled,
-      isTrue,
-    );
-    expect(
-      (await f.recurring.getTemplates()).first.stoppedFrom,
-      YearMonth(2027, 7),
-    );
+    expect(phone.monthsRemaining, 6);
+    expect(phone.notes, 'โทรศัพท์');
+    expect((await f.expenses.getAll()).last.isCompleted, isTrue);
     expect(
       await reopened.customSelect('PRAGMA foreign_key_check').get(),
       isEmpty,
     );
-    await reopened.validateDatabaseSchema(
+  });
+  test('WS-RG15 unsupported destination version is rejected without resetting file/data', () async {
+    final db = open();
+    await DatabaseFixture(db).categories.create('Preserve');
+    await db.close();
+    final raw = sqlite3.open('${directory.path}/worksheet_calculator.sqlite');
+    raw.execute('PRAGMA user_version=2');
+    raw.close();
+    final unsupported = open();
+    try {
+      await expectLater(unsupported.ready(), throwsA(anything));
+    } finally {
+      await unsupported.close();
+    }
+    final check = sqlite3.open('${directory.path}/worksheet_calculator.sqlite');
+    try {
+      expect(check.select('PRAGMA user_version').single.values.single, 2);
+      expect(
+        check.select('SELECT name FROM categories').single['name'],
+        'Preserve',
+      );
+    } finally {
+      check.close();
+    }
+  });
+  test('WS-AC22 existing snapshot opens without data changes or invented cross-version migration', () async {
+    final verifier = SchemaVerifier(GeneratedHelper());
+    final initialized = await verifier.schemaAt(1);
+    final db = AppDatabase(initialized.newConnection());
+    addTearDown(db.close);
+    final f = DatabaseFixture(db);
+    await populatePersistenceFixture(f);
+    final before = await snapshot(db);
+    await verifier.migrateAndValidate(
+      db,
+      1,
       options: const ValidationOptions(validateDropped: true),
+    );
+    expect(await snapshot(db), before);
+  });
+  test('WS-RG06 completed amount can remain max satang without contributing to expense sum', () async {
+    final db = open();
+    addTearDown(db.close);
+    final f = DatabaseFixture(db);
+    await f.seedCategories();
+    await f.expenses.save(
+      ExpenseItem(
+        name: 'Completed',
+        amount: Money.parse('92233720368547758.07'),
+        type: ExpenseType.installment,
+        monthsRemaining: 0,
+        categoryId: f.root,
+      ),
+    );
+    await f.expenses.save(f.expense());
+    expect(
+      (await worksheetService(f).summary()).expenses,
+      Money.parse('1500.25'),
     );
   });
 
-  test(
-    'RG16 version-1 snapshot opens unchanged and matches the current schema',
-    () async {
-      final verifier = SchemaVerifier(GeneratedHelper());
-      final initialized = await verifier.schemaAt(1);
-      final db = AppDatabase(initialized.newConnection());
-      addTearDown(db.close);
+  test('WS-AC14 0.10 plus 0.20 stays exact for income and expenses across file reopen', () async {
+    final db = open();
+    try {
       final f = DatabaseFixture(db);
-      await populatePersistenceFixture(f);
-      final before = await snapshot(db);
-      await verifier.migrateAndValidate(
-        db,
-        1,
-        options: const ValidationOptions(validateDropped: true),
-      );
-      expect(await snapshot(db), before);
-      expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
-    },
-  );
-
-  test(
-    'RG16 unknown newer schema is rejected without resetting version or data',
-    () async {
-      final db = open();
-      await DatabaseFixture(db).categories.create('ข้อมูลเดิม');
-      await db.close();
-      final raw = sqlite3.open('${directory.path}/monthly_payment.sqlite');
-      raw.execute('PRAGMA user_version = 2');
-      raw.close();
-      final unsupported = open();
-      try {
-        await expectLater(
-          DatabaseFixture(unsupported).categories.getAll(),
-          throwsA(
-            isA<DriftRemoteException>().having(
-              rootCause,
-              'root cause',
-              isA<UnsupportedError>(),
-            ),
-          ),
-        );
-      } finally {
-        await unsupported.close();
-      }
-      final check = sqlite3.open('${directory.path}/monthly_payment.sqlite');
-      try {
-        expect(check.select('PRAGMA user_version').single['user_version'], 2);
-        expect(
-          check.select('SELECT name FROM categories').single['name'],
-          'ข้อมูลเดิม',
-        );
-      } finally {
-        check.close();
-      }
-    },
-  );
-
-  test(
-    'RG04 two real connections cannot duplicate or overwrite a source month',
-    () async {
-      final warn = driftRuntimeOptions.dontWarnAboutMultipleDatabases;
-      driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-      addTearDown(
-        () => driftRuntimeOptions.dontWarnAboutMultipleDatabases = warn,
-      );
-      final first = open();
-      final f = DatabaseFixture(first);
       await f.seedCategories();
-      final template = await f.recurring.createTemplate(EntryKind.expense);
-      final version = await f.recurring.saveVersion(
-        f.version(templateId: template),
-      );
-      final other = open();
-      addTearDown(first.close);
-      addTearDown(other.close);
-      final second = DatabaseFixture(other);
-      await second.categories.getAll();
-      final record = f.expense(
-        templateId: template,
-        versionId: version,
-        actual: Money.zero,
-        override: true,
-      );
-      final results = await Future.wait<Object>([
-        f.expenses
-            .save(record)
-            .then<Object>((id) => id)
-            .catchError((Object error) => error),
-        second.expenses
-            .save(record)
-            .then<Object>((id) => id)
-            .catchError((Object error) => error),
+      for (final amount in ['0.10', '0.20']) {
+        await f.income.save(f.incomeRecord(amount: Money.parse(amount)));
+        await f.expenses.save(f.expense(amount: Money.parse(amount)));
+      }
+    } finally {
+      await db.close();
+    }
+    final reopened = open();
+    try {
+      final f = DatabaseFixture(reopened);
+      expect((await f.income.getAll()).map((row) => row.amount.satang), [
+        10,
+        20,
       ]);
-      expect(results.whereType<int>(), hasLength(1));
-      final error = results.whereType<DriftRemoteException>().single;
-      expect(error.remoteCause, isA<SqliteException>());
-      final stored = (await f.expenses.getForMonth(YearMonth(2027, 1))).single;
-      expect(stored.actual, Money.zero);
-      expect(stored.isOverride, isTrue);
-    },
-  );
+      expect((await f.expenses.getAll()).map((row) => row.amount.satang), [
+        10,
+        20,
+      ]);
+      final summary = await worksheetService(f).summary();
+      expect(summary.income.format(), '0.30');
+      expect(summary.expenses.format(), '0.30');
+      expect(summary.balance, Money.zero);
+    } finally {
+      await reopened.close();
+    }
+  });
+
+  test('WS-RG15 existing marker cannot hide corrupt destination constraints or foreign keys', () async {
+    final db = open();
+    await DatabaseFixture(db).categories.create('Preserve');
+    await db.close();
+    final raw = sqlite3.open('${directory.path}/worksheet_calculator.sqlite');
+    raw.execute('DROP TRIGGER expense_root_insert');
+    raw.execute(
+      "INSERT INTO expense_items(name,amount_satang,type,category_id) VALUES('Orphan',100,'regular',999)",
+    );
+    raw.close();
+    final broken = open();
+    try {
+      await expectLater(broken.ready(), throwsStateError);
+    } finally {
+      await broken.close();
+    }
+    final verify = sqlite3.open(
+      '${directory.path}/worksheet_calculator.sqlite',
+    );
+    expect(
+      verify.select('SELECT name FROM categories').single['name'],
+      'Preserve',
+    );
+    expect(
+      verify.select('SELECT name FROM expense_items').single['name'],
+      'Orphan',
+    );
+    verify.close();
+  });
+
+  test('WS-RG15 destination quick_check rejects invalid saved amounts without clearing them', () async {
+    final db = open();
+    await DatabaseFixture(db).categories.create('Preserve');
+    await db.close();
+    final raw = sqlite3.open('${directory.path}/worksheet_calculator.sqlite');
+    raw.execute('PRAGMA ignore_check_constraints=ON');
+    raw.execute(
+      "INSERT INTO income_items(name,amount_satang) VALUES('Corrupt',-1)",
+    );
+    raw.close();
+    final broken = open();
+    try {
+      await expectLater(broken.ready(), throwsStateError);
+    } finally {
+      await broken.close();
+    }
+    final verify = sqlite3.open(
+      '${directory.path}/worksheet_calculator.sqlite',
+    );
+    expect(
+      verify
+          .select('SELECT amount_satang FROM income_items')
+          .single['amount_satang'],
+      -1,
+    );
+    verify.close();
+  });
 }

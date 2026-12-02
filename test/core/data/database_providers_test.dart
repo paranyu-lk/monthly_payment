@@ -4,8 +4,7 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monthly_payment/core/data/database_providers.dart';
-import 'package:monthly_payment/core/domain/financial_records.dart';
-import 'package:monthly_payment/core/domain/year_month.dart';
+import 'package:monthly_payment/core/domain/money.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import '../../support/database_fixture.dart';
@@ -21,63 +20,59 @@ final class TestDirectories extends PathProviderPlatform {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  test('RG18 default providers share app-support database and dispose their connection', () async {
+  test('WS-RG14 default provider shares worksheet store and disposes its connection', () async {
     final directory = Directory.systemTemp.createTempSync(
-      'monthly_payment_provider_',
+      'worksheet_provider_',
     );
     final original = PathProviderPlatform.instance;
     PathProviderPlatform.instance = TestDirectories(directory);
-    final container = ProviderContainer();
-    final db = container.read(databaseProvider);
+    final c = ProviderContainer();
+    final db = c.read(databaseProvider);
     try {
-      final category = container.read(categoryRepositoryProvider);
-      final recurring = container.read(recurringRepositoryProvider);
-      final expenses = container.read(expenseRepositoryProvider);
-      final income = container.read(incomeRepositoryProvider);
-      final work = container.read(unitOfWorkProvider);
-      final fixture = DatabaseFixture(db);
-      await work.run(() async {
-        await category.create('ข้อมูลทดสอบ');
-        await recurring.createTemplate(EntryKind.income);
-      });
-      expect(await fixture.categories.getAll(), hasLength(1));
-      expect(await fixture.recurring.getTemplates(), hasLength(1));
-      expect(await expenses.getForMonth(YearMonth(2027, 1)), isEmpty);
-      expect(await income.getForMonth(YearMonth(2027, 1)), isEmpty);
+      final f = DatabaseFixture(db);
+      await f.seedCategories();
+      final service = c.read(worksheetServiceProvider);
+      expect(identical(service, c.read(worksheetServiceProvider)), isTrue);
+      await service.saveIncome(f.incomeRecord());
+      await service.saveExpense(f.expense());
+      expect((await service.summary()).income, Money.parse('30000.10'));
+      expect(await c.read(categoryRepositoryProvider).getAll(), hasLength(3));
+      expect(await c.read(expenseRepositoryProvider).getAll(), hasLength(1));
+      expect(await c.read(incomeRepositoryProvider).getAll(), hasLength(1));
       expect(
-        File('${directory.path}/monthly_payment.sqlite').existsSync(),
+        File('${directory.path}/worksheet_calculator.sqlite').existsSync(),
         isTrue,
       );
+      expect(
+        File('${directory.path}/monthly_payment.sqlite').existsSync(),
+        isFalse,
+      );
+      await service.deleteIncome((await f.income.getAll()).single.id!);
+      await service.deleteExpense((await f.expenses.getAll()).single.id!);
     } finally {
-      container.dispose();
+      c.dispose();
       await db.close();
       PathProviderPlatform.instance = original;
-      directory.deleteSync(recursive: true);
+      await directory.delete(recursive: true);
     }
   });
-
-  test(
-    'RG18 database provider overrides keep independent containers isolated',
-    () async {
-      final warn = driftRuntimeOptions.dontWarnAboutMultipleDatabases;
-      driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-      addTearDown(
-        () => driftRuntimeOptions.dontWarnAboutMultipleDatabases = warn,
-      );
-      final first = memoryDatabase();
-      final second = memoryDatabase();
-      final a = ProviderContainer.test(
-        overrides: [databaseProvider.overrideWithValue(first)],
-      );
-      final b = ProviderContainer.test(
-        overrides: [databaseProvider.overrideWithValue(second)],
-      );
-      addTearDown(first.close);
-      addTearDown(second.close);
-      await a.read(categoryRepositoryProvider).create('เฉพาะ A');
-      expect(await a.read(categoryRepositoryProvider).getAll(), hasLength(1));
-      expect(await b.read(categoryRepositoryProvider).getAll(), isEmpty);
-    },
-  );
+  test('WS-RG14 overrides isolate separate worksheet containers', () async {
+    final warn = driftRuntimeOptions.dontWarnAboutMultipleDatabases;
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    addTearDown(
+      () => driftRuntimeOptions.dontWarnAboutMultipleDatabases = warn,
+    );
+    final a = memoryDatabase();
+    final b = memoryDatabase();
+    addTearDown(a.close);
+    addTearDown(b.close);
+    final ca = ProviderContainer.test(
+      overrides: [databaseProvider.overrideWithValue(a)],
+    );
+    final cb = ProviderContainer.test(
+      overrides: [databaseProvider.overrideWithValue(b)],
+    );
+    await ca.read(categoryRepositoryProvider).create('Only A');
+    expect(await cb.read(categoryRepositoryProvider).getAll(), isEmpty);
+  });
 }

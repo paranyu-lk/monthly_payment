@@ -77,7 +77,7 @@ Keep coverage floors of 95% for domain/application/core monetary rules and 85% a
 
 Round 0 runs document checks only and records exactly what was checked. Historical 162-test/coverage/native evidence belongs to checkpoint `9039096`; it is not a run of the worksheet scope. Tests/acceptance begin as planned until implementation and actual evidence exist. Reuse components only after testing their new contracts and storage adapters.
 
-## Current round 0 exit criteria
+## Round 0 exit criteria (completed at 1e8327a)
 
 - All 15 interview decisions are reflected in the new scope and rules.
 - Eight WS-FR, 24 WS-AC, regression ownership, and round/test mapping are complete and unambiguous.
@@ -85,3 +85,16 @@ Round 0 runs document checks only and records exactly what was checked. Historic
 - Active documents agree on the five new rounds and worksheet behavior; no stale active calendar/planner instructions remain.
 - Document links and tables are valid; no application, test, schema, generated, snapshot, dependency, CI, or Git staging changes occur.
 - Only documentation checks are marked passed; no worksheet product acceptance is claimed.
+
+## New round 1 implementation record - 2 December 2026
+
+- Started from clean checkpoint `1e8327a` after the user committed the new scope documentation. No user changes were overwritten; staging/commits/pushes remain user-owned.
+- Added IncomeItem/ExpenseItem, Regular/Installment, manual count parsing, derived Completed/contribution/remaining amount, checked Money multiplication, and immutable WorksheetSummary with exact-once main/subcategory totals. Validation rejects invalid identities/relationships, negative inputs/counts, duplicate persisted input identities, and arithmetic overflow.
+- Replaced the active database with `worksheet_calculator.sqlite`, version 1, four tables: categories, income_items, expense_items, worksheet_initialization. Counts/type/amount/root/child constraints and non-cascading references are enforced by real SQLite; raw SQL cannot store an overflowing installment product.
+- AppDatabase.ready performs integrity/foreign-key checks before trusting an existing marker. Category import and the marker commit together, preserving original category IDs/names/relationships. Existing marker or destination data prevents re-import or overwrite. The read-only worker-isolate reader never creates/migrates/changes the old file or copies legacy financial rows. Failed/unsupported/corrupt handoff remains retryable without reset.
+- Repositories await readiness. Financial save/delete uses transactions and validates the complete summary before commit, including aggregate sums; shared UnitOfWork spans multiple writes. WorksheetService and Riverpod dependencies use the same worksheet database. Existing category UI now uses worksheet references, including Completed protection.
+- Retired unused recurrence/scoped-change models, services, providers, tests, and fixtures. Their code remains at checkpoint 9039096. Kept only the clock/calendar types/providers used by the existing summary shell, with their tests/coverage, until round 2 replaces that UI.
+- Preserved the old snapshot/helpers byte-for-byte under drift_schemas/legacy and test/drift/legacy. Added new worksheet snapshot/helpers under drift_schemas/worksheet and test/drift/generated; build.yaml and the shared schema check cover both artifact sets. No delivered snapshot was overwritten with the new store's schema.
+- Promoted the already-locked sqlite3 3.9.2 dependency from dev to runtime for the compatibility reader; no package versions changed. CI entry points and coverage floors are unchanged.
+- Added a reproducing WS-RG15 regression before fixing the destination integrity gap: a stored initialization marker previously let a foreign-key-corrupt destination open successfully. Readiness now validates even initialized stores; tests also cover failed CHECK constraints while preserving the corrupt source for recovery.
+- The visible summary is still the old month/five-zero-total shell. Three-total summary, calendar removal from that screen, and financial entry UI remain rounds 2-3. Record actual code/native results and partial WS acceptance in the test matrix; backend correctness alone is not complete product acceptance.

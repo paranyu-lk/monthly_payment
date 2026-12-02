@@ -41,7 +41,9 @@ Future<void> main() async {
     final dump = Directory(p.join(temp.path, 'snapshot'));
     await run(['schema', 'dump', 'lib/core/data/app_database.dart', dump.path]);
     final freshSnapshot = readArtifacts(dump);
-    final committedSnapshots = readArtifacts(Directory('drift_schemas/app'));
+    final committedSnapshots = readArtifacts(
+      Directory('drift_schemas/worksheet'),
+    );
     final currentCommitted = <String, String>{
       for (final path in freshSnapshot.keys)
         if (committedSnapshots.containsKey(path))
@@ -59,7 +61,7 @@ Future<void> main() async {
       'generate',
       '--data-classes',
       '--companions',
-      'drift_schemas/app',
+      'drift_schemas/worksheet',
       helpers.path,
     ]);
     final helperChanges = changedArtifacts(
@@ -71,8 +73,26 @@ Future<void> main() async {
         'Schema helpers missing/stale: ${helperChanges.join(', ')}',
       );
     }
+    final legacyHelpers = Directory(p.join(temp.path, 'legacy_helpers'));
+    await run([
+      'schema',
+      'generate',
+      '--data-classes',
+      '--companions',
+      'drift_schemas/legacy',
+      legacyHelpers.path,
+    ]);
+    final legacyChanges = changedArtifacts(
+      readArtifacts(Directory('test/drift/legacy')),
+      readArtifacts(legacyHelpers),
+    );
+    if (legacyChanges.isNotEmpty) {
+      throw StateError(
+        'Legacy schema helpers missing/stale: ${legacyChanges.join(', ')}',
+      );
+    }
     stdout.writeln(
-      'Schema source, version snapshot and generated test helpers: consistent',
+      'Worksheet schema/source/helpers and frozen legacy helpers: consistent',
     );
   } on Object catch (error) {
     stderr.writeln('Schema check failed: $error');

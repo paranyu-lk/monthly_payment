@@ -2,22 +2,18 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/worksheet/application/worksheet_service.dart';
 import '../domain/financial_records.dart';
 import 'app_database.dart';
 import 'financial_repositories.dart';
 
-// Open lazily when data features need storage. The owning scope closes it.
 final databaseProvider = Provider<AppDatabase>((ref) {
-  final database = AppDatabase.open();
-  ref.onDispose(() => unawaited(database.close()));
-  return database;
+  final db = AppDatabase.open();
+  ref.onDispose(() => unawaited(db.close()));
+  return db;
 });
-
 final categoryRepositoryProvider = Provider<CategoryRepository>(
   (ref) => DriftCategoryRepository(ref.watch(databaseProvider)),
-);
-final recurringRepositoryProvider = Provider<RecurringRepository>(
-  (ref) => DriftRecurringRepository(ref.watch(databaseProvider)),
 );
 final expenseRepositoryProvider = Provider<ExpenseRepository>(
   (ref) => DriftExpenseRepository(ref.watch(databaseProvider)),
@@ -27,4 +23,12 @@ final incomeRepositoryProvider = Provider<IncomeRepository>(
 );
 final unitOfWorkProvider = Provider<UnitOfWork>(
   (ref) => DriftUnitOfWork(ref.watch(databaseProvider)),
+);
+final worksheetServiceProvider = Provider<WorksheetService>(
+  (ref) => WorksheetService(
+    categories: ref.watch(categoryRepositoryProvider),
+    income: ref.watch(incomeRepositoryProvider),
+    expenses: ref.watch(expenseRepositoryProvider),
+    work: ref.watch(unitOfWorkProvider),
+  ),
 );

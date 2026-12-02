@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:monthly_payment/app.dart';
 import 'package:monthly_payment/core/data/app_database.dart';
 import 'package:monthly_payment/core/data/database_providers.dart';
-import 'package:monthly_payment/core/domain/local_date.dart';
+import 'package:monthly_payment/core/domain/financial_records.dart';
 import 'package:monthly_payment/core/domain/money.dart';
 import 'package:monthly_payment/features/categories/presentation/category_management_page.dart';
 import 'package:monthly_payment/features/categories/presentation/category_form_page.dart';
@@ -63,7 +63,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('FR03 / AC01 empty category page is reachable from summary', (
+  testWidgets('WS-FR04 / AC01 empty category page is reachable from summary', (
     tester,
   ) async {
     await open(tester, home: true);
@@ -79,7 +79,7 @@ void main() {
   });
 
   testWidgets(
-    'FR03 creates and renames both levels; children cannot create a third level',
+    'WS-FR04 creates and renames both levels; children cannot create a third level',
     (tester) async {
       await open(tester);
       await tester.tap(find.text('Add main category'));
@@ -110,7 +110,7 @@ void main() {
   );
 
   testWidgets(
-    'AC25 empty name errors stay next to the field and do not write',
+    'WS-AC17 empty name errors stay next to the field and do not write',
     (tester) async {
       await open(tester);
       await tester.tap(find.text('Add main category'));
@@ -124,7 +124,7 @@ void main() {
   );
 
   testWidgets(
-    'RG13 failed save retains input; retry succeeds with no false success',
+    'WS-RG08 failed save retains input; retry succeeds with no false success',
     (tester) async {
       repository.failWrites = true;
       await open(tester);
@@ -152,7 +152,7 @@ void main() {
   );
 
   testWidgets(
-    'RG13 pending save prevents duplicate submits and back navigation',
+    'WS-RG08 pending save prevents duplicate submits and back navigation',
     (tester) async {
       final gate = Completer<void>();
       repository.writeGate = gate;
@@ -191,7 +191,7 @@ void main() {
   );
 
   testWidgets(
-    'RG13 dirty back supports continue, discard and unchanged immediate back',
+    'WS-RG08 dirty back supports continue, discard and unchanged immediate back',
     (tester) async {
       await open(tester);
       await tester.tap(find.text('Add main category'));
@@ -227,7 +227,7 @@ void main() {
   );
 
   testWidgets(
-    'AC26 confirmation cancel preserves data; unused delete succeeds',
+    'WS-AC10 confirmation cancel preserves data; unused delete succeeds',
     (tester) async {
       final id = await f.categories.create('ลบได้');
       await open(tester);
@@ -246,14 +246,15 @@ void main() {
   );
 
   testWidgets(
-    'AC26 child and financial references show useful refusal without losing paid data',
+    'WS-AC10 child and financial references show useful refusal without losing Completed data',
     (tester) async {
       await f.seedCategories();
       final paid = await f.expenses.save(
         f.expense(
           subcategoryId: f.child,
-          actual: Money.parse('1720'),
-          paidOn: LocalDate(2027, 2, 1),
+          amount: Money.parse('1720'),
+          type: ExpenseType.installment,
+          monthsRemaining: 0,
         ),
       );
       await open(tester);
@@ -267,13 +268,13 @@ void main() {
         );
       }
       expect(await f.categories.getAll(), hasLength(3));
-      expect((await f.expenses.getById(paid))!.actual, Money.parse('1720'));
-      expect((await f.expenses.getById(paid))!.isPaid, isTrue);
+      expect((await f.expenses.getById(paid))!.amount, Money.parse('1720'));
+      expect((await f.expenses.getById(paid))!.isCompleted, isTrue);
     },
   );
 
   testWidgets(
-    'RG13 pending deletion reports progress and disables duplicate actions',
+    'WS-RG08 pending deletion reports progress and disables duplicate actions',
     (tester) async {
       final id = await f.categories.create('ลบได้');
       final gate = Completer<void>();
@@ -307,7 +308,7 @@ void main() {
     },
   );
 
-  testWidgets('RG20 latest refusal replaces queued success messages', (
+  testWidgets('WS-RG08 latest refusal replaces queued success messages', (
     tester,
   ) async {
     await f.seedCategories();
@@ -326,7 +327,7 @@ void main() {
     expect(find.text('Category saved.'), findsNothing);
   });
 
-  testWidgets('RG13 failed deletion leaves row and no success message', (
+  testWidgets('WS-RG08 failed deletion leaves row and no success message', (
     tester,
   ) async {
     final id = await f.categories.create('ยังอยู่');
@@ -344,42 +345,44 @@ void main() {
     expect(await f.categories.getAll(), hasLength(1));
   });
 
-  testWidgets('RG13 loading and retry use real categories after read failure', (
-    tester,
-  ) async {
-    await f.categories.create('อาหาร');
-    repository.failWatch = true;
-    await open(tester);
-    expect(find.text('Could not load categories.'), findsOneWidget);
-    repository.failWatch = false;
-    await tester.tap(find.text('Try again'));
-    await tester.pumpAndSettle();
-    expect(find.text('อาหาร'), findsOneWidget);
-  });
+  testWidgets(
+    'WS-RG08 loading and retry use real categories after read failure',
+    (tester) async {
+      await f.categories.create('อาหาร');
+      repository.failWatch = true;
+      await open(tester);
+      expect(find.text('Could not load categories.'), findsOneWidget);
+      repository.failWatch = false;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('อาหาร'), findsOneWidget);
+    },
+  );
 
-  testWidgets('RG15 category list and form wrap long Thai names at 2.5x text', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final id = await f.categories.create(
-      'หมวดอาหารประจำเดือนและอาหารสำหรับครอบครัว',
-    );
-    await open(tester, scale: 2.5);
-    expect(tester.takeException(), isNull);
-    await menu(tester, id, 'Rename');
-    expect(tester.takeException(), isNull);
-    await tester.enterText(
-      find.byKey(const ValueKey('category-name')),
-      'อาหารใหม่',
-    );
-    await tester.ensureVisible(find.text('Save'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
-    expect((await f.categories.getAll()).single.name, 'อาหารใหม่');
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'WS-AC23 category list and form wrap long Thai names at 2.5x text',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final id = await f.categories.create(
+        'หมวดอาหารประจำเดือนและอาหารสำหรับครอบครัว',
+      );
+      await open(tester, scale: 2.5);
+      expect(tester.takeException(), isNull);
+      await menu(tester, id, 'Rename');
+      expect(tester.takeException(), isNull);
+      await tester.enterText(
+        find.byKey(const ValueKey('category-name')),
+        'อาหารใหม่',
+      );
+      await tester.ensureVisible(find.text('Save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect((await f.categories.getAll()).single.name, 'อาหารใหม่');
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

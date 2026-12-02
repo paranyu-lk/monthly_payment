@@ -12,9 +12,11 @@ The headline totals are **Income**, **Expenses**, and **Balance**. Active instal
 - [Working agreement and quality gates](AGENTS.md)
 - [Archived planner scope and evidence](docs/archive/monthly-planner/README.md)
 
-**New round 0 is documentation-only.** The calculator is not implemented yet. Code at checkpoint `9039096` still contains the old month/five-zero-total shell, category UI, and calendar/recurrence/scoped-change services. The old planner rounds 6-11 are superseded; do not continue them. Historical test passes do not prove the new worksheet acceptance criteria.
+**New round 1 implements the worksheet backend.** Income/Expense models, exact summary/group calculations, validated SQLite repositories, category handoff, and provider/service wiring are present. Unused recurrence/scoped-change code and its obsolete tests have been retired; checkpoint `9039096` retains that history.
 
-New implementation rounds will reuse Money, useful category interactions, Riverpod/Drift patterns, and test tooling. The new calculator will import existing categories, start income/expenses empty, and preserve legacy planner storage. The [handoff plan](docs/IMPLEMENTATION_PLAN.md) specifies an isolated calculator store and atomic/idempotent import; no schema or data is changed in round 0.
+The visible main screen remains the transitional month/five-zero-total shell until new round 2. Category management already uses the worksheet database. Income/expense forms and the three-total summary are still planned in rounds 2-3. The old planner rounds 6-11 are superseded. Historical passes and backend-only tests do not establish complete worksheet UI acceptance.
+
+The calculator reuses Money, category interactions, Riverpod/Drift patterns, and test tooling. Its separate store imports existing categories once, starts income/expenses empty, and preserves legacy planner storage. See the [handoff plan](docs/IMPLEMENTATION_PLAN.md) and test matrix for actual verified behavior.
 
 Every feature/bug fix ships with meaningful tests in its own round. The user owns staging, commits, and pushes; each round stops for their next instruction.
 
@@ -27,7 +29,7 @@ flutter pub get --enforce-lockfile
 flutter run
 ```
 
-`flutter run` currently opens the checkpoint implementation, not the future worksheet. See the matrix for implemented behavior and actual evidence as new rounds are delivered.
+`flutter run` currently opens the transitional summary shell and worksheet-backed category UI. See the matrix for implemented behavior and actual evidence as new rounds are delivered.
 
 ## Verification
 
@@ -54,6 +56,22 @@ GitHub Actions uses the same verifier, pinned SDK, and lockfile on push/PR, foll
 
 ## Storage and generated artifacts
 
-The current legacy file is `monthly_payment.sqlite` in application support storage. New round 1 will add the worksheet storage/handoff contract and update schema verification/snapshots accordingly. Until then, the [legacy development guide](docs/archive/monthly-planner/PROJECT_README.md) describes checkpoint code, and the active plan governs new implementation.
+The legacy `monthly_payment.sqlite` file is preserved. The active worksheet is `worksheet_calculator.sqlite`, schema version 1, with `categories`, `income_items`, `expense_items`, and a singleton initialization marker. There is no calendar identity in the financial models/schema. The read-only legacy reader runs on a worker isolate and accepts the preserved planner schema version 1.
 
-Do not hand-edit generated code, overwrite delivered snapshots, silently recreate a populated database, or use production financial data in tests. Real SQLite fixtures and temporary directories must stay isolated from both legacy and new user stores.
+`AppDatabase.ready()` validates destination integrity and foreign keys, then imports categories and commits the marker atomically. Repositories and UnitOfWork await it. A completed marker or existing destination data prevents re-import/overwriting edits; failures roll back and can retry. Existing legacy financial references do not block unused worksheet-category deletion. Financial repository writes validate the full summary within the same transaction, so aggregate overflow also rolls back.
+
+Regenerate active code/snapshot/helpers after intentional schema edits:
+
+```sh
+dart run build_runner build
+dart run drift_dev make-migrations
+dart run drift_dev schema generate --data-classes --companions drift_schemas/worksheet test/drift/generated
+dart format lib test tool integration_test
+dart run tool/verify.dart
+```
+
+Delivered active schema upgrades require a version bump and data-preserving migrations. Worksheet version 1 is a new store; the legacy-to-worksheet category handoff is tested separately from a cross-version worksheet migration. Unsupported worksheet or legacy versions fail without reset.
+
+Frozen planner artifacts live under `drift_schemas/legacy` and `test/drift/legacy`; their contents are unchanged from the checkpoint. `tool/check_schema.dart` checks active source/snapshot/helpers and regenerates the legacy helpers for comparison. Do not hand-edit generated code, overwrite delivered snapshots, weaken the gate, or use production financial data in tests. Native checks use isolated test directories.
+
+`sqlite3` moved from a development dependency to a runtime dependency for the read-only compatibility reader; the locked version is unchanged. The remaining clock/calendar code serves only the transitional summary shell and will retire with that screen in round 2; it is still included in coverage.

@@ -9,7 +9,6 @@ import 'package:monthly_payment/core/data/database_providers.dart';
 import 'package:monthly_payment/core/domain/financial_records.dart';
 import 'package:monthly_payment/core/domain/local_date.dart';
 import 'package:monthly_payment/core/domain/money.dart';
-import 'package:monthly_payment/core/domain/year_month.dart';
 import 'package:monthly_payment/features/categories/presentation/category_form_page.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -21,7 +20,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'FR03 / AC26 category UI persists and protects paid financial records',
+    'WS-FR04 / WS-AC10 category UI persists and protects Completed worksheet records',
     (tester) async {
       final directory = await (await getTemporaryDirectory()).createTemp(
         'monthly_payment_categories_',
@@ -78,19 +77,16 @@ void main() {
         await save('อาหารทั่วไป');
         final child = (await f.categories.getAll()).last;
         expect(child.parentId, root.id);
-        // Seed a paid record through the already-tested storage API; bill/payment
+        // Seed a Completed record through the already-tested storage API; financial entry
         // forms are delivered later. All category mutations below use real UI.
         final expense = await f.expenses.save(
-          ExpenseRecord(
-            month: YearMonth(2027, 1),
+          ExpenseItem(
             name: 'ค่าอาหาร',
-            kind: ExpenseKind.variable,
-            planned: Money.parse('1500'),
-            actual: Money.parse('1720'),
+            amount: Money.parse('1720'),
+            type: ExpenseType.installment,
             categoryId: root.id,
             subcategoryId: child.id,
-            paidOn: LocalDate(2027, 2, 1),
-            isOverride: true,
+            monthsRemaining: 0,
           ),
         );
         await action(root.id, 'Rename');
@@ -109,9 +105,8 @@ void main() {
           );
         }
         final paid = (await f.expenses.getById(expense))!;
-        expect(paid.actual, Money.parse('1720'));
-        expect(paid.isPaid, isTrue);
-        expect(paid.paidOn, LocalDate(2027, 2, 1));
+        expect(paid.amount, Money.parse('1720'));
+        expect(paid.isCompleted, isTrue);
         expect(paid.categoryId, root.id);
         expect(paid.subcategoryId, child.id);
         await tester.tap(find.text('Add main category'));

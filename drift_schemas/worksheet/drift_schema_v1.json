@@ -1,0 +1,411 @@
+{
+  "_meta": {
+    "description": "This file contains a serialized version of schema entities for drift.",
+    "version": "1.3.0"
+  },
+  "options": {
+    "store_date_time_values_as_text": false
+  },
+  "entities": [
+    {
+      "id": 0,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "categories",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL PRIMARY KEY AUTOINCREMENT",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "name",
+            "getter_name": "name",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (length(trim(name)) > 0)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "parent_id",
+            "getter_name": "parentId",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": "REFERENCES categories(id)ON DELETE RESTRICT",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "categories",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "restrict"
+                }
+              }
+            ]
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [
+          "UNIQUE(id, parent_id)"
+        ],
+        "unique_keys": [
+          [
+            "id",
+            "parent_id"
+          ]
+        ]
+      }
+    },
+    {
+      "id": 1,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "income_items",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL PRIMARY KEY AUTOINCREMENT",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "name",
+            "getter_name": "name",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (length(trim(name)) > 0)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "amount_satang",
+            "getter_name": "amountSatang",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (typeof(amount_satang) = 'integer' AND amount_satang >= 0)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "notes",
+            "getter_name": "notes",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL DEFAULT ''",
+            "default_dart": "const CustomExpression('\\'\\'')",
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 2,
+      "references": [
+        0
+      ],
+      "type": "table",
+      "data": {
+        "name": "expense_items",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL PRIMARY KEY AUTOINCREMENT",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "name",
+            "getter_name": "name",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (length(trim(name)) > 0)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "amount_satang",
+            "getter_name": "amountSatang",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (typeof(amount_satang) = 'integer' AND amount_satang >= 0)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "type",
+            "getter_name": "type",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (type IN ('regular', 'installment'))",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "category_id",
+            "getter_name": "categoryId",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL REFERENCES categories(id)ON DELETE RESTRICT",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "categories",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "restrict"
+                }
+              }
+            ]
+          },
+          {
+            "name": "subcategory_id",
+            "getter_name": "subcategoryId",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": "",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "months_remaining",
+            "getter_name": "monthsRemaining",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": "",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "notes",
+            "getter_name": "notes",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL DEFAULT ''",
+            "default_dart": "const CustomExpression('\\'\\'')",
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [
+          "FOREIGN KEY(subcategory_id, category_id)REFERENCES categories(id, parent_id)ON DELETE RESTRICT",
+          "CHECK((type = 'regular' AND months_remaining IS NULL)OR(type = 'installment' AND months_remaining IS NOT NULL AND typeof(months_remaining) = 'integer' AND months_remaining >= 0))",
+          "CHECK(type = 'regular' OR months_remaining = 0 OR amount_satang <= 9223372036854775807 / months_remaining)"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "worksheet_initialization",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL PRIMARY KEY CHECK (id = 1)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "primary-key"
+            ]
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 4,
+      "references": [
+        0
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 0,
+        "references_in_body": [
+          0
+        ],
+        "name": "category_parent_root",
+        "sql": "CREATE TRIGGER category_parent_root BEFORE INSERT ON categories\nWHEN NEW.parent_id IS NOT NULL AND NOT EXISTS (\n  SELECT 1 FROM categories WHERE id = NEW.parent_id AND parent_id IS NULL\n)\nBEGIN SELECT RAISE(ABORT, 'category parent must be a root'); END;"
+      }
+    },
+    {
+      "id": 5,
+      "references": [
+        0
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 0,
+        "references_in_body": [
+          0
+        ],
+        "name": "category_parent_immutable",
+        "sql": "CREATE TRIGGER category_parent_immutable BEFORE UPDATE OF parent_id ON categories\nWHEN NEW.parent_id IS NOT OLD.parent_id\nBEGIN SELECT RAISE(ABORT, 'category ownership cannot change'); END;"
+      }
+    },
+    {
+      "id": 6,
+      "references": [
+        2,
+        0
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 2,
+        "references_in_body": [
+          2,
+          0
+        ],
+        "name": "expense_root_insert",
+        "sql": "CREATE TRIGGER expense_root_insert BEFORE INSERT ON expense_items\nWHEN NOT EXISTS (SELECT 1 FROM categories WHERE id = NEW.category_id AND parent_id IS NULL)\nBEGIN SELECT RAISE(ABORT, 'expense category must be a root'); END;"
+      }
+    },
+    {
+      "id": 7,
+      "references": [
+        2,
+        0
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 2,
+        "references_in_body": [
+          2,
+          0
+        ],
+        "name": "expense_root_update",
+        "sql": "CREATE TRIGGER expense_root_update BEFORE UPDATE ON expense_items\nWHEN NOT EXISTS (SELECT 1 FROM categories WHERE id = NEW.category_id AND parent_id IS NULL)\nBEGIN SELECT RAISE(ABORT, 'expense category must be a root'); END;"
+      }
+    }
+  ],
+  "fixed_sql": [
+    {
+      "name": "categories",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"categories\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"name\" TEXT NOT NULL CHECK (length(trim(name)) > 0), \"parent_id\" INTEGER REFERENCES categories(id)ON DELETE RESTRICT, UNIQUE(id, parent_id));"
+        }
+      ]
+    },
+    {
+      "name": "income_items",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"income_items\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"name\" TEXT NOT NULL CHECK (length(trim(name)) > 0), \"amount_satang\" INTEGER NOT NULL CHECK (typeof(amount_satang) = 'integer' AND amount_satang >= 0), \"notes\" TEXT NOT NULL DEFAULT '');"
+        }
+      ]
+    },
+    {
+      "name": "expense_items",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"expense_items\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"name\" TEXT NOT NULL CHECK (length(trim(name)) > 0), \"amount_satang\" INTEGER NOT NULL CHECK (typeof(amount_satang) = 'integer' AND amount_satang >= 0), \"type\" TEXT NOT NULL CHECK (type IN ('regular', 'installment')), \"category_id\" INTEGER NOT NULL REFERENCES categories(id)ON DELETE RESTRICT, \"subcategory_id\" INTEGER, \"months_remaining\" INTEGER, \"notes\" TEXT NOT NULL DEFAULT '', FOREIGN KEY(subcategory_id, category_id)REFERENCES categories(id, parent_id)ON DELETE RESTRICT, CHECK((type = 'regular' AND months_remaining IS NULL)OR(type = 'installment' AND months_remaining IS NOT NULL AND typeof(months_remaining) = 'integer' AND months_remaining >= 0)), CHECK(type = 'regular' OR months_remaining = 0 OR amount_satang <= 9223372036854775807 / months_remaining));"
+        }
+      ]
+    },
+    {
+      "name": "worksheet_initialization",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"worksheet_initialization\" (\"id\" INTEGER NOT NULL PRIMARY KEY CHECK (id = 1));"
+        }
+      ]
+    },
+    {
+      "name": "category_parent_root",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER category_parent_root BEFORE INSERT ON categories WHEN NEW.parent_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM categories WHERE id = NEW.parent_id AND parent_id IS NULL) BEGIN SELECT RAISE (ABORT, 'category parent must be a root');END"
+        }
+      ]
+    },
+    {
+      "name": "category_parent_immutable",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER category_parent_immutable BEFORE UPDATE OF parent_id ON categories WHEN NEW.parent_id IS NOT OLD.parent_id BEGIN SELECT RAISE (ABORT, 'category ownership cannot change');END"
+        }
+      ]
+    },
+    {
+      "name": "expense_root_insert",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER expense_root_insert BEFORE INSERT ON expense_items WHEN NOT EXISTS (SELECT 1 FROM categories WHERE id = NEW.category_id AND parent_id IS NULL) BEGIN SELECT RAISE (ABORT, 'expense category must be a root');END"
+        }
+      ]
+    },
+    {
+      "name": "expense_root_update",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TRIGGER expense_root_update BEFORE UPDATE ON expense_items WHEN NOT EXISTS (SELECT 1 FROM categories WHERE id = NEW.category_id AND parent_id IS NULL) BEGIN SELECT RAISE (ABORT, 'expense category must be a root');END"
+        }
+      ]
+    }
+  ]
+}
