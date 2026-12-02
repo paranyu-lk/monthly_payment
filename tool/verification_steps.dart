@@ -23,6 +23,7 @@ List<VerificationStep> verificationSteps(
         'integration_test',
       ]),
       VerificationStep(flutter, ['analyze', '--no-pub']),
+      VerificationStep(dart, ['run', 'tool/check_schema.dart']),
       VerificationStep(flutter, [
         'test',
         '--no-pub',

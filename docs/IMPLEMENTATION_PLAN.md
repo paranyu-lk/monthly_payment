@@ -62,7 +62,7 @@
 
 ## รอบส่งมอบ
 
-รอบปัจจุบัน: **1 — โครงแอปและ quality gates** พร้อมให้ผู้ใช้ตรวจและ commit/push รอบ 0 ถูก commit แล้วที่ `bb98758` รอบ 1 มี core money/calendar/clock, Riverpod, หน้าเริ่มต้นไทย และ local/CI verification ผ่าน quality gate กับ Android/iOS simulator integration แล้ว ดูหลักฐานและส่วนของ AC ที่ยังไม่ครบใน test matrix; GitHub-hosted workflow จะเริ่มเมื่อผู้ใช้ push
+รอบปัจจุบัน: **2 — Transactional local persistence** พร้อมให้ผู้ใช้ตรวจและ commit/push รอบ 1 ถูก commit แล้วที่ `ba46778` รอบนี้เพิ่ม schema รุ่น 1, repositories, provider lifecycle และ schema consistency gate ผ่าน 71 tests, coverage gates และ Android/iOS build/integration แล้ว ดูผลตรวจและ AC ที่ยังไม่ครบใน test matrix; GitHub-hosted run จะเกิดหลังผู้ใช้ push รอบนี้
 
 | รอบ | Commit message ที่เสนอ | งานและ test ในรอบเดียวกัน | AC หลัก |
 | --- | --- | --- | --- |
@@ -82,6 +82,18 @@
 รอบ 11 ตรวจการทำงานร่วมกันและอุปกรณ์จริง Tests ของ feature ต้องมีและผ่านตั้งแต่รอบที่เพิ่ม feature ไม่รอรอบ 11 หาก AC ยังครอบคลุมเพียงบางส่วนให้คงสถานะ partial จนมีผลครบทั้งข้อ
 
 ## Test strategy และ quality gates
+
+### รายละเอียด persistence ที่ตัดสินใจในรอบ 2
+
+- ใช้ 5 tables: `categories`, `plan_templates`, `plan_versions`, `expense_entries`, `income_entries` รายการจ่ายใช้ actual amount และ paid date ใน expense row เดียว จึงไม่มี ledger ซ้ำหรือสถานะ paid ที่ขัดกับวันที่
+- หมวด parent เปลี่ยนไม่ได้ใน MVP; รองรับ create/rename/delete โดย FK RESTRICT ปกป้องการเงิน และ composite FK บังคับ subcategory ให้ตรง root
+- รุ่นต้นแบบมีช่วง `[from_month, until_month)` ที่ไม่ซ้อนกัน เฉพาะรุ่นที่ไม่ superseded; เก็บรุ่นที่ superseded เพื่อให้ historical snapshot ยังอ้างกลับได้ Stop month เก็บใน template โดยยังไม่ดำเนินการ generation/scoped edit จนถึงรอบ 4–5
+- รายการประจำอ้าง source version/template/kind ที่ต้องสัมพันธ์กัน Unique template/month ไม่ขึ้นกับ revision ส่วนรายการครั้งเดียวไม่มี source และเกิดหลายรายการในเดือนเดียวกันได้ Cancelled monthly rows คงเป็น tombstones โดยไม่ลบจาก monthly repository queries
+- Interfaces และ records อยู่ใน core domain ไม่มี Drift types; concrete repositories/providers อยู่ core data `save` แทนทั้ง snapshot และ update ID ที่หายต้องแจ้ง failure `UnitOfWork` ครอบหลาย repositories ที่ใช้ AppDatabase เดียว
+- `AppDatabase.open` ใช้ application support directory และ native background SQLite ผ่าน drift_flutter; tests inject path หรือ executor เพื่อไม่ปะปนข้อมูลจริง
+- เก็บ schema v1 และ generated schema helpers เพิ่ม read-only schema export comparison ใน verifier และทดสอบ runtime schema เทียบ snapshot ไม่มี migration สมมติข้ามรุ่น ส่วน schema ที่ไม่รองรับต้องปฏิเสธโดยไม่ล้างข้อมูล
+
+### ชุดทดสอบและ gates
 
 - Unit: เงิน validation ปฏิทิน สูตรรวม การจัดหมวด recurrence/history และ invariants ใช้วันที่คงที่และข้อมูลหลายชุดที่ทำซ้ำได้
 - Repository: real SQLite ทั้ง memory และไฟล์ชั่วคราว ตรวจ constraints/transactions/reopen/migrations ใช้ฐานข้อมูลใหม่ต่อ test

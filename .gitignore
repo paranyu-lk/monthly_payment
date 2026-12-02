@@ -47,3 +47,9 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 .fvm/
+
+# Runtime SQLite data (schema snapshots are JSON and remain tracked).
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm

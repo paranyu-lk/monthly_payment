@@ -1,0 +1,167 @@
+-- Version 1: calendar strings, integer satang, immutable category ownership.
+CREATE TABLE categories (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  parent_id INTEGER REFERENCES categories(id) ON DELETE RESTRICT,
+  UNIQUE (id, parent_id)
+) AS DbCategory;
+
+CREATE TABLE plan_templates (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL CHECK (kind IN ('income', 'expense')),
+  stopped_from TEXT CHECK (stopped_from IS NULL OR (length(stopped_from) = 7 AND substr(stopped_from, 1, 4) BETWEEN '0001' AND '9999' AND strftime('%Y-%m', stopped_from || '-01') IS stopped_from)),
+  UNIQUE (id, kind)
+) AS DbPlanTemplate;
+
+-- Keep superseded versions for paid/overridden historical snapshots.
+-- Only non-superseded versions may occupy an effective interval.
+CREATE TABLE plan_versions (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  template_id INTEGER NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('income', 'expense')),
+  from_month TEXT NOT NULL CHECK (length(from_month) = 7 AND substr(from_month, 1, 4) BETWEEN '0001' AND '9999' AND strftime('%Y-%m', from_month || '-01') IS from_month),
+  until_month TEXT CHECK (until_month IS NULL OR (length(until_month) = 7 AND substr(until_month, 1, 4) BETWEEN '0001' AND '9999' AND strftime('%Y-%m', until_month || '-01') IS until_month)),
+  is_superseded BOOLEAN NOT NULL DEFAULT FALSE CHECK (is_superseded IN (0, 1)),
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  amount_satang INTEGER NOT NULL CHECK (typeof(amount_satang) = 'integer' AND amount_satang >= 0),
+  expense_kind TEXT CHECK (expense_kind IN ('fixed', 'variable', 'installment')),
+  category_id INTEGER REFERENCES categories(id) ON DELETE RESTRICT,
+  subcategory_id INTEGER,
+  due_day INTEGER CHECK (due_day IS NULL OR (typeof(due_day) = 'integer' AND due_day BETWEEN 1 AND 31)),
+  installment_count INTEGER,
+  notes TEXT NOT NULL DEFAULT '',
+  FOREIGN KEY (template_id, kind) REFERENCES plan_templates(id, kind) ON DELETE RESTRICT,
+  FOREIGN KEY (subcategory_id, category_id) REFERENCES categories(id, parent_id) ON DELETE RESTRICT,
+  CHECK (until_month IS NULL OR until_month > from_month),
+  CHECK ((kind = 'income' AND expense_kind IS NULL AND category_id IS NULL AND subcategory_id IS NULL AND due_day IS NULL)
+      OR (kind = 'expense' AND expense_kind IS NOT NULL AND category_id IS NOT NULL)),
+  CHECK ((expense_kind IS 'installment' AND installment_count IS NOT NULL AND typeof(installment_count) = 'integer' AND installment_count > 0)
+      OR ((expense_kind IS NULL OR expense_kind != 'installment') AND installment_count IS NULL)),
+  UNIQUE (id, template_id, kind)
+) AS DbPlanVersion;
+
+CREATE TABLE expense_entries (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  source_template_id INTEGER,
+  source_version_id INTEGER,
+  source_kind TEXT NOT NULL DEFAULT 'expense' CHECK (source_kind = 'expense'),
+  month TEXT NOT NULL CHECK (length(month) = 7 AND substr(month, 1, 4) BETWEEN '0001' AND '9999' AND strftime('%Y-%m', month || '-01') IS month),
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  expense_kind TEXT NOT NULL CHECK (expense_kind IN ('fixed', 'variable', 'installment')),
+  planned_satang INTEGER NOT NULL CHECK (typeof(planned_satang) = 'integer' AND planned_satang >= 0),
+  actual_satang INTEGER CHECK (actual_satang IS NULL OR (typeof(actual_satang) = 'integer' AND actual_satang >= 0)),
+  category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
+  subcategory_id INTEGER,
+  due_on TEXT CHECK (due_on IS NULL OR (length(due_on) = 10 AND substr(due_on, 1, 4) BETWEEN '0001' AND '9999' AND date(due_on, '+0 days') IS due_on)),
+  paid_on TEXT CHECK (paid_on IS NULL OR (length(paid_on) = 10 AND substr(paid_on, 1, 4) BETWEEN '0001' AND '9999' AND date(paid_on, '+0 days') IS paid_on)),
+  is_override BOOLEAN NOT NULL DEFAULT FALSE CHECK (is_override IN (0, 1)),
+  is_cancelled BOOLEAN NOT NULL DEFAULT FALSE CHECK (is_cancelled IN (0, 1)),
+  installment_number INTEGER,
+  installment_count INTEGER,
+  notes TEXT NOT NULL DEFAULT '',
+  FOREIGN KEY (source_version_id, source_template_id, source_kind) REFERENCES plan_versions(id, template_id, kind) ON DELETE RESTRICT,
+  FOREIGN KEY (subcategory_id, category_id) REFERENCES categories(id, parent_id) ON DELETE RESTRICT,
+  CHECK ((source_template_id IS NULL) = (source_version_id IS NULL)),
+  CHECK (due_on IS NULL OR substr(due_on, 1, 7) = month),
+  CHECK (paid_on IS NULL OR actual_satang IS NOT NULL),
+  CHECK (is_cancelled = FALSE OR (paid_on IS NULL AND source_template_id IS NOT NULL)),
+  CHECK ((expense_kind = 'installment' AND source_template_id IS NOT NULL
+      AND installment_number IS NOT NULL AND installment_count IS NOT NULL
+      AND typeof(installment_number) = 'integer' AND typeof(installment_count) = 'integer'
+      AND installment_number BETWEEN 1 AND installment_count)
+      OR (expense_kind != 'installment' AND installment_number IS NULL AND installment_count IS NULL)),
+  UNIQUE (source_template_id, month)
+) AS DbExpenseEntry;
+
+CREATE TABLE income_entries (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  source_template_id INTEGER,
+  source_version_id INTEGER,
+  source_kind TEXT NOT NULL DEFAULT 'income' CHECK (source_kind = 'income'),
+  month TEXT NOT NULL CHECK (length(month) = 7 AND substr(month, 1, 4) BETWEEN '0001' AND '9999' AND strftime('%Y-%m', month || '-01') IS month),
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  amount_satang INTEGER NOT NULL CHECK (typeof(amount_satang) = 'integer' AND amount_satang >= 0),
+  received_on TEXT CHECK (received_on IS NULL OR (length(received_on) = 10 AND substr(received_on, 1, 4) BETWEEN '0001' AND '9999' AND date(received_on, '+0 days') IS received_on)),
+  is_override BOOLEAN NOT NULL DEFAULT FALSE CHECK (is_override IN (0, 1)),
+  is_cancelled BOOLEAN NOT NULL DEFAULT FALSE CHECK (is_cancelled IN (0, 1)),
+  notes TEXT NOT NULL DEFAULT '',
+  FOREIGN KEY (source_version_id, source_template_id, source_kind) REFERENCES plan_versions(id, template_id, kind) ON DELETE RESTRICT,
+  CHECK ((source_template_id IS NULL) = (source_version_id IS NULL)),
+  CHECK (received_on IS NULL OR substr(received_on, 1, 7) = month),
+  CHECK (is_cancelled = FALSE OR source_template_id IS NOT NULL),
+  UNIQUE (source_template_id, month)
+) AS DbIncomeEntry;
+
+CREATE INDEX expense_month ON expense_entries(month);
+CREATE INDEX expense_unpaid ON expense_entries(month) WHERE paid_on IS NULL AND is_cancelled = FALSE;
+CREATE INDEX income_month ON income_entries(month);
+CREATE INDEX version_template_month ON plan_versions(template_id, from_month);
+
+CREATE TRIGGER category_parent_root BEFORE INSERT ON categories
+WHEN NEW.parent_id IS NOT NULL AND NOT EXISTS (
+  SELECT 1 FROM categories WHERE id = NEW.parent_id AND parent_id IS NULL
+)
+BEGIN
+  SELECT RAISE(ABORT, 'category parent must be a root');
+END;
+
+CREATE TRIGGER category_parent_immutable BEFORE UPDATE OF parent_id ON categories
+WHEN NEW.parent_id IS NOT OLD.parent_id
+BEGIN
+  SELECT RAISE(ABORT, 'category ownership cannot change');
+END;
+
+CREATE TRIGGER plan_versions_root_insert BEFORE INSERT ON plan_versions
+WHEN NEW.category_id IS NOT NULL AND NOT EXISTS (
+  SELECT 1 FROM categories WHERE id = NEW.category_id AND parent_id IS NULL
+)
+BEGIN
+  SELECT RAISE(ABORT, 'financial category must be a root');
+END;
+
+CREATE TRIGGER plan_versions_root_update BEFORE UPDATE ON plan_versions
+WHEN NEW.category_id IS NOT NULL AND NOT EXISTS (
+  SELECT 1 FROM categories WHERE id = NEW.category_id AND parent_id IS NULL
+)
+BEGIN
+  SELECT RAISE(ABORT, 'financial category must be a root');
+END;
+
+CREATE TRIGGER expense_entries_root_insert BEFORE INSERT ON expense_entries
+WHEN NEW.category_id IS NOT NULL AND NOT EXISTS (
+  SELECT 1 FROM categories WHERE id = NEW.category_id AND parent_id IS NULL
+)
+BEGIN
+  SELECT RAISE(ABORT, 'financial category must be a root');
+END;
+
+CREATE TRIGGER expense_entries_root_update BEFORE UPDATE ON expense_entries
+WHEN NEW.category_id IS NOT NULL AND NOT EXISTS (
+  SELECT 1 FROM categories WHERE id = NEW.category_id AND parent_id IS NULL
+)
+BEGIN
+  SELECT RAISE(ABORT, 'financial category must be a root');
+END;
+
+CREATE TRIGGER version_overlap_insert BEFORE INSERT ON plan_versions
+WHEN NEW.is_superseded = FALSE AND EXISTS (
+  SELECT 1 FROM plan_versions v
+  WHERE v.template_id = NEW.template_id AND v.is_superseded = FALSE
+    AND (v.until_month IS NULL OR NEW.from_month < v.until_month)
+    AND (NEW.until_month IS NULL OR v.from_month < NEW.until_month)
+)
+BEGIN
+  SELECT RAISE(ABORT, 'active version intervals overlap');
+END;
+
+CREATE TRIGGER version_overlap_update BEFORE UPDATE ON plan_versions
+WHEN NEW.is_superseded = FALSE AND EXISTS (
+  SELECT 1 FROM plan_versions v
+  WHERE v.template_id = NEW.template_id AND v.id != NEW.id AND v.is_superseded = FALSE
+    AND (v.until_month IS NULL OR NEW.from_month < v.until_month)
+    AND (NEW.until_month IS NULL OR v.from_month < NEW.until_month)
+)
+BEGIN
+  SELECT RAISE(ABORT, 'active version intervals overlap');
+END;
+

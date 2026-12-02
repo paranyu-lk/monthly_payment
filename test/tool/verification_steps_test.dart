@@ -6,11 +6,12 @@ void main() {
   List<VerificationStep> steps(List<String> arguments) =>
       verificationSteps(arguments, dart: 'dart', flutter: 'flutter');
 
-  test('RG17 quality runs format, analysis, full unit/widget coverage and gate in order', () {
+  test('RG17 quality runs format, analysis, schema consistency, tests and coverage in order', () {
     final plan = steps([]);
     expect(plan.map((step) => step.executable), [
       'dart',
       'flutter',
+      'dart',
       'flutter',
       'dart',
     ]);
@@ -24,14 +25,15 @@ void main() {
       'integration_test',
     ]);
     expect(plan[1].arguments, ['analyze', '--no-pub']);
-    expect(plan[2].arguments, [
+    expect(plan[2].arguments, ['run', 'tool/check_schema.dart']);
+    expect(plan[3].arguments, [
       'test',
       '--no-pub',
       '--coverage',
       '--coverage-path=coverage/lcov.info',
       '--reporter=expanded',
     ]);
-    expect(plan[3].arguments, ['run', 'tool/coverage_gate.dart']);
+    expect(plan[4].arguments, ['run', 'tool/coverage_gate.dart']);
   });
 
   test(
