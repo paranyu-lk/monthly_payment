@@ -14,7 +14,7 @@ final class Money implements Comparable<Money> {
     final value = text.trim();
     if (!_input.hasMatch(value)) {
       throw FormatException(
-        'กรอกจำนวนเงินไม่ติดลบและทศนิยมไม่เกิน 2 ตำแหน่ง',
+        'Enter a non-negative amount with up to 2 decimal places.',
         text,
       );
     }
@@ -23,14 +23,14 @@ final class Money implements Comparable<Money> {
     final satang =
         BigInt.parse(parts[0]) * BigInt.from(100) + BigInt.parse(fraction);
     if (satang > _maximum) {
-      throw FormatException('จำนวนเงินเกินขอบเขตที่รองรับ', text);
+      throw FormatException('Amount exceeds the supported range.', text);
     }
     return Money.fromSatang(satang.toInt());
   }
 
   static Money _checked(BigInt value) {
     if (value < _minimum || value > _maximum) {
-      throw RangeError('จำนวนเงินเกินขอบเขตจำนวนเต็ม 64 บิต');
+      throw RangeError('Amount exceeds the signed 64-bit range.');
     }
     return Money.fromSatang(value.toInt());
   }

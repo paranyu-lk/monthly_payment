@@ -87,12 +87,13 @@
 | RG12 | ลบ one-off paid มีคำเตือน ยอดเปลี่ยนหลัง transaction สำเร็จเท่านั้น; failure ไม่ลบครึ่งชุด | R/W/I | 7, 9 | planned |
 | RG13 | Form validation/failure คงข้อมูล ไม่มี false success ป้องกัน duplicate submit และ back แบบ unsaved มี confirmation | P/W/I | ทุก feature ที่มีฟอร์ม | partial |
 | RG14 | Income received date อยู่ในเดือนที่เลือก; เปลี่ยนหมวดใหญ่ล้าง/ปฏิเสธหมวดย่อยเดิมที่ไม่ตรง | U/R/W/I | 3, 6, 7 | partial |
-| RG15 | ชื่อไทย/ตัวอักษรระบบใหญ่ไม่ overflow; paid/unpaid/overdue/estimate มีข้อความ ไม่พึ่งสีอย่างเดียว | W/I/D | ทุก feature UI, 11 | partial |
+| RG15 | ข้อความอังกฤษและชื่อผู้ใช้ Unicode/ตัวอักษรระบบใหญ่ไม่ overflow; paid/unpaid/overdue/estimate มีข้อความ ไม่พึ่งสีอย่างเดียว | W/I/D | ทุก feature UI, 11 | partial |
 | RG16 | ทุก schema upgrade ที่รองรับคง IDs/versions/overrides/cancellations/actuals/payment dates และสรุปเดิม | R/I | ทุก schema change, 11 | partial |
 | RG17 | Coverage gate นับ source ที่ไม่มี coverage, แยก threshold 95/85, boundary ผ่าน/ตก และยกเว้น generated เท่านั้น | U | 1 | passed |
 | RG18 | Unit/widget tests แยก clock/container/database/fixtures ไม่มีการพึ่งลำดับหรือ network | U/R/P/W | ทุกรอบ code | partial |
 | RG19 | ต้นแบบรายรับที่ expense_kind เป็น NULL ต้องปฏิเสธ installment_count ไม่ให้ SQL CHECK ประเมิน NULL แล้วผ่าน | R | 2 | passed |
 | RG20 | หลังหลายคำสั่ง ข้อความผลของคำสั่งล่าสุดต้องแทนข้อความสำเร็จในคิว โดยไม่บังเหตุผลที่บันทึกหรือลบไม่ได้ | W/I | 3 | passed |
+| RG21 | English UI และชื่อเดือน/ปี ค.ศ. แม้ device locale เป็นไทย; ยอดระบุ THB สองตำแหน่ง; ชื่อหมวดไทย/Unicode และข้อมูลการเงินคงเดิมหลัง rename/reopen | U/W/I | หลัง 3 | passed |
 
 ## หลักฐานการตรวจ
 
@@ -129,7 +130,7 @@
 - [Money tests](../test/core/domain/money_test.dart): AC23/AC25/RG09 — exact satang, explicit zero, invalid input, signed 64-bit boundaries/overflow, negative balances, formatting, equality และ arithmetic invariants ยังไม่พิสูจน์ persistence หรือฟอร์มของ feature
 - [Calendar/clock tests](../test/core/domain/calendar_test.dart): AC15/AC16/RG08/RG18 — strict calendar values, storage roundtrip, ข้ามปี, leap-year/century rules, day clamp และ local clock ยังไม่พิสูจน์ due dates จากบิลจริงหรือการบันทึกฐานข้อมูล
 - [Provider tests](../test/core/application/clock_provider_test.dart): RG18 — fresh containers ใช้ fixed dates แยกกัน default wiring ใช้ SystemClock โดยไม่ assert วันที่วันนี้จริง
-- [Widget tests](../test/features/summary/presentation/monthly_summary_page_test.dart): AC01/RG15 — ภาษาไทย เดือนจาก injected clock ยอดศูนย์ห้าช่อง empty state bootstrap และจอ 320×640 ที่ text scale 2.5 ยังไม่มีฟอร์มเพิ่มข้อมูล ตัวเลือกเดือน หรือสถานะจ่ายจริง
+- [Widget tests](../test/features/summary/presentation/monthly_summary_page_test.dart): AC01/RG15/RG21 — ภาษาอังกฤษและ THB แม้อุปกรณ์ไทย เดือนจาก injected clock ยอดศูนย์ห้าช่อง empty state bootstrap และจอ 320×640 ที่ text scale 2.5 ยังไม่มีฟอร์มเพิ่มข้อมูล ตัวเลือกเดือน หรือสถานะจ่ายจริง
 - [Integration test](../integration_test/first_launch_test.dart): AC01 — assertion ชุดเดียวกับ widget บน Android/iOS ผ่าน UI จริงโดยใช้ fixed date; ยังไม่มี data-entry/persistence flow
 - [Coverage checker tests](../test/tool/coverage_gate_test.dart) และ [verification step tests](../test/tool/verification_steps_test.dart): RG17 ผ่าน exact thresholds, source missing, handwritten bootstrap/UI/migrations, generated-only exclusions, duplicate LCOV records, malformed coverage, critical layer classification และคำสั่ง mobile/quality
 
@@ -167,3 +168,22 @@ FR03 ในตารางรวมยัง partial เพราะเชื่
 เมื่อส่งมอบแต่ละรอบให้เพิ่มวันที่ SDK/อุปกรณ์ คำสั่ง test cases ผล จำนวน tests และ coverage ที่ตรวจได้จริง สำหรับอุปกรณ์จริงบันทึก OS/device และขั้นตอนโดยไม่ใส่ข้อมูลการเงินจริง
 
 Round 0 documentation checks ไม่เปลี่ยน product FR/AC เป็น passed ผลตรวจเอกสารให้รายงานแยกจาก application test results
+
+## การปรับภาษาอังกฤษหลังรอบ 3 — 2 ธันวาคม 2026
+
+เปลี่ยน PRD และ UI เป็นอังกฤษตามคำขอผู้ใช้ โดยคง THB และชื่อ/หมายเหตุ Unicode เดิม ไม่มี schema หรือ financial behavior changes ไม่เริ่มรอบ 4 และไม่เปลี่ยนสถานะ AC ที่ยังขาด feature อื่น หลักฐานรอบ 0–3 ข้างต้นเป็นประวัติของโค้ดในรอบนั้น; PRD hash เก่าไม่ใช่ hash ของฉบับอังกฤษ
+
+- [RG21 widget regression](../test/features/summary/presentation/monthly_summary_page_test.dart): จำลอง device locale `th_TH` แล้วตรวจ app/Material locale `en_US`, `Cancel`, ชื่อเดือนอังกฤษ/ปี ค.ศ., summary labels และ `THB 0.00` ทั้งห้าช่อง โดยไม่มี USD หรือหน่วยบาทภาษาไทย
+- [Calendar tests](../test/core/domain/calendar_test.dart): ชื่อเดือนอังกฤษครบ 12 เดือนพร้อมปี ค.ศ.; การเลื่อนเดือน leap year และ short-month rules เดิมยังผ่าน
+- [Category management](../test/features/categories/presentation/category_management_test.dart) และ [picker](../test/features/categories/presentation/category_picker_test.dart): ปุ่ม validation, empty/loading/error/retry, confirmation, save/delete progress และ failures ใช้ข้อความอังกฤษ; ชื่อหมวดไทยยังใช้ได้ รวมถึงจอแคบที่ขยายข้อความ 2.5 เท่า
+- [Native first-launch assertions](../test/support/first_launch_assertions.dart) และ [category integration](../integration_test/categories_test.dart): ตรวจอังกฤษ/THB และ flow ที่สร้าง/แก้ชื่อหมวดไทย โดย paid amount/date/category IDs และชื่อที่บันทึกยังตรงหลัง close/reopen
+
+| การตรวจ | คำสั่ง/ขอบเขต | ผล | หลักฐาน |
+| --- | --- | --- | --- |
+| Quality | `dart run tool/verify.dart` | passed | Flutter 3.47.5 / Dart 3.13.4; format 49 files ไม่เปลี่ยน; analyzer ไม่มี issues; schema consistency ผ่าน; 104 tests ผ่าน ไม่มี skip |
+| Coverage | `tool/coverage_gate.dart` | passed | Handwritten lib 664/664 = 100.00%; domain/application 164/164 = 100.00% |
+| iOS | `dart run tool/verify.dart mobile ios 9DAB1A01-FFBC-4197-A202-79AB1540470A` | passed | Unsigned debug simulator build และ integration 3 tests ผ่าน บน iPhone 17 / iOS 27.0 Simulator ที่เปิดอยู่ |
+| Android | `dart run tool/verify.dart mobile android emulator-5554` | passed | Debug APK build and all 3 integration tests passed on the existing sdk_gphone16k_arm64 / Android 17 emulator; this is not physical-device acceptance. |
+| Documentation and scope | FR/AC/RG IDs, local links, storage/dependency diff, staged diff, and `git diff --check` | passed | 10 FR, 28 AC, 21 RG, 66 local links; English PRD and production Dart; schema/snapshots/lockfile unchanged; no staged changes. |
+
+RG21 is verified for the screens delivered in rounds 1-3. Every future feature must retain English/THB and ship with its own tests. AC26 remains the only fully passed product acceptance criterion; financial forms and the complete MVP are still pending. GitHub-hosted CI for this commit and physical Android acceptance have not been verified in this language update. Round 4 has not started.

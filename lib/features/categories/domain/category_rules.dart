@@ -1,7 +1,7 @@
 import '../../../core/domain/financial_records.dart';
 
 String? categoryNameError(String? value) =>
-    value == null || value.trim().isEmpty ? 'กรอกชื่อหมวด' : null;
+    value == null || value.trim().isEmpty ? 'Enter a category name.' : null;
 
 enum CategoryFailureCode { nameRequired, parentMustBeRoot, notFound }
 
@@ -10,16 +10,16 @@ final class CategoryFailure implements Exception {
   final CategoryFailureCode code;
 
   String get message => switch (code) {
-    CategoryFailureCode.nameRequired => 'กรอกชื่อหมวด',
+    CategoryFailureCode.nameRequired => 'Enter a category name.',
     CategoryFailureCode.parentMustBeRoot =>
-      'เลือกหมวดใหญ่ที่มีอยู่ก่อนเพิ่มหมวดย่อย',
-    CategoryFailureCode.notFound => 'ไม่พบหมวดนี้ กรุณาโหลดรายการใหม่',
+      'Choose an existing main category before adding a subcategory.',
+    CategoryFailureCode.notFound =>
+      'Category not found. Return to the list and select it again.',
   };
 }
 
 String categoryFailureMessage(Object error, String fallback) => switch (error) {
-  CategoryInUse() =>
-    'หมวดนี้ยังมีหมวดย่อยหรือรายการอ้างอิงอยู่ กรุณาจัดการรายการอ้างอิงก่อนลบ',
+  CategoryInUse() => 'This category has subcategories or linked items. Remove those references before deleting it.',
   CategoryFailure() => error.message,
   _ => fallback,
 };
@@ -41,7 +41,7 @@ final class CategorySelection {
   String? rootError(List<CategoryRecord> categories) =>
       categories.any((row) => row.id == categoryId && row.isRoot)
       ? null
-      : 'เลือกหมวดใหญ่ให้ถูกต้อง';
+      : 'Choose a valid main category.';
 
   String? childError(List<CategoryRecord> categories) =>
       subcategoryId == null ||
@@ -52,5 +52,5 @@ final class CategorySelection {
                 !row.isRoot,
           )
       ? null
-      : 'เลือกหมวดย่อยภายใต้หมวดใหญ่ที่เลือก';
+      : 'Choose a matching subcategory.';
 }

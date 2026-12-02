@@ -44,7 +44,7 @@ class PickerHostState extends State<PickerHost> {
             FilledButton(
               onPressed: () =>
                   setState(() => valid = form.currentState!.validate()),
-              child: const Text('ตรวจข้อมูล'),
+              child: const Text('Validate'),
             ),
           ],
         ),
@@ -104,11 +104,14 @@ void main() {
     'AC25 no roots cannot pass validation and explains where to add one',
     (tester) async {
       final host = await open(tester);
-      expect(find.text('เพิ่มหมวดใหญ่ในหน้าหมวดหมู่ก่อนเลือก'), findsOneWidget);
-      await tester.tap(find.text('ตรวจข้อมูล'));
+      expect(
+        find.text('Add a main category in Categories before selecting one.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Validate'));
       await tester.pumpAndSettle();
       expect(host.valid, isFalse);
-      expect(find.text('เลือกหมวดใหญ่ให้ถูกต้อง'), findsOneWidget);
+      expect(find.text('Choose a valid main category.'), findsOneWidget);
     },
   );
 
@@ -117,11 +120,11 @@ void main() {
   ) async {
     await f.seedCategories();
     final host = await open(tester);
-    await tester.tap(find.text('ตรวจข้อมูล'));
+    await tester.tap(find.text('Validate'));
     await tester.pumpAndSettle();
     expect(host.valid, isFalse);
     await choose(tester, 'category-root', 'อาหาร');
-    await tester.tap(find.text('ตรวจข้อมูล'));
+    await tester.tap(find.text('Validate'));
     await tester.pumpAndSettle();
     expect(host.valid, isTrue);
     expect(host.selection.categoryId, f.root);
@@ -149,7 +152,7 @@ void main() {
       expect(host.selection.subcategoryId, isNull);
       await choose(tester, 'category-child', 'บิลบ้าน');
       expect(host.selection.subcategoryId, otherChild);
-      await choose(tester, 'category-child', 'ไม่เลือกหมวดย่อย');
+      await choose(tester, 'category-child', 'No subcategory');
       expect(host.selection.subcategoryId, isNull);
     },
   );
@@ -163,17 +166,17 @@ void main() {
         tester,
         initial: CategorySelection(categoryId: f.root, subcategoryId: wrong),
       );
-      await tester.tap(find.text('ตรวจข้อมูล'));
+      await tester.tap(find.text('Validate'));
       await tester.pumpAndSettle();
       expect(host.valid, isFalse);
-      expect(find.text('เลือกหมวดย่อยภายใต้หมวดใหญ่ที่เลือก'), findsOneWidget);
+      expect(find.text('Choose a matching subcategory.'), findsOneWidget);
       expect(tester.takeException(), isNull);
       host.change(const CategorySelection(categoryId: 9999));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ตรวจข้อมูล'));
+      await tester.tap(find.text('Validate'));
       await tester.pumpAndSettle();
       expect(host.valid, isFalse);
-      expect(find.text('เลือกหมวดใหญ่ให้ถูกต้อง'), findsOneWidget);
+      expect(find.text('Choose a valid main category.'), findsOneWidget);
     },
   );
 
@@ -190,14 +193,14 @@ void main() {
       expect(find.text('ชื่อใหม่'), findsOneWidget);
       await f.categories.delete(f.child);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ตรวจข้อมูล'));
+      await tester.tap(find.text('Validate'));
       await tester.pumpAndSettle();
       expect(host.valid, isFalse);
       host.change(host.selection.withSubcategory(null));
       await tester.pumpAndSettle();
       await f.categories.delete(f.root);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ตรวจข้อมูล'));
+      await tester.tap(find.text('Validate'));
       await tester.pumpAndSettle();
       expect(host.valid, isFalse);
       expect(tester.takeException(), isNull);
@@ -217,19 +220,19 @@ void main() {
         settle: false,
       );
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      await tester.tap(find.text('ตรวจข้อมูล'));
+      await tester.tap(find.text('Validate'));
       await tester.pump();
       expect(host.valid, isFalse);
-      expect(find.text('รอโหลดหมวดหมู่'), findsOneWidget);
+      expect(find.text('Wait for categories to load.'), findsOneWidget);
       gate.complete();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ตรวจข้อมูล'));
+      await tester.tap(find.text('Validate'));
       await tester.pumpAndSettle();
-      expect(find.text('โหลดหมวดหมู่ไม่สำเร็จ'), findsOneWidget);
+      expect(find.text('Could not load categories.'), findsOneWidget);
       repository.failWatch = false;
-      await tester.tap(find.text('ลองโหลดหมวดหมู่อีกครั้ง'));
+      await tester.tap(find.text('Retry loading categories'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ตรวจข้อมูล'));
+      await tester.tap(find.text('Validate'));
       await tester.pumpAndSettle();
       expect(host.valid, isTrue);
       expect(host.selection.categoryId, f.root);

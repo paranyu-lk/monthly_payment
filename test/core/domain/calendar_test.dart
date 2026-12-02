@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:monthly_payment/core/domain/clock.dart';
 import 'package:monthly_payment/core/domain/local_date.dart';
 import 'package:monthly_payment/core/domain/year_month.dart';
-import 'package:monthly_payment/core/presentation/thai_calendar.dart';
+import 'package:monthly_payment/core/presentation/calendar_labels.dart';
 
 void main() {
   group('YearMonth', () {
@@ -92,25 +92,28 @@ void main() {
       expect(YearMonth(2027, 1) == Object(), isFalse);
     });
 
-    test('Thai month labels use all twelve months and Gregorian years', () {
-      final expected = [
-        'มกราคม',
-        'กุมภาพันธ์',
-        'มีนาคม',
-        'เมษายน',
-        'พฤษภาคม',
-        'มิถุนายน',
-        'กรกฎาคม',
-        'สิงหาคม',
-        'กันยายน',
-        'ตุลาคม',
-        'พฤศจิกายน',
-        'ธันวาคม',
-      ];
-      for (var m = 1; m <= 12; m++) {
-        expect(thaiMonthLabel(YearMonth(2027, m)), '${expected[m - 1]} 2027');
-      }
-    });
+    test(
+      'RG21 English month labels use all twelve months and Gregorian years',
+      () {
+        final expected = [
+          'January',
+          'February',
+          'March',
+          'April',
+          'May',
+          'June',
+          'July',
+          'August',
+          'September',
+          'October',
+          'November',
+          'December',
+        ];
+        for (var m = 1; m <= 12; m++) {
+          expect(monthLabel(YearMonth(2027, m)), '${expected[m - 1]} 2027');
+        }
+      },
+    );
   });
 
   group('LocalDate / Clock', () {

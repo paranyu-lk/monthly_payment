@@ -12,7 +12,7 @@ void main() {
 
   test('AC25 name validation distinguishes blank input and preserves valid Thai names', () {
     for (final value in [null, '', '  ', '\t\n']) {
-      expect(categoryNameError(value), 'กรอกชื่อหมวด');
+      expect(categoryNameError(value), 'Enter a category name.');
     }
     expect(categoryNameError(' อาหาร 🍜 '), isNull);
   });
@@ -73,11 +73,11 @@ void main() {
     }
     expect(
       categoryFailureMessage(const CategoryInUse(), 'fallback'),
-      contains('รายการอ้างอิง'),
+      contains('references'),
     );
     expect(
-      categoryFailureMessage(StateError('private SQL details'), 'ลองอีกครั้ง'),
-      'ลองอีกครั้ง',
+      categoryFailureMessage(StateError('private SQL details'), 'Try again'),
+      'Try again',
     );
   });
 }

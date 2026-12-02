@@ -58,7 +58,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
         _saving = false;
         _failure = categoryFailureMessage(
           error,
-          'บันทึกหมวดไม่สำเร็จ โปรดลองอีกครั้ง',
+          'Could not save the category. Try again.',
         );
       });
     }
@@ -75,16 +75,16 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
     final discard = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('ทิ้งการแก้ไขหรือไม่?'),
-        content: const Text('ข้อมูลที่ยังไม่บันทึกจะหายไป'),
+        title: const Text('Discard changes?'),
+        content: const Text('Your unsaved changes will be lost.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('แก้ไขต่อ'),
+            child: const Text('Keep editing'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('ทิ้งการแก้ไข'),
+            child: const Text('Discard changes'),
           ),
         ],
       ),
@@ -99,8 +99,9 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
   @override
   Widget build(BuildContext context) {
     final child = widget.parent != null || widget.category?.parentId != null;
-    final title =
-        '${widget.category == null ? 'เพิ่ม' : 'แก้ชื่อ'}${child ? 'หมวดย่อย' : 'หมวดใหญ่'}';
+    final title = widget.category == null
+        ? (child ? 'Add subcategory' : 'Add main category')
+        : (child ? 'Rename subcategory' : 'Rename main category');
     return PopScope<bool>(
       // Inspect the controller at pop time, even if typing has not rebuilt yet.
       canPop: _allowPop,
@@ -114,7 +115,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
               padding: const EdgeInsets.all(16),
               children: [
                 if (widget.parent case final parent?) ...[
-                  Text('หมวดใหญ่: ${parent.name}'),
+                  Text('Main category: ${parent.name}'),
                   const SizedBox(height: 16),
                 ],
                 TextFormField(
@@ -123,7 +124,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
                   enabled: !_saving,
                   textInputAction: TextInputAction.done,
                   decoration: const InputDecoration(
-                    labelText: 'ชื่อหมวด',
+                    labelText: 'Category name',
                     border: OutlineInputBorder(),
                   ),
                   validator: categoryNameError,
@@ -146,12 +147,12 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
                   const Padding(
                     padding: EdgeInsets.only(bottom: 16),
                     child: LinearProgressIndicator(
-                      semanticsLabel: 'กำลังบันทึกหมวด',
+                      semanticsLabel: 'Saving category',
                     ),
                   ),
                 FilledButton(
                   onPressed: _saving ? null : _save,
-                  child: Text(_saving ? 'กำลังบันทึก' : 'บันทึก'),
+                  child: Text(_saving ? 'Saving' : 'Save'),
                 ),
               ],
             ),

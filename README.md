@@ -1,72 +1,74 @@
-# monthly_payment
+# Monthly Payment
 
-แอปวางแผนภาระจ่ายรายเดือน ภาษาไทย/เงินบาท สำหรับ Android และ iOS เก็บข้อมูลในเครื่องและใช้ออฟไลน์ตามขอบเขต MVP
+A personal monthly payment planner built with Flutter for Android and iOS. The MVP uses **English UI and Thai baht (THB)**, stores data on the device, and works offline. User-entered Unicode names and notes, including Thai, are preserved.
 
 ## Product requirements
 
-ข้อกำหนดผลิตภัณฑ์และเกณฑ์ตรวจรับ: [PRD แอปวางแผนภาระจ่ายรายเดือน](docs/PRD.md)
+See the [Monthly Payment Planner PRD](docs/PRD.md) for product scope and acceptance criteria.
 
 ## Implementation and testing
 
-- [แผน implementation และรอบ commit](docs/IMPLEMENTATION_PLAN.md)
-- [ตาราง FR/AC และ test ที่ต้องรองรับ](docs/TEST_MATRIX.md)
-- [ข้อตกลงการพัฒนาและ quality gates](AGENTS.md)
+- [Implementation plan and delivery rounds](docs/IMPLEMENTATION_PLAN.md)
+- [Feature, acceptance, and regression test matrix](docs/TEST_MATRIX.md)
+- [Working agreement and quality gates](AGENTS.md)
 
-ทุก feature ส่งพร้อม test ในรอบเดียวกัน โดยผู้ใช้เป็นคน stage, commit และ push เอง ดูสถานะและหลักฐานการตรวจใน test matrix ก่อนเริ่มรอบถัดไป
+Every feature ships with comprehensive tests in the same delivery round. The user owns staging, commits, and pushes. Check the matrix for actual evidence and remaining work before starting the next round.
 
 ## Development
 
-ใช้ Flutter **3.47.5 / Dart 3.13.4** ตาม `.fvmrc` ใช้ FVM หรือเพิ่ม Flutter SDK รุ่นนี้ใน PATH แล้วรันจาก root โปรเจกต์:
+Use Flutter **3.47.5 / Dart 3.13.4**, pinned in `.fvmrc`. Use FVM or put that Flutter SDK on PATH, then run from the project root:
 
 ```sh
 flutter pub get --enforce-lockfile
 flutter run
 ```
 
-รอบ 3 เปิดจัดการหมวดหมู่ได้จากปุ่มรูปหมวดหมู่ในหน้าสรุป เพิ่มหมวดใหญ่ แล้วใช้เมนูของหมวดเพื่อเพิ่มหมวดย่อย แก้ชื่อ หรือลบหมวดที่ไม่ถูกอ้างอิง ข้อมูลบันทึกใน SQLite จริง หน้าสรุปการเงินและฟอร์มรายรับ/ภาระจะเชื่อมในรอบของแต่ละ feature ดูสถานะจริงใน test matrix
+Round 3 adds category management through the category icon on the summary screen. Add a main category, then use its menu to add subcategories, rename, or delete unused categories. Data is stored in real SQLite. The financial summary and income/obligation forms will be connected in their respective rounds; see the test matrix for current progress.
+
+The interface, validation, confirmations, accessibility labels, and month names are English even on a Thai-configured device. Years are Gregorian. Currency stays THB, shown with two decimals (for example `THB 1,500.00`); changing the UI language does not convert existing money or saved text.
 
 ## Verification
 
-คำสั่งหลักที่ใช้ร่วมกับ CI ตรวจ SDK version, format, analyzer, schema/snapshot consistency, unit/widget/repository tests ทั้งหมด และ coverage:
+The shared local/CI command checks the SDK version, formatting, analyzer, schema/snapshot consistency, complete unit/widget/repository tests, and coverage:
 
 ```sh
 dart run tool/verify.dart
 ```
 
-แก้ format ด้วย `dart format lib test tool integration_test` ก่อนรัน verification หากไม่ใช้ Flutter SDK ใน PATH ตัว verifier จะหา Flutter ข้าง Dart SDK ที่ใช้รัน หรือกำหนด executable ผ่าน `FLUTTER_BIN` ได้
+Format changes with `dart format lib test tool integration_test` first. If Flutter is not on PATH, the verifier finds it beside the running Dart SDK; `FLUTTER_BIN` can override the executable.
 
-Coverage ต้อง ≥95% สำหรับ domain/application และ ≥85% สำหรับ handwritten production code ใน `lib/` ทั้งหมด ยกเว้นไฟล์ `.g.dart` ที่มี generator header จริงเท่านั้น ไฟล์ที่ไม่มี coverage record หรือไม่มี DA lines ทำให้ gate ตกทันที ไม่ตัดไฟล์ที่ยังไม่ทดสอบออกจากรายงาน ผลอยู่ที่ `coverage/lcov.info` ซึ่งไม่ commit
+Coverage must be at least 95% for domain/application and 85% for all handwritten production Dart under `lib/`. Only `.g.dart` files with a real generator header are excluded. Missing coverage records or DA lines fail the gate; untested files are not removed from the denominator. Output is `coverage/lcov.info`, which is not committed.
 
-Build และ integration tests บนอุปกรณ์ที่เปิดแล้ว ใช้ device ID จาก `flutter devices`:
+For build and integration tests on an already running device, take its ID from `flutter devices`:
 
 ```sh
 dart run tool/verify.dart mobile android DEVICE_ID
 dart run tool/verify.dart mobile ios SIMULATOR_UDID
 ```
 
-โหมด mobile เป็น gate เพิ่มเติมหลังคำสั่งหลัก โดย build debug และรันทุก test ใน `integration_test/` ต้องใช้ Android SDK/JDK สำหรับ Android และ macOS/Xcode/iOS Simulator สำหรับ iOS คำสั่ง iOS นี้ตรวจ simulator แบบไม่ลงนาม ไม่ใช่ release/device build
+Mobile verification is an additional gate after the main command. It builds debug and runs every file in `integration_test/`. Android requires the Android SDK/JDK; iOS requires macOS/Xcode and an iOS simulator. The iOS command checks an unsigned simulator build, not a release or signed device build.
 
-GitHub Actions รัน quality gate ทุก push/PR แล้วจึง build/test บน Android emulator และ iPhone simulator ใช้ Flutter version จาก `.fvmrc` และ lockfile เดียวกับ local ผลบน emulator/simulator ไม่แทนการตรวจ Android จริงตาม PRD
+GitHub Actions runs the quality gate on every push/PR, followed by Android-emulator and iPhone-simulator builds/tests, using `.fvmrc` and the same lockfile. Emulator/simulator evidence does not replace the PRD's physical Android acceptance.
 
 ## Core data contracts
 
-- `Money`: signed 64-bit integer satang; input เป็นเลขไม่ติดลบทศนิยมไม่เกินสองตำแหน่ง ไม่มี comma/exponent; trim ช่องว่างรอบค่าและรับศูนย์อย่างชัดเจน ผลต่างอาจติดลบ และ arithmetic overflow ถูกปฏิเสธแทนการวนค่า
-- `YearMonth`: ปี ค.ศ.1–9999 เก็บเป็น `YYYY-MM`; การเลื่อนเดือนตรวจขอบเขตและวันประจำ 29–31 clamp ตามเดือนปลายทาง
-- `LocalDate`: วันที่ปฏิทินจริง เก็บเป็น `YYYY-MM-DD` โดยไม่แปลง timezone; `SystemClock` อ่านวันนี้ตาม timezone ท้องถิ่นผ่าน dependency ที่ override ใน test ได้
+- `Money`: signed 64-bit integer satang. Input accepts non-negative numbers with up to two decimal places, without grouping commas or exponents. Surrounding whitespace is trimmed; explicit zero is valid. Differences may be negative, and arithmetic overflow is rejected.
+- `YearMonth`: Gregorian year 1–9999, stored as `YYYY-MM`. Month arithmetic checks bounds; scheduled days 29–31 clamp to the destination month's final day.
+- `LocalDate`: valid calendar date, stored as `YYYY-MM-DD` without timezone conversion. `SystemClock` reads the local date through a dependency that tests can override.
 
 ## Database development
 
-[Schema](lib/core/data/schema.drift) รุ่น 1 มีหมวด ต้นแบบ/รุ่นที่มีผล รายการภาระและรายรับรายเดือน เก็บ payment actual/date ในรายการภาระเดียวกัน [Repository interfaces](lib/core/domain/financial_records.dart) ไม่อ้างอิง Drift; [providers](lib/core/data/database_providers.dart) ใช้ฐานข้อมูลร่วมและปิด connection เมื่อ scope ถูก dispose
+[Schema](lib/core/data/schema.drift) version 1 stores categories, templates and effective revisions, monthly obligations, and income. Payment actual amounts and dates belong to the obligation row. [Repository interfaces](lib/core/domain/financial_records.dart) do not depend on Drift; [providers](lib/core/data/database_providers.dart) share a database and close its connection when their scope is disposed.
 
-ฐานข้อมูลจริงชื่อ `monthly_payment.sqlite` อยู่ใน application support directory ของเครื่อง ไม่อยู่ใน Git Tests ใช้ in-memory SQLite หรือ directory ชั่วคราวแยกกัน Native integration ใช้ test directory แยกจากข้อมูลแอป
+The production file is `monthly_payment.sqlite` in the device's application support directory, outside Git. Tests use isolated in-memory SQLite or temporary directories. Native integration uses a separate test directory, not production app data.
 
-สร้างโค้ดหลังแก้ schema:
+Regenerate code after schema edits:
 
 ```sh
 dart run build_runner build
 ```
 
-เมื่อเปลี่ยน schema ที่เคยส่งมอบแล้ว ให้เพิ่ม `schemaVersion`, เขียน migration ที่รักษาข้อมูลเดิม และสร้าง snapshot รุ่นใหม่ด้วย:
+For an already delivered schema, increment `schemaVersion`, write a data-preserving migration, and create the new snapshot:
 
 ```sh
 dart run drift_dev make-migrations
@@ -75,17 +77,17 @@ dart format lib test tool integration_test
 dart run tool/verify.dart
 ```
 
-Commit source schema, generated Dart, snapshots และ test helpers ไปพร้อมกัน ห้ามแก้ generated files ด้วยมือหรือเขียนทับ snapshot รุ่นเก่าที่ส่งมอบแล้ว `tool/check_schema.dart` export schema/helpers ไป temp เพื่อเปรียบเทียบโดยไม่แก้ไฟล์เหล่านี้ ส่วน schema tests ตรวจ runtime database ที่สร้างจาก generated Dart ให้ตรง snapshot ด้วย
+Commit source schema, generated Dart, snapshots, and helpers together. Do not hand-edit generated files or overwrite delivered snapshots. `tool/check_schema.dart` exports schema/helpers into temporary files for comparison; schema tests also compare the generated runtime database to its snapshot.
 
-รุ่น 1 เป็นฐานข้อมูลรุ่นแรก จึงตรวจ fresh schema, เปิด snapshot เดิม และปิด/เปิดไฟล์ซ้ำ; ยังไม่มี migration ข้ามรุ่นให้กล่าวว่าผ่าน หากพบ schema ที่ไม่รองรับ แอปปฏิเสธการเปิดโดยไม่ recreate หรือล้างข้อมูล
+Version 1 is the first schema. Verification covers fresh schema, opening the existing snapshot, and closing/reopening files; no cross-version migration exists yet. Unsupported schemas are rejected without recreating or clearing data.
 
-Repository `save` ใช้ id ว่างสำหรับ insert; id ที่ระบุต้องมีอยู่แล้วและเป็นการแทน snapshot ทั้งรายการ รวมการล้าง optional fields ที่ส่งเป็น null ไม่ใช่ partial patch Monthly queries คืน cancellation rows ด้วยเพื่อให้ engine แยก tombstones ออกจากภาระก่อนคำนวณ Scoped edits, generation, payment confirmation และการกรองสรุปเป็นงานรอบถัดไป
+Repository `save` inserts when no ID is supplied. A supplied ID must exist and replaces the whole snapshot, including clearing optional fields passed as null; it is not a partial patch. Monthly queries include cancellation rows so the engine can distinguish tombstones from obligations. Scoped edits, generation, payment confirmation, and summary filtering belong to later rounds.
 
 ## Categories
 
-- [Category service](lib/features/categories/application/category_service.dart) ตรวจชื่อและ parent ก่อนเขียนด้วย unit of work การเปลี่ยนชื่อคง ID และความเป็นเจ้าของหมวดเดิมไว้
-- การลบหมวดตรวจ children, template versions และ expense snapshots ใน transaction แล้วคืน `CategoryInUse` เมื่อมีอ้างอิง FK ของ SQLite ยังคงป้องกันการลบผ่าน SQL โดยตรงด้วย ไม่มีการลบข้อมูลการเงินตามหมวด
-- แบบฟอร์มเก็บ input เมื่อบันทึกล้มเหลว ป้องกัน submit ซ้ำระหว่างรอ และตรวจข้อความล่าสุดก่อนอนุญาตให้ย้อนกลับจากการแก้ที่ยังไม่บันทึก
-- มี progress ระหว่าง save/delete และแสดงผลของคำสั่งล่าสุดแทนข้อความเก่าในคิว เพื่อให้เหตุผลที่บันทึกหรือลบไม่ได้แสดงทันที
-- [CategoryPicker](lib/features/categories/presentation/category_picker.dart) เป็น controlled form fields รับ `CategorySelection` และ `onChanged` หมวดใหญ่บังคับ หมวดย่อยไม่บังคับ เปลี่ยนหมวดใหญ่แล้วล้างหมวดย่อยเดิม และตรวจ stale/ข้าม parent selections ได้ ตัว component จะเชื่อมในฟอร์มภาระรอบ 7
-- Category stream มี loading/error/retry states และแสดงชื่อที่อัปเดตจากฐานข้อมูล ไม่สร้างหมวดตัวอย่างอัตโนมัติ ชื่อซ้ำได้ตามขอบเขต PRD และไม่มีการย้ายหมวดย่อยไปหมวดใหญ่อื่นใน MVP
+- The [category service](lib/features/categories/application/category_service.dart) validates names and parents and writes through a unit of work. Renaming retains IDs and parent ownership.
+- Deletion checks children, template revisions, and expense snapshots transactionally and returns `CategoryInUse` for references. SQLite foreign keys also protect direct SQL deletion. Financial records are never deleted with a category.
+- Forms retain input after a failed save, prevent duplicate submission while pending, and check the latest text before allowing an unsaved edit to be discarded.
+- Save/delete progress is visible. The latest operation's result replaces queued messages so refusals are shown immediately.
+- [CategoryPicker](lib/features/categories/presentation/category_picker.dart) is controlled through `CategorySelection` and `onChanged`. Main category is required, subcategory optional. Changing the main category clears the child, and stale or mismatched choices are rejected. It will connect to the obligation form in round 7.
+- Category streams have loading/error/retry states and reflect saved names. No categories are seeded automatically. Duplicate names are allowed; moving a subcategory to another parent is outside the MVP.

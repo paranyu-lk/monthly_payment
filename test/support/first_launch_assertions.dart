@@ -2,18 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> expectEmptyJanuary2027(WidgetTester tester) async {
-  expect(find.text('แผนรายเดือน'), findsOneWidget);
-  expect(find.text('มกราคม 2027'), findsOneWidget);
+  expect(find.text('Monthly Payment'), findsOneWidget);
+  expect(find.text('January 2027'), findsOneWidget);
   expect(
     Localizations.localeOf(tester.element(find.byType(Scaffold))),
-    const Locale('th', 'TH'),
+    const Locale('en', 'US'),
   );
   for (final label in [
-    'รายรับรวม',
-    'ภาระรวม',
-    'จ่ายแล้ว',
-    'ยังต้องจ่าย',
-    'เงินเหลือตามแผน',
+    'Income',
+    'Total obligations',
+    'Paid',
+    'Unpaid',
+    'Planned balance',
   ]) {
     await tester.scrollUntilVisible(find.text(label), 120);
     final card = find.ancestor(
@@ -21,14 +21,14 @@ Future<void> expectEmptyJanuary2027(WidgetTester tester) async {
       matching: find.byType(Card),
     );
     expect(
-      find.descendant(of: card, matching: find.text('0.00 บาท')),
+      find.descendant(of: card, matching: find.text('THB 0.00')),
       findsOneWidget,
     );
   }
-  await tester.scrollUntilVisible(find.text('ยังไม่มีภาระในเดือนนี้'), 120);
-  expect(find.text('ยังไม่มีภาระในเดือนนี้'), findsOneWidget);
+  await tester.scrollUntilVisible(find.text('No obligations this month.'), 120);
+  expect(find.text('No obligations this month.'), findsOneWidget);
   expect(
-    find.text('เริ่มวางแผนด้วยรายรับ หมวดหมู่ และภาระจ่ายของคุณ'),
+    find.text('Start with your income, categories, and obligations.'),
     findsOneWidget,
   );
   expect(find.text('ค่าเช่า'), findsNothing);

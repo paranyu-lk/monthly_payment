@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/application/clock_provider.dart';
 import '../../../core/domain/money.dart';
-import '../../../core/presentation/thai_calendar.dart';
+import '../../../core/presentation/calendar_labels.dart';
 import '../../categories/presentation/category_management_page.dart';
 
 /// First-launch shell. Repository-backed summaries arrive with the data features.
@@ -15,10 +15,10 @@ class MonthlySummaryPage extends ConsumerWidget {
     final month = ref.watch(currentMonthProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('แผนรายเดือน'),
+        title: const Text('Monthly Payment'),
         actions: [
           IconButton(
-            tooltip: 'จัดการหมวดหมู่',
+            tooltip: 'Manage categories',
             icon: const Icon(Icons.category_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
@@ -33,16 +33,16 @@ class MonthlySummaryPage extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              thaiMonthLabel(month),
+              monthLabel(month),
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 16),
             for (final label in const [
-              'รายรับรวม',
-              'ภาระรวม',
-              'จ่ายแล้ว',
-              'ยังต้องจ่าย',
-              'เงินเหลือตามแผน',
+              'Income',
+              'Total obligations',
+              'Paid',
+              'Unpaid',
+              'Planned balance',
             ])
               Card(
                 child: Padding(
@@ -56,7 +56,7 @@ class MonthlySummaryPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${Money.zero.format()} บาท',
+                        'THB ${Money.zero.format()}',
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
                     ],
@@ -64,9 +64,9 @@ class MonthlySummaryPage extends ConsumerWidget {
                 ),
               ),
             const SizedBox(height: 24),
-            const Text('ยังไม่มีภาระในเดือนนี้'),
+            const Text('No obligations this month.'),
             const SizedBox(height: 8),
-            const Text('เริ่มวางแผนด้วยรายรับ หมวดหมู่ และภาระจ่ายของคุณ'),
+            const Text('Start with your income, categories, and obligations.'),
           ],
         ),
       ),

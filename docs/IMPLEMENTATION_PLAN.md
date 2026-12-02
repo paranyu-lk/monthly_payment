@@ -12,12 +12,18 @@
 
 ก่อนรอบ 0 มี README ที่ผู้ใช้แก้ไว้และ PRD ที่ยัง untracked ต้องรักษาเนื้อหาเดิมและรวมในชุดเอกสารที่ผู้ใช้ตรวจเพื่อ commit
 
+## การปรับภาษาหลังรอบ 3 — 2 ธันวาคม 2026
+
+ตามคำขอผู้ใช้ เปลี่ยน PRD และภาษาแอปหลักเป็นอังกฤษ โดยคง THB ทศนิยมสองตำแหน่ง เงินระดับสตางค์ และปี ค.ศ. ใช้ภาษาอังกฤษสำหรับปุ่ม validation, confirmations, accessibility labels และชื่อเดือน แม้อุปกรณ์ใช้ภาษาไทย ข้อมูลชื่อ/หมายเหตุ Unicode ที่ผู้ใช้กรอก รวมถึงภาษาไทย ต้องคงเดิม ไม่เปลี่ยน schema หรือข้อมูลการเงิน
+
+ส่งเป็น commit แยกก่อนรอบ 4 พร้อม regression RG21, อัปเดต unit/widget/native tests, quality gate และ native integration ทั้งสองแพลตฟอร์ม ผู้ใช้ stage/commit/push เอง รอบ 4 ยังไม่เริ่ม หลักฐานรอบเก่าเป็นผลของโค้ดในรอบนั้น ไม่ใช่ผลยืนยันภาษาอังกฤษ
+
 ## สถาปัตยกรรมและ interfaces
 
 - ใช้ Drift/SQLite สำหรับข้อมูลในเครื่อง และ Riverpod แบบไม่ใช้ code generation สำหรับ state/DI เลือก dependency รุ่น stable ที่รองรับ SDK นี้และ commit lockfile ใช้ Drift code generation พร้อมเก็บ generated files และ schema snapshots ใน Git
 - จัด `lib/core/` สำหรับชนิดข้อมูลและฐานข้อมูลร่วม และ `lib/features/` สำหรับ categories, income, expenses, recurring, summary และ payments แยก domain, application, data และ presentation ตามความจำเป็น UI ไม่เรียก SQL โดยตรง
 - `Money` เก็บจำนวนเต็มสตางค์ แปลงจากข้อความที่ตรวจแล้ว แสดงเงินบาทสองตำแหน่ง แยกศูนย์จากค่าที่ไม่ได้กรอก และไม่ใช้ floating point คำนวณเงิน
-- `YearMonth` และ `LocalDate` เก็บค่าปฏิทินที่ไม่เลื่อนเมื่อเปลี่ยน timezone; `Clock` ให้วันที่ท้องถิ่นและแทนค่าใน tests ได้ หน้าจอใช้ชื่อเดือนภาษาไทยและปี ค.ศ. ตามตัวอย่าง PRD
+- `YearMonth` และ `LocalDate` เก็บค่าปฏิทินที่ไม่เลื่อนเมื่อเปลี่ยน timezone; `Clock` ให้วันที่ท้องถิ่นและแทนค่าใน tests ได้ หน้าจอใช้ชื่อเดือนภาษาอังกฤษและปี ค.ศ. ตามตัวอย่าง PRD
 - Repository interfaces รองรับหมวด รายรับ ภาระ รายการประจำ และการจ่าย ส่วน application/use cases จัดการ validation, transactions, generation, scoped edits และ impact preview
 - Riverpod อ่านสถานะจาก repositories และแสดง loading/error/success อัปเดตหน้าสรุปหลัง transaction สำเร็จ ทดสอบแต่ละ provider ด้วย container ใหม่
 
@@ -54,7 +60,7 @@
 
 ## หน้าจอและสถานะ
 
-ใช้ Material 3 ภาษาไทย/THB หน้าแรกคือสรุปรายเดือน มีเดือนปัจจุบัน อีก 12 เดือน ประวัติที่มีข้อมูล และปุ่มกลับเดือนปัจจุบัน เชื่อมไปหน้ารายรับ หมวดหมู่ รายการประจำ แบบฟอร์มภาระ และรายละเอียด/การจ่าย
+ใช้ Material 3 ภาษาอังกฤษ/THB หน้าแรกคือสรุปรายเดือน มีเดือนปัจจุบัน อีก 12 เดือน ประวัติที่มีข้อมูล และปุ่มกลับเดือนปัจจุบัน เชื่อมไปหน้ารายรับ หมวดหมู่ รายการประจำ แบบฟอร์มภาระ และรายละเอียด/การจ่าย
 
 หน้าสรุปมียอดห้าช่อง หมวดที่ขยายได้ ป้ายประมาณการแยกจากสถานะจ่าย ลำดับงวด วันครบกำหนด และบิลค้างที่กลับไปรายการเดิมได้ หน้าผ่อนแสดงเดือนสุดท้ายก่อนบันทึก ทุก confirmation ใช้ชื่อเดือนจริงที่เลือก
 
@@ -67,7 +73,7 @@
 | รอบ | Commit message ที่เสนอ | งานและ test ในรอบเดียวกัน | AC หลัก |
 | --- | --- | --- | --- |
 | 0 | `docs: define implementation and testing contract` | เก็บ PRD/README เพิ่มแผน test matrix และ AGENTS ตรวจความครบของ FR/AC, ลิงก์ และการรักษา PRD | ตรวจเอกสารเท่านั้น |
-| 1 | `build: establish app foundation and quality gates` | โครงชั้นโปรแกรม Riverpod ภาษาไทย Money/YearMonth/LocalDate/Clock หน้าเริ่มต้นยอดศูนย์ และ CI; test ศูนย์/สตางค์/ข้อมูลผิด ข้ามปี leap year และ coverage checker | AC01, AC23, AC25 บางส่วน |
+| 1 | `build: establish app foundation and quality gates` | โครงชั้นโปรแกรม Riverpod (รอบ 1 ใช้ไทย; ปรับเป็นอังกฤษหลังรอบ 3) Money/YearMonth/LocalDate/Clock หน้าเริ่มต้นยอดศูนย์ และ CI; test ศูนย์/สตางค์/ข้อมูลผิด ข้ามปี leap year และ coverage checker | AC01, AC23, AC25 บางส่วน |
 | 2 | `feat: add transactional local persistence` | Drift schema/repositories/constraints/snapshots; test real SQLite, file reopen, rollback, FK, unique และ migration เมื่อมีรุ่นก่อนหน้า | AC24, AC27 ส่วนข้อมูล |
 | 3 | `feat: manage two-level categories` | หมวด CRUD และตัวเลือกหมวดร่วม; test ownership, ระดับที่สาม, rename ไม่เปลี่ยนเงิน, delete ที่มีอ้างอิง | AC04, AC25, AC26 |
 | 4 | `feat: generate recurring monthly plans` | Engine เงินเดือน บิล ครั้งเดียว ผ่อน และ due date; test งวด/ยอดรวม เปิดซ้ำ concurrency เดือนสั้น ค้างไม่เลื่อนงวด และเดือนที่ไม่เคยเปิด | AC10, AC11, AC15–AC17, AC22 |
@@ -133,6 +139,6 @@ Critical branches ด้านเงิน ประวัติ วัน แ�
 
 Baseline `flutter test --no-pub` ในช่วงวางแผนเคยติดสิทธิ์เขียน engine cache ภายนอก workspace รอบ 1 รันด้วยสิทธิ์ SDK/cache ที่จำเป็นได้แล้ว และผ่าน format/analyze/unit/widget/coverage gate ดูผลใน test matrix สำหรับการรันผ่าน agent ให้ใช้สิทธิ์ที่จำเป็นกับ Flutter/Dart และอุปกรณ์แทนการเปลี่ยน configuration ของผู้ใช้
 
-Scope ยังคงตาม PRD: offline, on-device, Thai, THB ไม่มี accounts/sync/notifications/backend/backup ข้อเปลี่ยนแปลงผลิตภัณฑ์ในอนาคตต้องปรับ PRD/plan/matrix ให้สัมพันธ์กัน
+Scope ยังคงตาม PRD: offline, on-device, English UI, THB ไม่มี accounts/sync/notifications/backend/backup ข้อเปลี่ยนแปลงผลิตภัณฑ์ในอนาคตต้องปรับ PRD/plan/matrix ให้สัมพันธ์กัน
 
 อ้างอิงเทคนิค: [Drift setup](https://drift.simonbinder.eu/setup/), [Drift testing](https://drift.simonbinder.eu/testing/), [Drift migrations](https://drift.simonbinder.eu/migrations/), [Riverpod testing](https://riverpod.dev/docs/how_to/testing)

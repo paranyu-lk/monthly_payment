@@ -46,10 +46,10 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('จัดการหมวดหมู่'));
+        await tester.tap(find.byTooltip('Manage categories'));
         await tester.pumpAndSettle();
         expect(
-          find.text('ยังไม่มีหมวดหมู่ เริ่มจากเพิ่มหมวดใหญ่'),
+          find.text('No categories yet. Add a main category to get started.'),
           findsOneWidget,
         );
         Future<void> save(String value) async {
@@ -57,7 +57,7 @@ void main() {
             find.byKey(const ValueKey('category-name')),
             value,
           );
-          await tester.tap(find.text('บันทึก'));
+          await tester.tap(find.text('Save'));
           await tester.pumpAndSettle();
         }
 
@@ -70,11 +70,11 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        await tester.tap(find.text('เพิ่มหมวดใหญ่'));
+        await tester.tap(find.text('Add main category'));
         await tester.pumpAndSettle();
         await save('อาหาร');
         final root = (await f.categories.getAll()).single;
-        await action(root.id, 'เพิ่มหมวดย่อย');
+        await action(root.id, 'Add subcategory');
         await save('อาหารทั่วไป');
         final child = (await f.categories.getAll()).last;
         expect(child.parentId, root.id);
@@ -93,16 +93,18 @@ void main() {
             isOverride: true,
           ),
         );
-        await action(root.id, 'แก้ชื่อ');
+        await action(root.id, 'Rename');
         await save('อาหารประจำเดือน');
-        await action(child.id, 'แก้ชื่อ');
+        await action(child.id, 'Rename');
         await save('มื้อหลัก');
         for (final id in [root.id, child.id]) {
-          await action(id, 'ลบหมวด');
-          await tester.tap(find.widgetWithText(FilledButton, 'ลบหมวด'));
+          await action(id, 'Delete category');
+          await tester.tap(
+            find.widgetWithText(FilledButton, 'Delete category'),
+          );
           await tester.pumpAndSettle();
           expect(
-            find.textContaining('กรุณาจัดการรายการอ้างอิงก่อนลบ'),
+            find.textContaining('Remove those references before deleting it.'),
             findsWidgets,
           );
         }
@@ -112,12 +114,12 @@ void main() {
         expect(paid.paidOn, LocalDate(2027, 2, 1));
         expect(paid.categoryId, root.id);
         expect(paid.subcategoryId, child.id);
-        await tester.tap(find.text('เพิ่มหมวดใหญ่'));
+        await tester.tap(find.text('Add main category'));
         await tester.pumpAndSettle();
         await save('ไม่ใช้แล้ว');
         final unused = (await f.categories.getAll()).last.id;
-        await action(unused, 'ลบหมวด');
-        await tester.tap(find.widgetWithText(FilledButton, 'ลบหมวด'));
+        await action(unused, 'Delete category');
+        await tester.tap(find.widgetWithText(FilledButton, 'Delete category'));
         await tester.pumpAndSettle();
         expect((await f.categories.getAll()), hasLength(2));
         expect(find.byType(CategoryFormPage), findsNothing);

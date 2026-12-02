@@ -9,9 +9,9 @@ class MonthlyPaymentApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'แผนรายเดือน',
-      locale: const Locale('th', 'TH'),
-      supportedLocales: const [Locale('th', 'TH')],
+      title: 'Monthly Payment',
+      locale: const Locale('en', 'US'),
+      supportedLocales: const [Locale('en', 'US')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: ThemeData(
         useMaterial3: true,

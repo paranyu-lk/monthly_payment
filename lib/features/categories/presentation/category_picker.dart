@@ -33,31 +33,32 @@ class CategoryPicker extends ConsumerWidget {
         ? value.subcategoryId
         : null;
     final ready = enabled && categories != null;
-    String? unavailable() =>
-        state.hasError ? 'โหลดหมวดหมู่ไม่สำเร็จ' : 'รอโหลดหมวดหมู่';
+    String? unavailable() => state.hasError
+        ? 'Could not load categories.'
+        : 'Wait for categories to load.';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (state.isLoading)
-          const LinearProgressIndicator(semanticsLabel: 'กำลังโหลดหมวดหมู่'),
+          const LinearProgressIndicator(semanticsLabel: 'Loading categories'),
         if (state.hasError)
           TextButton(
             onPressed: () => ref.invalidate(categoriesProvider),
-            child: const Text('ลองโหลดหมวดหมู่อีกครั้ง'),
+            child: const Text('Retry loading categories'),
           ),
         if (categories != null && roots.isEmpty)
-          const Text('เพิ่มหมวดใหญ่ในหน้าหมวดหมู่ก่อนเลือก'),
+          const Text('Add a main category in Categories before selecting one.'),
         DropdownButtonFormField<int>(
           key: const ValueKey('category-root'),
           initialValue: rootId,
           isExpanded: true,
           itemHeight: null,
           decoration: const InputDecoration(
-            labelText: 'หมวดใหญ่',
+            labelText: 'Main category',
             border: OutlineInputBorder(),
             errorMaxLines: 3,
           ),
-          hint: const Text('เลือกหมวดใหญ่'),
+          hint: const Text('Choose a main category'),
           items: [
             for (final root in roots)
               DropdownMenuItem(
@@ -76,13 +77,13 @@ class CategoryPicker extends ConsumerWidget {
           isExpanded: true,
           itemHeight: null,
           decoration: const InputDecoration(
-            labelText: 'หมวดย่อย (ไม่บังคับ)',
+            labelText: 'Subcategory (optional)',
             border: OutlineInputBorder(),
             errorMaxLines: 3,
           ),
-          hint: const Text('ไม่เลือกหมวดย่อย'),
+          hint: const Text('No subcategory'),
           items: [
-            const DropdownMenuItem<int>(child: Text('ไม่เลือกหมวดย่อย')),
+            const DropdownMenuItem<int>(child: Text('No subcategory')),
             for (final child in children)
               DropdownMenuItem(
                 value: child.id,

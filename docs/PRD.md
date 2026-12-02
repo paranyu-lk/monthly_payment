@@ -1,322 +1,330 @@
-# PRD แอปวางแผนภาระจ่ายรายเดือน
+# Monthly Payment Planner PRD
 
-สถานะ: ขอบเขต MVP ยืนยันแล้ว พร้อมใช้วางแผนพัฒนา  
-วันที่: 1 ธันวาคม 2026  
-โปรเจกต์: `monthly_payment`  
-แพลตฟอร์ม: Flutter สำหรับ Android และ iOS โดยใช้ Android เป็นอุปกรณ์หลักในการตรวจรับ
+Status: Confirmed MVP scope, ready for implementation planning
 
-แอปช่วยให้ผู้ใช้ส่วนตัวรู้ล่วงหน้าว่าแต่ละเดือนต้องเตรียมเงินเท่าไร และเมื่อหักภาระทั้งหมดจากรายรับแล้วจะเหลือเงินตามแผนเท่าไร ผู้ใช้กรอกเงินเดือน บิลประจำ ค่าใช้จ่ายประมาณการ และรายการผ่อน จัดหมวดหมู่ใหญ่และย่อย แล้วติดตามว่ารายการใดจ่ายแล้วหรือยังต้องจ่าย
+Created: 1 December 2026
 
-เวอร์ชันแรกใช้ภาษาไทยและเงินบาท เก็บข้อมูลในเครื่องและทำงานออฟไลน์ ไม่มีบัญชีผู้ใช้ การซิงก์ การแจ้งเตือน หรือระบบสำรองข้อมูล
+Updated: 2 December 2026 — English is the primary product language; currency remains THB
 
-## ปัญหาและเป้าหมาย
+Project: `monthly_payment`
 
-ภาระรายเดือนมีทั้งยอดคงที่ ยอดที่ยังไม่ออกบิล และงวดผ่อนที่มีวันสิ้นสุด การรวมตัวเลขด้วยตัวเองทำให้มองไม่เห็นยอดที่ต้องเตรียมในเดือนถัดไป โดยเฉพาะเมื่อมีการเปลี่ยนยอดหรือผ่อนหมดบางรายการ
+Platforms: Flutter for Android and iOS, with Android as the primary acceptance device
 
-แอปต้องช่วยให้ผู้ใช้ทำสิ่งต่อไปนี้ได้:
+The app helps an individual plan how much money to prepare each month and how much planned income remains after all obligations. Users enter salary, recurring bills, estimated expenses, and installments, organize them into main categories and subcategories, and track paid and unpaid items.
 
-- เปิดดูภาระของเดือนปัจจุบันและแผนล่วงหน้าอีก 12 เดือน
-- เห็นรายรับ ภาระรวม จ่ายแล้ว ยังต้องจ่าย และเงินเหลือตามแผนในหน้าเดียว
-- แยกยอดประมาณการออกจากยอดจริง เพื่อประเมินความแน่นอนของแผน
-- ดูยอดรวมตามหมวดใหญ่และเจาะลงหมวดย่อยได้ โดยไม่กรอกยอดรวมซ้ำ
-- แก้รายการประจำได้ทั้งเฉพาะเดือนและตั้งแต่เดือนที่เลือกเป็นต้นไป โดยรักษาข้อมูลเดิม
-- กลับมาใช้งานต่อได้หลังปิดแอป โดยข้อมูลที่บันทึกไว้ยังอยู่
+The MVP uses an English interface and Thai baht (THB). It stores data on the device and works offline, without accounts, synchronization, notifications, or an app-managed backup system. User-entered names and notes support Unicode, including Thai. Changing the interface language must preserve existing data and financial behavior.
 
-เงินเหลือตามแผนอ้างอิงเฉพาะรายรับและภาระที่ผู้ใช้กรอก แอปไม่ได้เชื่อมยอดบัญชีธนาคาร และไม่ได้ติดตามการซื้อทุกครั้ง
+## Problem and goals
 
-## ผู้ใช้และสถานการณ์หลัก
+Monthly obligations include fixed amounts, bills whose actual amounts are not yet known, and installments with an end date. Manually combining them makes future obligations difficult to see, particularly when amounts change or installments finish.
 
-ผู้ใช้หลักคือเจ้าของแอปซึ่งวางแผนการเงินของตัวเอง ใช้ Android เป็นหลัก และต้องการกรอกข้อมูลบนมือถือโดยไม่ต้องเข้าสู่ระบบ
+The app must let users:
 
-| สถานการณ์ | ผลลัพธ์ที่ผู้ใช้ต้องได้ |
+- View the current month and the next 12 months.
+- See income, total obligations, paid, unpaid, and planned balance on one screen.
+- Distinguish estimates from actual amounts to understand the certainty of a plan.
+- View main-category totals and expand subcategories without entering totals twice.
+- Edit recurring items for one month or from a selected month onward while preserving history.
+- Continue after closing the app with saved data intact.
+
+Planned balance uses only the income and obligations entered by the user. The app does not connect to bank balances or track every purchase.
+
+## Users and main scenarios
+
+The primary user is the app owner planning personal finances, mainly on Android, with mobile data entry and no sign-in.
+
+| Scenario | Required outcome |
 | --- | --- |
-| ก่อนเริ่มเดือนใหม่ | เห็นรายรับที่ตั้งไว้ ภาระทั้งหมด และเงินเหลือตามแผน |
-| บิลค่าไฟยังไม่ออก | ใช้ยอดประมาณการในแผน และเห็นป้ายประมาณการ |
-| บิลจริงออกแล้ว | เปลี่ยนยอดเฉพาะเดือนนั้น โดยประมาณการของเดือนอื่นยังอยู่ |
-| จ่ายค่าเช่าแล้ว | บันทึกยอดและวันที่จ่าย ยอดจ่ายแล้วเพิ่มและยอดยังต้องจ่ายลด |
-| อยากรู้ค่าอาหารรวม | เห็นยอดอาหารทั่วไปและอาหารมื้อใหญ่รวมอยู่ในหมวดอาหาร |
-| กำลังผ่อนสินค้า | เห็นยอดในแต่ละเดือนจนหมดงวด และไม่มีภาระใหม่หลังงวดสุดท้าย |
-| มีบิลค้างจากเดือนก่อน | เห็นบิลค้างแยกจากภาระเดือนที่กำลังดู และเข้าถึงรายการเดิมได้ |
+| Before a new month | See planned income, all obligations, and planned balance. |
+| Electricity bill not yet issued | Use an estimate and display an estimate label. |
+| Actual bill arrives | Change that month's amount while retaining other months' estimates. |
+| Rent has been paid | Record the amount and payment date; paid increases and unpaid decreases. |
+| Review total food costs | Combine general food and large meals under Food. |
+| Paying installments | Show each scheduled month through the last installment, with no new obligations afterward. |
+| A previous month's bill remains unpaid | Show it separately from the selected month's obligations and provide access to the original item. |
 
-## ขอบเขต MVP
+## MVP scope
 
-ฟีเจอร์ในตารางเป็นข้อกำหนดที่ต้องมีสำหรับการตรวจรับรุ่นแรก
+All features below are required for first-release acceptance.
 
-| รหัส | ฟีเจอร์ | ขอบเขต |
+| ID | Feature | Scope |
 | --- | --- | --- |
-| FR01 | สรุปรายเดือน | เดือนปฏิทิน รายรับ ภาระรวม จ่ายแล้ว ยังต้องจ่าย และเงินเหลือตามแผน |
-| FR02 | รายรับ | เงินเดือนประจำ รายรับเพิ่มเติมเฉพาะเดือน และการแก้ยอดรายเดือน |
-| FR03 | หมวดหมู่ | สร้างและแก้ชื่อหมวดใหญ่กับหมวดย่อย รวม 2 ระดับ |
-| FR04 | ภาระจ่าย | ยอดคงที่ ยอดแปรผัน และรายการผ่อน พร้อมรายการครั้งเดียว |
-| FR05 | ประมาณการและยอดจริง | ตั้งประมาณการและยืนยันยอดจริงเฉพาะเดือน พร้อมป้ายแยกสถานะ |
-| FR06 | การจ่าย | จ่ายเต็มยอดครั้งเดียว ยืนยันจำนวนเงินจริงและวันที่จ่าย แก้ไขและยกเลิกได้ |
-| FR07 | รายการประจำ | สร้างรายการรายเดือน แก้เฉพาะเดือนหรือเดือนที่เลือกเป็นต้นไป และหยุดรายการ |
-| FR08 | แผนล่วงหน้า | ดูเดือนปัจจุบันและอีก 12 เดือน รวมถึงประวัติเดือนที่มีข้อมูล |
-| FR09 | กำหนดจ่ายและบิลค้าง | วันครบกำหนดเป็นตัวเลือก รองรับเดือนสั้นและบิลค้างข้ามเดือน |
-| FR10 | ข้อมูลในเครื่อง | บันทึกถาวร ใช้ออฟไลน์ และไม่ต้องสมัครบัญชี |
+| FR01 | Monthly summary | Calendar month, income, total obligations, paid, unpaid, and planned balance. |
+| FR02 | Income | Recurring salary, one-off extra income, and monthly amount overrides. |
+| FR03 | Categories | Create and rename main categories and subcategories, limited to two levels. |
+| FR04 | Obligations | Fixed amounts, variable amounts, installments, and one-off items. |
+| FR05 | Estimates and actual amounts | Set estimates and confirm actual amounts for individual months, with separate labels. |
+| FR06 | Payments | One full settlement per item; confirm actual amount and date, then edit or undo it. |
+| FR07 | Recurring items | Monthly templates, edits for one month or from a selected month onward, and stopping. |
+| FR08 | Forecast | Current month, next 12 months, and historical months with data. |
+| FR09 | Due dates and overdue bills | Optional due dates, short-month handling, and bills overdue across months. |
+| FR10 | Local data | Durable offline storage without an account. |
 
-### สิ่งที่ยังไม่รวมในรุ่นแรก
+### Out of scope for the first release
 
-- การบันทึกทุกมื้อหรือทุกครั้งที่ซื้อ ค่าอาหารใช้ยอดรวมรายเดือน
-- การแบ่งจ่ายหลายครั้งในรายการเดียว การคืนเงิน และการคำนวณดอกเบี้ยหรือเงินต้นคงเหลือ
-- รายการอัตโนมัติแบบรายปี รายสัปดาห์ หรือทุกหลายเดือน
-- การแจ้งเตือนก่อนครบกำหนด รวมถึงการขอสิทธิ์แจ้งเตือน
-- การส่งออก นำเข้า สำรองข้อมูล หรือกู้คืนผ่านระบบของแอป
-- บัญชีผู้ใช้ การซิงก์หลายเครื่อง การแชร์กับครอบครัว และระบบหลังบ้าน
-- การเชื่อมธนาคาร อ่าน SMS สแกนบิล หรือดึงธุรกรรมอัตโนมัติ
-- หลายภาษาและหลายสกุลเงิน
+- Recording every meal or purchase; food uses monthly totals.
+- Partial payments, refunds, or interest and outstanding-principal calculations.
+- Annual, weekly, or every-N-month automatic schedules.
+- Due-date notifications or notification permission requests.
+- Export, import, backup, or restore through the app.
+- Accounts, multi-device synchronization, family sharing, or a backend.
+- Bank connections, SMS reading, bill scanning, or automatic transaction retrieval.
+- Multiple interface languages or multiple currencies. The MVP interface is English and its currency is THB.
 
-ข้อมูลผูกกับการติดตั้งบนเครื่อง ผู้ใช้อาจสูญเสียข้อมูลเมื่อถอนการติดตั้ง ล้างข้อมูล หรือเปลี่ยนเครื่อง เพราะ MVP ไม่มีระบบสำรองและย้ายข้อมูล
+Data belongs to the installation. Uninstalling, clearing app data, or changing devices can lose data because the MVP has no backup or transfer system.
 
-## โครงสร้างรายรับและภาระจ่าย
+## Income and obligation structure
 
-### รายรับ
+### Income
 
-ผู้ใช้ตั้งเงินเดือนประจำพร้อมเดือนเริ่มต้น ระบบนำยอดไปใช้ในเดือนถัดไปจนกว่าจะเปลี่ยนหรือหยุด ผู้ใช้แก้ยอดเฉพาะเดือน หรือเปลี่ยนตั้งแต่เดือนที่เลือกเป็นต้นไปได้ และเพิ่มรายรับอื่นแบบครั้งเดียวในเดือนที่เลือกได้
+Users set recurring salary and a start month. The amount continues in later months until changed or stopped. Users can override one month's amount, change it from a selected month onward, and add one-off extra income to a selected month.
 
-รายรับแต่ละรายการมีชื่อ จำนวนเงิน และเดือนที่นับเป็นรายรับ หากกรอกวันที่รับเงิน ให้วันที่นั้นอยู่ในเดือนที่เลือก MVP ใช้ยอดรายรับที่กรอกในการวางแผน โดยไม่เพิ่มสถานะติดตามการรับเงินจริง
+Each income item has a name, amount, and income month. An optional received date must fall within that month. The MVP plans with entered income amounts and does not add a separate received-payment tracking status.
 
-### หมวดใหญ่และหมวดย่อย
+### Main categories and subcategories
 
-ผู้ใช้สร้างหมวดใหญ่และหมวดย่อยได้เอง ทุกภาระจ่ายต้องมีหมวดใหญ่ ส่วนหมวดย่อยไม่บังคับ หมวดย่อยมีหมวดใหญ่เจ้าของเพียงหนึ่งหมวด และไม่สามารถมีระดับที่สาม
+Users create their own categories. Every obligation requires a main category; a subcategory is optional. Each subcategory belongs to exactly one main category, and a third level is not allowed.
 
-ตัวอย่าง:
-
-| หมวดใหญ่ | หมวดย่อย | ยอดของรายการในเดือน |
+| Main category | Subcategory | Monthly item amount |
 | --- | --- | ---: |
-| อาหาร | อาหารทั่วไป | 4,000.00 บาท |
-| อาหาร | อาหารมื้อใหญ่ | 2,000.00 บาท |
-| **อาหารรวม** | | **6,000.00 บาท** |
+| Food | General food | THB 4,000.00 |
+| Food | Large meals | THB 2,000.00 |
+| **Food total** | | **THB 6,000.00** |
 
-ยอดหมวดใหญ่รวมทั้งรายการที่อยู่ใต้หมวดใหญ่โดยตรงและรายการในหมวดย่อย การคำนวณยอดทั้งเดือนต้องนับแต่ละรายการครั้งเดียว ไม่บวกยอดรวมหมวดใหญ่ซ้ำกับหมวดย่อย
+A main-category total includes both items directly under it and items in its subcategories. Monthly calculations count each item once; they must not add a main-category total again on top of its subcategories.
 
-หมวดหมู่เป็นโครงจัดกลุ่ม ผู้ใช้กรอกเงินลงในรายการภาระจ่าย เช่น รายการอาหารทั่วไปเดือนมกราคม 4,000 บาท ไม่กรอกยอดทับที่หัวหมวด ผู้ใช้สร้างได้หลายรายการในหมวดย่อยเดียวกัน
+Categories are grouping structures. Users enter money on obligation items, such as January general food for THB 4,000, rather than editing a category header total. Multiple items may belong to the same subcategory.
 
-การแก้ชื่อหมวดไม่เปลี่ยนยอดเงินหรือสถานะการจ่าย หากหมวดที่ต้องการลบยังมีหมวดย่อยหรือรายการอ้างอิง ระบบต้องให้จัดการการอ้างอิงก่อนและไม่ลบข้อมูลการเงินตามไปด้วย
+Renaming a category does not change money or payment status. A category with subcategories or financial references cannot be deleted until those references are resolved. Category deletion must never cascade into deleting financial records.
 
-### ประเภทภาระจ่าย
+### Obligation types
 
-| ประเภท | ข้อมูลสำคัญ | พฤติกรรม |
+| Type | Required information | Behavior |
 | --- | --- | --- |
-| ยอดคงที่ | ชื่อ ยอด หมวด เดือนเริ่ม และวันครบกำหนดถ้ามี | ใช้ยอดเดิมในแต่ละเดือนจนเปลี่ยนหรือหยุด |
-| ยอดแปรผัน | ชื่อ ยอดประมาณการ หมวด เดือนเริ่ม และวันครบกำหนดถ้ามี | ใช้ประมาณการจนกรอกยอดจริงเฉพาะเดือน |
-| ผ่อนชำระ | ชื่อ ยอดต่องวด จำนวนงวดที่เหลือ เดือนเริ่มงวดถัดไป หมวด และวันครบกำหนดถ้ามี | สร้างหนึ่งรายการต่อเดือนตามจำนวนงวด แล้วหยุด |
-| ครั้งเดียว | ชื่อ ยอดหรือประมาณการ หมวด เดือนที่เกิดรายการ และวันครบกำหนดถ้ามี | เกิดเฉพาะเดือนที่เลือก ไม่สร้างต่อในเดือนถัดไป |
+| Fixed | Name, amount, category, start month, and optional due day | Repeat the same amount each month until changed or stopped. |
+| Variable | Name, estimate, category, start month, and optional due day | Use the estimate until an actual amount is entered for that month. |
+| Installment | Name, amount per installment, remaining count, next installment month, category, and optional due day | Generate one item per month for the remaining count, then stop. |
+| One-off | Name, amount or estimate, category, item month, and optional due date | Occur only in the selected month. |
 
-รายการครั้งเดียวเป็นรูปแบบความถี่ ใช้ได้กับยอดคงที่และยอดแปรผัน ส่วนรายการผ่อนเกิดทุกเดือนตามตารางงวด
+One-off is a frequency option for fixed and variable obligations. Installments follow their monthly installment schedule.
 
-ทุกประเภทเลือกหมวดย่อยและเขียนหมายเหตุประกอบได้ วันครบกำหนดไม่บังคับ หากไม่มีวันที่เฉพาะ ผู้ใช้ยังต้องระบุเดือนของรายการเพื่อคำนวณยอดได้
+All types allow an optional subcategory and notes. Due dates are optional, but an item month is always required for calculations.
 
-### ยอดประมาณการและยอดจริง
+### Estimates and actual amounts
 
-ภาระยอดแปรผันต้องมีประมาณการที่ผู้ใช้กรอกก่อนนำไปสร้างแผน ตัวอย่างเช่น ค่าไฟประมาณ 1,500 บาท เมื่อบิลออกผู้ใช้ยืนยันยอดจริง 1,720 บาทเฉพาะเดือนมกราคม เดือนถัดไปยังใช้ประมาณการเดิม 1,500 บาท จนกว่าจะเปลี่ยนรายการประจำโดยชัดแจ้ง
+A variable obligation requires a user-entered estimate before it can enter the plan. For example, electricity estimated at THB 1,500 can be confirmed as THB 1,720 for January only. February continues to use THB 1,500 unless the recurring template is explicitly changed.
 
-ป้ายยอดประมาณการกับป้ายสถานะการจ่ายแยกจากกัน รายการที่มียอดจริงอาจยังไม่จ่ายได้ และรายการที่จ่ายแล้วต้องมียอดจริงเสมอ ยอดคงที่และงวดผ่อนใช้ยอดที่กำหนดโดยไม่ติดป้ายประมาณการ
+Amount labels and payment status are independent. An actual amount can still be unpaid, and a paid item must always have an actual amount. Fixed amounts and installments use their configured amount without an estimate label.
 
-### รายการผ่อน
+### Installments
 
-จำนวนงวดที่เหลือหมายถึงจำนวนงวดตั้งแต่เดือนเริ่มงวดถัดไป รวมเดือนนั้นด้วย ยอดต่องวดเป็นยอดรวมดอกเบี้ยหรือค่าธรรมเนียมที่ผู้ใช้ทราบแล้ว แอปไม่คำนวณยอดผ่อนจากอัตราดอกเบี้ย
+The remaining count includes the next installment's start month. The amount per installment already includes any interest or fees known to the user; the app does not calculate installments from an interest rate.
 
-ตัวอย่าง: 2,000 บาทต่อเดือน เหลือ 6 งวด เริ่มมกราคม 2027 ต้องสร้างรายการเดือนมกราคมถึงมิถุนายน 2027 รวม 12,000 บาท และไม่มีรายการใหม่ตั้งแต่กรกฎาคม การเปิดแผนซ้ำหรือปิดเปิดแอปต้องไม่สร้างงวดซ้ำ
+Example: THB 2,000 per month, six remaining installments, starting January 2027 produces January through June 2027, totaling THB 12,000, with no new item from July onward. Reopening a plan or restarting the app must not duplicate installments.
 
-การยังไม่จ่ายงวดหนึ่งไม่เลื่อนตารางงวดถัดไปและไม่ขยายจำนวนงวดอัตโนมัติ งวดที่ค้างยังอยู่ในเดือนเดิม แม้ตารางผ่อนจะสิ้นสุดแล้ว
+Missing a payment does not shift later installments or automatically extend the count. An overdue installment remains in its original month even after the schedule ends.
 
-## กติกาคำนวณรายเดือน
+## Monthly calculation rules
 
-### ความหมายของยอดบนหน้าสรุป
+### Summary amounts
 
-ให้แต่ละรายการมีจำนวนเงินที่นำมาคำนวณตามลำดับดังนี้:
+Determine the amount used for each obligation in this order:
 
-1. รายการที่จ่ายแล้วใช้ยอดเงินจริงที่ยืนยันตอนจ่าย
-2. รายการที่ยังไม่จ่ายและมียอดจริงใช้ยอดจริง
-3. รายการที่ยังไม่จ่ายและยังไม่มีบิลจริงใช้ยอดคงที่ ยอดต่องวด หรือประมาณการตามประเภท
+1. Paid items use the actual amount confirmed when paying.
+2. Unpaid items with an actual amount use that actual amount.
+3. Other unpaid items use the fixed amount, installment amount, or estimate for their type.
 
-| ตัวเลข | สูตร |
+| Display label | Formula |
 | --- | --- |
-| รายรับรวม | ผลรวมเงินเดือนและรายรับเพิ่มเติมที่นับในเดือนที่เลือก |
-| ภาระรวม หรือยอดรวมทั้งเดือน | ผลรวมจำนวนเงินที่นำมาคำนวณของทุกรายการในเดือนที่เลือก |
-| จ่ายแล้ว | ผลรวมยอดเงินจริงของรายการที่มีสถานะจ่ายแล้วในเดือนที่เลือก |
-| ยังต้องจ่าย | ผลรวมจำนวนเงินที่นำมาคำนวณของรายการที่ยังไม่จ่ายในเดือนที่เลือก |
-| เงินเหลือตามแผน | รายรับรวม − ภาระรวม |
+| Income | Salary plus extra income belonging to the selected month. |
+| Total obligations | Sum of the amounts used for all obligations in the selected month. |
+| Paid | Sum of confirmed actual amounts for paid items in the selected month. |
+| Unpaid | Sum of the amounts used for unpaid items in the selected month. |
+| Planned balance | Income − total obligations. |
 
-ต้องรักษาความสัมพันธ์ `ภาระรวม = จ่ายแล้ว + ยังต้องจ่าย` เสมอ รายการประมาณการต้องแสดงป้ายกำกับในรายการ และหน้าสรุปต้องบอกได้ว่ายังมีรายการประมาณการเหลืออยู่
+Always preserve `total obligations = paid + unpaid`. Estimated items must have an estimate label, and the summary must indicate whether estimates remain.
 
-เมื่อภาระเกินรายรับ ให้แสดงเงินเหลือตามแผนติดลบตามจริง พร้อมข้อความว่าภาระเกินรายรับ ห้ามปรับค่าเป็นศูนย์ เมื่อยังไม่มีรายรับให้แสดงรายรับเป็นศูนย์และเสนอให้เพิ่มรายรับ โดยยังแสดงภาระที่กรอกได้
+When obligations exceed income, display the actual negative planned balance with an English message explaining that obligations exceed income. Never clamp it to zero. With no income entered, show zero income and a prompt to add income while still showing entered obligations.
 
-### ตัวอย่างยอดที่ใช้ตรวจรับ
+### Acceptance calculation fixture
 
-ตัวอย่างเดือนมกราคม 2027 มีเงินเดือน 30,000 บาท และรายรับเพิ่มเติม 2,000 บาท:
+January 2027 has salary of THB 30,000 and extra income of THB 2,000. All amounts in the following table are THB.
 
-| รายการ | หมวดใหญ่ | ยอดเริ่มต้น | สถานะเริ่มต้น |
+| Item | Main category | Initial amount | Initial status |
 | --- | --- | ---: | --- |
-| ค่าเช่า | ที่อยู่อาศัย | 8,000.00 | ยังไม่จ่าย |
-| ค่าไฟ | ที่อยู่อาศัย | 1,500.00 | ประมาณการและยังไม่จ่าย |
-| อาหารทั่วไป | อาหาร | 4,000.00 | ประมาณการและยังไม่จ่าย |
-| อาหารมื้อใหญ่ | อาหาร | 2,000.00 | ประมาณการและยังไม่จ่าย |
-| ผ่อนสินค้า | ผ่อนชำระ | 2,000.00 | ยังไม่จ่าย |
-| **รวม** | | **17,500.00** | |
+| Rent | Housing | 8,000.00 | Unpaid |
+| Electricity | Housing | 1,500.00 | Estimated and unpaid |
+| General food | Food | 4,000.00 | Estimated and unpaid |
+| Large meals | Food | 2,000.00 | Estimated and unpaid |
+| Product installment | Installments | 2,000.00 | Unpaid |
+| **Total** | | **17,500.00** | |
 
-เริ่มต้นต้องได้รายรับ 32,000 บาท ภาระรวม 17,500 บาท จ่ายแล้ว 0 บาท ยังต้องจ่าย 17,500 บาท และเงินเหลือตามแผน 14,500 บาท หมวดอาหารรวม 6,000 บาท
+Initially: income THB 32,000, total obligations THB 17,500, paid THB 0, unpaid THB 17,500, and planned balance THB 14,500. Food totals THB 6,000.
 
-หลังยืนยันค่าไฟจริงเป็น 1,720 บาท ภาระรวมเป็น 17,720 บาท และเงินเหลือตามแผนเป็น 14,280 บาท หากจ่ายค่าเช่าและค่าไฟแล้ว ต้องได้จ่ายแล้ว 9,720 บาท และยังต้องจ่าย 8,000 บาท ส่วนภาระรวมยังเป็น 17,720 บาท
+After confirming electricity at THB 1,720, total obligations become THB 17,720 and planned balance becomes THB 14,280. Paying rent and electricity gives paid THB 9,720 and unpaid THB 8,000; total obligations remain THB 17,720.
 
-เดือนถัดไปต้องไม่รับรายรับเพิ่มเติม 2,000 บาทหรือเงินเหลือตามแผน 14,280 บาทต่อมาเอง และค่าไฟยังใช้ประมาณการ 1,500 บาท เว้นแต่ผู้ใช้แก้รายการประจำ
+The following month does not automatically inherit the extra THB 2,000 income or the THB 14,280 planned balance. Electricity still uses its THB 1,500 estimate unless the recurring template changes.
 
-### เดือนและวันครบกำหนด
+### Months and due dates
 
-- ใช้เดือนปฏิทินตั้งแต่วันที่ 1 ถึงวันสุดท้ายของเดือน ไม่ใช้รอบวันเงินเดือน
-- รายการสังกัดเดือนที่ผู้ใช้เลือก รายการที่ระบุวันครบกำหนดมีวันครบกำหนดอยู่ในเดือนนั้น
-- หากตั้งวันประจำเป็นวันที่ 29, 30 หรือ 31 แล้วเดือนไม่มีวันนั้น ให้ใช้วันสุดท้ายของเดือน โดยยังจำวันประจำเดิมไว้ เช่น ตั้งวันที่ 31 จะเป็น 28 กุมภาพันธ์ 2027 และกลับเป็น 31 มีนาคม 2027
-- หากกรอกวันที่ครบกำหนดงวดถัดไป ระบบใช้เดือนและวันจากวันที่นั้นตั้งต้นตารางผ่อน หากไม่ระบุวัน ให้เลือกเดือนเริ่มงวดถัดไปแทน
-- ใช้วันที่ปัจจุบันตามปฏิทินท้องถิ่นของอุปกรณ์เพื่อตัดสินสถานะค้างจ่าย เก็บเดือนและวันเป็นค่าปฏิทินที่ไม่เลื่อนเมื่อแปลงเขตเวลา
+- Use calendar months, from the first to the last day, rather than salary cycles.
+- An item belongs to its selected month. Any due date must fall within that month.
+- For a recurring due day of 29, 30, or 31 that does not exist in a month, use that month's last day while retaining the original scheduled day. Day 31 becomes 28 February 2027 and returns to 31 March 2027.
+- An entered next-installment due date supplies the schedule's start month and day. Without a due day, select the next installment's start month instead.
+- Determine overdue status from the device's local calendar date. Store months and dates as calendar values that do not shift through timezone conversion.
 
-### บิลค้างและการจ่ายข้ามเดือน
+### Overdue bills and payments across months
 
-รายการที่ยังไม่จ่ายและเลยวันครบกำหนดเป็นบิลค้าง เมื่อไม่มีวันครบกำหนด ให้ถือว่าค้างหลังสิ้นเดือนของรายการ วันครบกำหนดวันนี้ยังไม่ถือว่าเลยกำหนด
+An unpaid item becomes overdue strictly after its due date. An item without a due date becomes overdue after its month ends. An item due today is not overdue.
 
-บิลค้างคงอยู่ในเดือนเดิม ไม่สร้างสำเนาหรือบวกเข้าเป็นภาระของเดือนถัดไป หน้าสรุปต้องมีส่วนแยกแสดงยอดและรายการค้างจากเดือนก่อน โดยระบุว่าอยู่นอกยอดภาระของเดือนที่เลือก และกดกลับไปรายการเดิมได้
+An overdue item stays in its original month. Do not copy it into, or add it to, the next month's obligations. The summary must separately show prior-month overdue amounts and items, label them as outside the selected month's total, and allow navigation to the originals.
 
-เมื่อจ่ายบิลเดือนมกราคมในเดือนกุมภาพันธ์ ให้บันทึกวันที่จ่ายจริงในเดือนกุมภาพันธ์ แต่ปรับสถานะและยอดจ่ายแล้วของรายการมกราคม รายงานนี้จัดตามเดือนของภาระ ไม่จัดยอดใหม่ตามวันที่เงินออก หลักเดียวกันใช้กับการจ่ายบิลล่วงหน้า
+Paying a January bill in February records the actual February payment date but updates January's item, paid status, and totals. Reports group by obligation month rather than cash-out date. The same rule applies to advance payments.
 
-เงินเหลือตามแผนทั้งบวกและลบไม่ถูกยกเป็นรายรับหรือภาระของเดือนถัดไปโดยอัตโนมัติ
+Neither positive nor negative planned balances automatically carry into the next month's income or obligations.
 
-## การบันทึกและแก้ไขการจ่าย
+## Recording and correcting payments
 
-เมื่อกดจ่ายแล้ว ระบบแสดงยอดปัจจุบันให้ผู้ใช้ยืนยันหรือแก้เป็นจำนวนเงินจริง พร้อมวันที่จ่ายซึ่งเริ่มต้นเป็นวันนี้ การบันทึกหนึ่งครั้งชำระรายการนั้นเต็มยอด จำนวนเงินจริงที่ยืนยันแทนยอดเดิมในการคำนวณของเดือนนั้น
+Marking an item paid opens a confirmation with its current amount, an editable actual amount, and a payment date defaulting to today. One save fully settles that item. The confirmed actual amount replaces its previous amount in that month's calculations.
 
-ตัวอย่าง: ตั้งค่าอาหารประมาณ 4,000 บาท แต่ยืนยันจ่ายจริง 3,800 บาท รายการนั้นต้องเปลี่ยนเป็นยอดจริง 3,800 บาทและจ่ายแล้ว โดยไม่มีเศษค้าง 200 บาท ผู้ใช้สรุปยอดค่าอาหารทั้งเดือนเองก่อนยืนยันจ่าย แอปไม่สะสมการจ่ายย่อยระหว่างเดือน
+Example: estimated food of THB 4,000 confirmed paid at THB 3,800 becomes an actual, paid THB 3,800 item with no THB 200 remainder. Users summarize monthly food spending themselves before confirming payment; the app does not accumulate partial payments during the month.
 
-ผู้ใช้แก้จำนวนเงินจริงหรือวันที่จ่ายได้ โดยระบบคำนวณยอดใหม่ทันที การยกเลิกสถานะจ่ายแล้วให้กลับเป็นยังไม่จ่าย เก็บยอดจริงล่าสุดไว้ และล้างวันที่จ่าย ผู้ใช้ยังแก้ยอดจริงต่อได้ การดำเนินการเหล่านี้ไม่มีผลต่อเดือนอื่นหรือยอดต้นแบบ
+Users can correct the actual amount or payment date and see recalculated totals. Undoing payment makes the item unpaid, retains the latest actual amount, and clears the payment date. The actual amount remains editable. These actions do not change another month or the template.
 
-สถานะยังไม่จ่าย จ่ายแล้ว และค้างจ่ายต้องมีข้อความกำกับ ไม่ใช้สีเพียงอย่างเดียว ไม่มีสถานะจ่ายบางส่วนใน MVP
+Unpaid, paid, and overdue states require text labels as well as any colors. There is no partially-paid state in the MVP.
 
-## การเปลี่ยนรายการประจำและประวัติ
+## Recurring changes and history
 
-เมื่อแก้เงินเดือนหรือภาระประจำ ผู้ใช้ต้องเลือกขอบเขตให้ชัดเจน:
+Salary and recurring-obligation edits require an explicit scope:
 
-| ขอบเขต | ผลที่ต้องเกิด |
+| Scope | Required effect |
 | --- | --- |
-| เฉพาะเดือนนี้ | เปลี่ยนรายการในเดือนที่กำลังเลือก และไม่เปลี่ยนต้นแบบหรือเดือนอื่น |
-| เดือนนี้เป็นต้นไป | เปลี่ยนต้นแบบตั้งแต่เดือนที่กำลังเลือก และใช้กับรายการอนาคตที่ยังไม่มีข้อยกเว้นเฉพาะเดือน |
-| หยุดตั้งแต่เดือนนี้ | ไม่สร้างภาระตั้งแต่เดือนที่เลือกเป็นต้นไป และไม่ลบประวัติที่จ่ายแล้วหรือบิลค้าง |
+| Selected month only | Change only the selected month's item, leaving the template and other months unchanged. |
+| From selected month onward | Change the template from the selected month and apply it to future items without protected monthly exceptions. |
+| Stop from selected month | Stop generation from the selected month without deleting paid history or overdue bills. |
 
-คำว่าเดือนนี้ในตัวเลือกหมายถึงเดือนที่ผู้ใช้กำลังดู หน้ายืนยันต้องแสดงชื่อเดือนจริง เช่น เฉพาะมีนาคม 2027 เพื่อป้องกันการสับสนกับเดือนปัจจุบัน
+Confirmations must show the actual selected month, such as "March 2027 only", rather than an ambiguous "this month" that could mean the current calendar month.
 
-การเปลี่ยนต้นแบบไม่เขียนทับเดือนก่อนเดือนที่มีผล รายการที่จ่ายแล้ว หรือข้อมูลที่ผู้ใช้แก้เฉพาะเดือนไว้ รายการที่ผู้ใช้จ่ายแล้วสามารถแก้ได้ผ่านการแก้รายการของเดือนนั้นโดยตรงเท่านั้น ส่วนรายการที่หยุดและยังไม่จ่ายในเดือนปัจจุบันหรืออนาคตต้องแสดงรายการที่จะนำออกให้ยืนยันก่อน หากเป็นบิลค้างให้รักษาไว้
+Template edits must not overwrite earlier months, paid items, or explicit monthly overrides, including confirmed actual amounts. Paid items may be changed only through direct editing of that month's item. Before stopping removes unpaid current or future items, show the affected items and require confirmation. Preserve overdue items.
 
-การหยุดหรือย่อจำนวนงวดไม่ลบงวดที่จ่ายแล้วหรือค้างจ่าย การเปลี่ยนจำนวนงวดที่เหลือใช้กับตารางตั้งแต่เดือนที่มีผลและนับเดือนนั้นเป็นงวดแรก ส่วนการยกเลิกรายการเฉพาะเดือนต้องไม่ทำให้รายการประจำกลับมาสร้างรายการนั้นอีกเมื่อเปิดแอปใหม่
+A change from a selected month replaces later scheduled template revisions after an impact preview. For example, changing the amount to THB 8,500 from April replaces an already scheduled June revision of THB 9,000; earlier months, paid items, and monthly overrides remain protected.
 
-ผู้ใช้ลบรายการครั้งเดียวที่กรอกผิดได้หลังยืนยัน หากลบรายการที่จ่ายแล้ว หน้ายืนยันต้องบอกว่ายอดสรุปของเดือนนั้นจะเปลี่ยน ระบบต้องบันทึกการเปลี่ยนข้อมูลและยอดที่เกี่ยวข้องสำเร็จพร้อมกัน
+Stopping or shortening an installment schedule must retain paid and overdue installments. A new remaining count starts at the effective month and includes it as the first installment. Cancelling one monthly occurrence must persist a cancellation record so restarting cannot regenerate it.
 
-## หน้าจอและขั้นตอนใช้งาน
+Users may delete an incorrectly entered one-off item after confirmation. Deleting a paid one-off item must warn that its month's summary will change. Related data changes must commit atomically.
 
-### หน้าสรุปรายเดือน
+## Screens and user flows
 
-หน้าแรกเปิดที่เดือนปัจจุบัน มีตัวเลือกเดือนและปุ่มกลับเดือนปัจจุบัน แสดงรายรับ ภาระรวม จ่ายแล้ว ยังต้องจ่าย และเงินเหลือตามแผน พร้อมป้ายเมื่อยังมีประมาณการ
+### Monthly summary
 
-ใต้ยอดสรุปมีรายการภาระจัดตามหมวดใหญ่ กดขยายดูหมวดย่อยและรายการได้ แต่ละรายการแสดงชื่อ ยอด สถานะยอดประมาณการหรือยอดจริง สถานะจ่าย และวันครบกำหนดถ้ามี รายการผ่อนแสดงลำดับงวดในตารางที่ตั้งไว้
+Open at the current month with a month selector and a return-to-current-month action. Show Income, Total obligations, Paid, Unpaid, and Planned balance, with an indicator when estimates remain.
 
-มีทางเข้าถึงบิลค้างจากเดือนก่อนแยกชัดเจน ปุ่มเพิ่มภาระ และทางไปแก้รายรับ หมวดหมู่ และรายการประจำ การเลือกเดือนรองรับเดือนปัจจุบัน อีก 12 เดือนข้างหน้า และประวัติที่มีข้อมูล
+Below the totals, group obligations by main category and allow expansion into subcategories and items. Each item shows its name, amount, estimate or actual status, payment status, and optional due date. Installments show their ordinal within the configured schedule.
 
-### หน้าเพิ่มและแก้ไขภาระ
+Provide a clearly separate prior-month overdue section, an add-obligation action, and navigation to income, categories, and recurring items. Month selection covers the current month, the next 12 months, and historical months with data.
 
-ผู้ใช้เลือกประเภทและความถี่ ระบุชื่อ ยอด หมวดใหญ่ หมวดย่อยถ้าต้องการ เดือนเริ่มหรือเดือนของรายการ วันครบกำหนดถ้ามี และหมายเหตุ สำหรับรายการผ่อนให้กรอกจำนวนงวดที่เหลือเพิ่มเติม พร้อมแสดงเดือนสุดท้ายก่อนบันทึก
+### Add and edit obligation
 
-เมื่อแก้รายการประจำ ต้องแสดงตัวเลือกขอบเขตผลกระทบ ก่อนบันทึกให้ตรวจช่องที่จำเป็นและแสดงข้อผิดพลาดใกล้ช่องนั้น
+Select type and frequency; enter name, amount, main category, optional subcategory, start or item month, optional due date, and notes. Installments also require the remaining count and a preview of the final month before saving.
 
-### หน้ารายรับ
+Recurring edits show the impact scope. Validate required fields and display errors beside the fields before saving.
 
-แสดงเงินเดือนและรายรับเพิ่มเติมของเดือนที่เลือก เพิ่มหรือแก้รายรับได้ และเห็นยอดรวมทันที การเปลี่ยนเงินเดือนประจำใช้กติกาแก้เฉพาะเดือนหรือเดือนที่เลือกเป็นต้นไปเช่นเดียวกับภาระประจำ
+### Income
 
-### หน้าจัดการหมวดหมู่
+Show the selected month's salary, extra income, and total. Users can add and edit income and see updated totals. Salary changes use the same selected-month-only or selected-month-onward rules as recurring obligations.
 
-แสดงหมวดใหญ่และหมวดย่อยเป็นโครงสร้าง 2 ระดับ มีการสร้างและแก้ชื่อ รวมถึงจัดการหมวดที่ไม่ใช้งานโดยไม่ทำให้รายการการเงินหายไป การเลือกหมวดย่อยในแบบฟอร์มต้องจำกัดให้อยู่ใต้หมวดใหญ่ที่เลือก
+### Category management
 
-### หน้ารายการประจำ
+Display a two-level structure with create and rename actions and guarded deletion of unused categories. Financial data must remain intact. Form subcategory choices must be restricted to the selected main category.
 
-แสดงต้นแบบเงินเดือน บิลรายเดือน และตารางผ่อน พร้อมเดือนเริ่ม เดือนสิ้นสุดถ้ามี และสถานะหยุด ผู้ใช้แก้หรือหยุดรายการโดยเห็นเดือนที่มีผลก่อนยืนยัน
+### Recurring items
 
-### หน้ารายละเอียดและยืนยันการจ่าย
+Show salary templates, recurring bills, and installment schedules, with start month, optional end month, and stopped status. Show the effective month before confirming an edit or stop.
 
-แสดงเดือนของภาระ รายละเอียด ยอด และสถานะ ผู้ใช้ยืนยันยอดเงินจริงกับวันที่จ่าย แก้การจ่าย หรือยกเลิกสถานะจ่ายแล้วได้จากรายการเดิม
+### Item details and payment confirmation
 
-### สถานะว่างและข้อผิดพลาด
+Show obligation month, details, amount, and status. From the original item, users can confirm actual amount and payment date, correct payment, or undo paid status.
 
-- ครั้งแรกแสดงยอดศูนย์และทางเริ่มเพิ่มรายรับ หมวดหมู่ และภาระ ไม่สร้างข้อมูลการเงินตัวอย่างปนกับข้อมูลจริง
-- เดือนที่ยังไม่มีรายการแสดงข้อความว่าไม่มีภาระในเดือนนี้ พร้อมปุ่มเพิ่ม
-- บันทึกไม่สำเร็จต้องแสดงเหตุผลที่ใช้งานได้ เก็บค่าที่กรอก และไม่แสดงว่าบันทึกสำเร็จ
-- การย้อนกลับจากแบบฟอร์มที่แก้แต่ยังไม่บันทึกต้องป้องกันการทิ้งข้อมูลโดยไม่ตั้งใจ
+### Empty and error states
 
-## ข้อมูลและข้อกำหนดทางเทคนิค
+- First launch shows zero totals and ways to begin adding income, categories, and obligations. Do not seed sample financial data.
+- A month without obligations displays "No obligations this month." and an add action.
+- Failed saves show an actionable reason, retain entered values, and never claim success.
+- Leaving a modified, unsaved form must protect against accidental data loss.
 
-โปรเจกต์ปัจจุบันเป็น Flutter scaffold ที่มีหน้า counter และยังไม่มีระบบบิล รายรับ หรือ persistence งานพัฒนาเริ่มจากแทนที่หน้าตัวอย่างและสร้างชั้นข้อมูลสำหรับ MVP โดยเลือกฐานข้อมูลและแนวทางจัดการสถานะในขั้นออกแบบทางเทคนิค
+## Data and technical requirements
 
-### โครงสร้างข้อมูลที่ต้องรองรับ
+The initial development baseline was a Flutter counter scaffold without bills, income, or persistence. Implementation replaces that demo and adds the MVP data layer. Architecture decisions and delivery progress are maintained in the [implementation plan](IMPLEMENTATION_PLAN.md); this PRD defines the complete target scope rather than claiming all features are already implemented.
 
-| ข้อมูล | หน้าที่และค่าที่ต้องเก็บ |
+### Required data model
+
+| Data | Stored responsibilities and values |
 | --- | --- |
-| หมวดหมู่ | รหัส ชื่อ และรหัสหมวดใหญ่สำหรับหมวดย่อย |
-| ต้นแบบภาระและรุ่นที่มีผล | ประเภท ยอดหรือประมาณการ หมวด ความถี่ เดือนเริ่ม วันประจำ เดือนสิ้นสุดหรือจำนวนงวด และช่วงเดือนที่การแก้มีผล |
-| รายการภาระรายเดือน | รหัสต้นแบบถ้ามี เดือน รายละเอียดและยอดเฉพาะเดือน ยอดจริง สถานะจ่าย วันที่จ่าย และข้อยกเว้นหรือการยกเลิกเฉพาะเดือน |
-| รายรับ | ต้นแบบเงินเดือน ช่วงเดือนที่มีผล ข้อยกเว้นรายเดือน และรายรับเพิ่มเติมครั้งเดียว |
+| Categories | ID, name, and parent ID for subcategories. |
+| Obligation templates and effective revisions | Type, amount or estimate, category, frequency, start month, scheduled day, end month or installment count, and effective month ranges. |
+| Monthly obligations | Optional source-template ID, month, monthly detail and amount snapshot, actual amount, payment status and date, monthly overrides, and cancellations. |
+| Income | Salary templates, effective month ranges, monthly overrides, and one-off extra income. |
 
-การสร้างรายการจากต้นแบบต้องให้ผลเดิมเสมอเมื่อเปิดเดือนเดิมซ้ำ เช่น ต้นแบบเดียวกันมีรายการได้เพียงหนึ่งรายการต่อเดือน การบันทึกข้อยกเว้นและประวัติต้องทำให้การเปลี่ยนต้นแบบไม่เขียนทับข้อมูลเดือนเดิม
+Generation must be deterministic when a month is reopened: a template can produce at most one occurrence per month across all revisions. Overrides and history must prevent template edits from overwriting protected monthly data.
 
-### ความถูกต้องและการเก็บข้อมูล
+### Correctness, language, and persistence
 
-- เก็บเงินด้วยความละเอียดระดับสตางค์ และคำนวณโดยไม่เกิดข้อผิดพลาดจากเลขทศนิยมแบบ floating point แสดงผลเป็นเงินบาททศนิยม 2 ตำแหน่ง
-- ช่องเงินต้องไม่ว่าง รับค่าไม่ติดลบและไม่เกิน 2 ตำแหน่งทศนิยม ยอดศูนย์ที่ผู้ใช้ยืนยันเป็นค่าจริง ไม่ใช้ช่องว่างแทนศูนย์
-- จำนวนงวดเป็นจำนวนเต็มบวก หมวดและความสัมพันธ์ระหว่างหมวดต้องถูกต้องก่อนบันทึก
-- หน่วยเดือนสำหรับการคำนวณต้องไม่กำกวม แม้หน้าจอใช้ชื่อเดือนภาษาไทย การจัดเก็บใช้ปีและเดือนที่แปลงกลับได้ตรงกัน
-- ทุกการเพิ่ม แก้ หยุด ลบ และเปลี่ยนสถานะต้องคงอยู่หลังปิดและเปิดแอป
-- การบันทึกการจ่ายกับข้อมูลที่เกี่ยวข้องต้องสำเร็จหรือยกเลิกพร้อมกัน และป้องกันการแตะซ้ำจนเกิดรายการซ้ำ
-- การเปลี่ยนโครงสร้างฐานข้อมูลระหว่างอัปเดตแอปต้องรักษาข้อมูลเดิมภายในเครื่อง
-- ฟีเจอร์ทั้งหมดทำงานได้โดยไม่ต้องเชื่อมอินเทอร์เน็ต และไม่ส่งข้อมูลการเงินออกจากเครื่องเพื่อทำงานตามขอบเขตนี้
-- หน้าจอรองรับข้อความไทย ขนาดตัวอักษรของระบบ และใช้ข้อความประกอบสถานะที่แยกด้วยสี
-- ตรวจการใช้งานหลักบน Android จริง และตรวจ build กับเส้นทางหลักบน iOS ก่อนระบุว่าพร้อมใช้งานครบสองระบบ
+- Store money as integer satang and avoid floating-point monetary arithmetic. Display explicit THB amounts with two decimal places, for example `THB 1,500.00`; English must not switch the currency to USD.
+- Money input is required, non-negative, and limited to two decimal places. Explicit zero is a valid confirmed actual amount and differs from missing input.
+- Installment count is a positive integer. Categories and parent-child relationships must be valid before saving.
+- Use unambiguous calendar months, English month names, and Gregorian years. Storage must round-trip year and month exactly.
+- All create, edit, stop, delete, and status changes survive closing and reopening the app.
+- Payment and related writes either all succeed or all roll back. Guard duplicate taps from producing duplicate records.
+- Database migrations preserve existing on-device data; changing UI language requires no financial-data conversion or reset.
+- All features work without internet access and do not transmit financial data off-device for this scope.
+- Use English for UI, validation, confirmations, status text, and accessibility labels, including on a device configured in Thai. Keep user-entered Unicode names and notes, including existing Thai content, unchanged.
+- Support system text scaling, and supplement color-coded states with text.
+- Verify core usage on a physical Android device and iOS builds and core flows before claiming both platforms are fully ready.
 
-## เกณฑ์ตรวจรับ
+## Acceptance criteria
 
-| รหัส | เงื่อนไขและการกระทำ | ผลที่ต้องได้ |
+All monetary amounts below are THB. IDs remain stable across the English-language update.
+
+| ID | Condition and action | Required result |
 | --- | --- | --- |
-| AC01 | เปิดแอปใหม่ครั้งแรก | อยู่ที่เดือนปัจจุบัน ยอดทุกช่องเป็นศูนย์ ไม่มีข้อมูลการเงินตัวอย่าง และเริ่มเพิ่มข้อมูลได้ |
-| AC02 | ตั้งเงินเดือน 30,000 และรายรับเพิ่มเติมมกราคม 2,000 | มกราคมรวม 32,000 เดือนถัดไปรวม 30,000 หากไม่มีการเปลี่ยนอื่น |
-| AC03 | สร้างอาหารกับหมวดย่อยอาหารทั่วไปและอาหารมื้อใหญ่ แล้วกรอก 4,000 และ 2,000 | อาหารรวม 6,000 และยอดทั้งเดือนนับรวมเพียง 6,000 จากสองรายการนี้ |
-| AC04 | เพิ่มรายการใต้หมวดใหญ่โดยไม่เลือกหมวดย่อย | บันทึกได้และรวมในหมวดใหญ่นั้น |
-| AC05 | กรอกชุดตัวอย่างในหัวข้อกติกาคำนวณ | ได้ภาระรวม 17,500 เงินเหลือตามแผน 14,500 |
-| AC06 | เปลี่ยนค่าไฟมกราคมจากประมาณการ 1,500 เป็นยอดจริง 1,720 | ภาระรวมเป็น 17,720 เงินเหลือตามแผน 14,280 และกุมภาพันธ์ยังประมาณ 1,500 |
-| AC07 | จ่ายค่าเช่า 8,000 และค่าไฟ 1,720 ในชุดตัวอย่าง | จ่ายแล้ว 9,720 ยังต้องจ่าย 8,000 และภาระรวม 17,720 |
-| AC08 | ยืนยันค่าอาหารจากประมาณการ 4,000 เป็นจ่ายจริง 3,800 | จ่ายเต็มรายการที่ 3,800 ไม่มีค้าง 200 และไม่เปลี่ยนประมาณการเดือนอื่น |
-| AC09 | ยกเลิกสถานะจ่ายแล้วของรายการยอดจริง 1,720 | กลับเป็นยังไม่จ่าย ยอดจริงยัง 1,720 วันที่จ่ายถูกล้าง และยอดสรุปคำนวณใหม่ |
-| AC10 | เพิ่มผ่อน 2,000 เหลือ 6 งวด เริ่มมกราคม 2027 | มีมกราคมถึงมิถุนายนรวม 12,000 ไม่มีกรกฎาคม และเปิดซ้ำไม่สร้างงวดซ้ำ |
-| AC11 | เพิ่มรายการครั้งเดียวในมีนาคม | ไม่ปรากฏเป็นภาระใหม่ในเมษายน |
-| AC12 | แก้ยอดประจำเฉพาะมีนาคม | เปลี่ยนเฉพาะมีนาคม เดือนอื่นคงเดิม |
-| AC13 | เปลี่ยนยอดตั้งแต่เมษายนเป็นต้นไป | เดือนก่อนเมษายน รายการจ่ายแล้ว และข้อยกเว้นเฉพาะเดือนไม่ถูกเขียนทับ |
-| AC14 | หยุดรายการตั้งแต่เดือนที่เลือกและเปิดแอปใหม่ | ไม่สร้างรายการใหม่ที่หยุด แต่ประวัติที่จ่ายแล้วและบิลค้างยังอยู่ |
-| AC15 | ตั้งบิลวันที่ 31 แล้วดูมกราคมถึงมีนาคม 2027 | วันครบกำหนดเป็น 31 มกราคม 28 กุมภาพันธ์ และ 31 มีนาคม |
-| AC16 | ตั้งวันที่ 29 แล้วดูเดือนกุมภาพันธ์ 2028 | วันครบกำหนดเป็น 29 กุมภาพันธ์ตามปีอธิกสุรทิน |
-| AC17 | เพิ่มรายการไม่มีวันครบกำหนด | ยังรวมยอดในเดือนที่เลือก และหากไม่จ่ายจะเป็นค้างหลังสิ้นเดือน |
-| AC18 | ปล่อยบิลมกราคมค้างแล้วเปิดกุมภาพันธ์ | เห็นบิลค้างในส่วนแยก ยอดภาระกุมภาพันธ์ไม่บวกบิลมกราคมซ้ำ |
-| AC19 | จ่ายบิลมกราคมในกุมภาพันธ์ | วันที่จ่ายเป็นกุมภาพันธ์ แต่ยอดจ่ายแล้วและสถานะปรับที่มกราคม บิลหายจากส่วนค้าง |
-| AC20 | เดือนก่อนมีเงินเหลือบวกหรือติดลบ | ไม่สร้างรายรับหรือภาระยกมาของเดือนถัดไปเอง |
-| AC21 | รายรับ 10,000 และภาระ 12,000 | เงินเหลือตามแผนเป็น −2,000 พร้อมข้อความภาระเกินรายรับ |
-| AC22 | เลือกดูแผนอนาคต | ดูได้ถึงอีก 12 เดือนจากเดือนปัจจุบัน และแสดงการสิ้นสุดงวดผ่อนถูกต้อง |
-| AC23 | บันทึกจำนวนเงินที่มีสตางค์ เช่น 0.10 และ 0.20 | รวมและแสดง 0.30 บาทโดยไม่มีเศษทศนิยมผิดพลาด |
-| AC24 | ปิดอินเทอร์เน็ต เพิ่มและแก้ข้อมูล แล้วปิดเปิดแอป | ข้อมูลและยอดสรุปยังถูกต้อง ใช้งานหลักครบโดยไม่ต้องเข้าสู่ระบบ |
-| AC25 | กรอกยอดว่าง ยอดติดลบ จำนวนงวดไม่เป็นจำนวนเต็ม หรือเลือกหมวดย่อยผิดหมวด | ป้องกันการบันทึกและแสดงข้อผิดพลาดใกล้ช่องที่ต้องแก้ |
-| AC26 | เปลี่ยนชื่อหรือลบหมวดที่ยังมีรายการ | เปลี่ยนชื่อแล้วการเงินไม่เปลี่ยน และการลบไม่ทำให้รายการการเงินสูญหาย |
-| AC27 | แก้การจ่ายหรือเกิดการบันทึกล้มเหลว | ยอดยังสัมพันธ์กัน ไม่มีข้อมูลบันทึกเพียงบางส่วน และไม่รายงานสำเร็จก่อนบันทึกจริง |
-| AC28 | ใช้งานบน Android และ iOS | เส้นทางเพิ่มรายรับ เพิ่มภาระ ดูสรุป และบันทึกการจ่ายใช้งานได้ โดยมีผลตรวจบน Android จริง |
+| AC01 | Launch a fresh installation. | Show the current month, five zero totals, no sample financial data, and ways to start adding data. |
+| AC02 | Set salary to 30,000 and January extra income to 2,000. | January income is 32,000; the following month is 30,000 without other changes. |
+| AC03 | Create Food with General food and Large meals, then enter 4,000 and 2,000. | Food totals 6,000 and the monthly total counts only 6,000 from these two items. |
+| AC04 | Add an item directly under a main category without a subcategory. | Save successfully and include it in that main-category total. |
+| AC05 | Enter the acceptance calculation fixture. | Total obligations are 17,500 and planned balance is 14,500. |
+| AC06 | Confirm January electricity from estimated 1,500 to actual 1,720. | Obligations become 17,720, planned balance 14,280, and February remains estimated at 1,500. |
+| AC07 | Pay rent of 8,000 and electricity of 1,720 in the fixture. | Paid is 9,720, unpaid is 8,000, and obligations remain 17,720. |
+| AC08 | Confirm estimated food of 4,000 as paid at 3,800. | Fully settle at 3,800, leave no 200 remainder, and retain other months' estimates. |
+| AC09 | Undo payment on an actual-amount item of 1,720. | Make it unpaid, retain actual 1,720, clear the payment date, and recalculate totals. |
+| AC10 | Add six remaining installments of 2,000 starting January 2027. | Generate January–June totaling 12,000, none in July, and no duplicates on reopening. |
+| AC11 | Add a one-off item in March. | Do not generate a new April obligation from it. |
+| AC12 | Edit a recurring amount for March only. | Change March only; other months remain unchanged. |
+| AC13 | Change an amount from April onward. | Preserve months before April, paid items, and monthly overrides. |
+| AC14 | Stop an item from the selected month and restart the app. | Do not generate stopped items; retain paid history and overdue bills. |
+| AC15 | Set due day 31 and view January–March 2027. | Due dates are 31 January, 28 February, and 31 March. |
+| AC16 | Set due day 29 and view February 2028. | Use 29 February in the leap year. |
+| AC17 | Add an item without a due date. | Include it in its selected month and mark it overdue after month-end if unpaid. |
+| AC18 | Leave a January bill unpaid and open February. | Show it in a separate overdue section without adding it to February obligations. |
+| AC19 | Pay a January bill in February. | Store the February payment date, update January paid status and totals, and remove it from overdue items. |
+| AC20 | The previous month has a positive or negative planned balance. | Do not automatically create carried-forward income or obligations. |
+| AC21 | Income is 10,000 and obligations are 12,000. | Show planned balance −2,000 and an English message that obligations exceed income. |
+| AC22 | Select future plans. | Support the next 12 months from the current month and correctly end installment schedules. |
+| AC23 | Save amounts with satang, such as 0.10 and 0.20. | Sum and display THB 0.30 without floating-point errors. |
+| AC24 | Disable internet, add and edit data, then close and reopen the app. | Retain correct data and totals; core use works without sign-in. |
+| AC25 | Enter a blank or negative amount, a non-integer installment count, or a subcategory under the wrong parent. | Block saving and show errors beside the relevant fields. |
+| AC26 | Rename a category or attempt to delete one with references. | Renaming leaves financial data unchanged; deletion does not lose financial records. |
+| AC27 | Correct a payment or encounter a failed save. | Preserve summary invariants and atomic data; never report success before persistence. |
+| AC28 | Use Android and iOS. | Adding income, adding obligations, viewing summaries, and recording payments work, with physical Android verification. |
 
-## ลำดับพัฒนาและเงื่อนไขพร้อมใช้งาน
+## Development sequence and release readiness
 
-| ช่วง | งานหลัก | เงื่อนไขผ่าน |
+| Stage | Main work | Passing condition |
 | --- | --- | --- |
-| โครงข้อมูลและสูตร | เงินระดับสตางค์ เดือนปฏิทิน หมวด รายรับ ภาระ และข้อมูลในเครื่อง | ตัวอย่างการคำนวณถูกต้องและเปิดแอปใหม่แล้วข้อมูลอยู่ |
-| การใช้งานรายเดือน | หน้าสรุป แบบฟอร์ม หมวด รายรับ ประมาณการและยอดจริง การจ่าย | เพิ่มข้อมูลและติดตามเดือนปัจจุบันได้ครบ |
-| แผนและประวัติ | รายการประจำ รุ่นที่มีผล ข้อยกเว้น งวดผ่อน และดูอนาคต | แผน 12 เดือนถูกต้องและการแก้ไม่ทำลายประวัติ |
-| ตรวจรับบนอุปกรณ์ | เดือนสั้น บิลค้าง ข้อมูลผิดพลาด การปิดเปิดแอป และออฟไลน์ | ผ่านเกณฑ์ตรวจรับที่เกี่ยวข้องบน Android และตรวจเส้นทางหลักบน iOS |
+| Data and formulas | Integer-satang money, calendar months, categories, income, obligations, and local storage. | Calculation fixtures are correct and saved data survives restart. |
+| Monthly usage | Summary, forms, categories, income, estimates, actual amounts, and payments. | Complete entry and tracking for the current month. |
+| Plans and history | Recurring templates, effective revisions, overrides, installments, and forecasts. | Correct 12-month plans and edits that preserve history. |
+| Device acceptance | Short months, overdue bills, invalid data, restart, and offline use. | Relevant Android acceptance criteria and iOS core flows pass. |
 
-MVP พร้อมใช้งานเมื่อฟีเจอร์ FR01 ถึง FR10 ทำงานตามเกณฑ์ตรวจรับ ยอดสรุปตรงกับรายการทุกครั้ง และข้อมูลที่บันทึกยังอยู่หลังปิดแอป การทดสอบควรเน้นสูตรเงิน การสร้างงวดไม่ซ้ำ การแก้ต้นแบบโดยรักษาประวัติ และความถูกต้องของข้อมูลเมื่อบันทึกการจ่าย
+The MVP is ready when FR01–FR10 meet their acceptance criteria, summaries always agree with their items, and saved data survives closing the app. Every feature must ship with comprehensive tests in the same delivery round, covering success, invalid input, boundaries, and relevant failures. Emphasize monetary formulas, duplicate-free generation, history-preserving edits, and atomic payment storage. Apply the repository's coverage and verification gates.
 
-งานถัดจาก PRD คือออกแบบหน้าจอและแผนเทคนิคตามขอบเขตนี้ โดยยังไม่เพิ่มฟีเจอร์ที่อยู่นอก MVP
+Screen design and technical implementation must follow this scope without adding excluded MVP features. The user owns staging, commits, and pushes between delivery rounds.

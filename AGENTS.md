@@ -5,7 +5,7 @@
 - Product scope and acceptance criteria: [docs/PRD.md](docs/PRD.md).
 - Architecture, decisions, delivery rounds: [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 - Feature/acceptance test ownership and evidence: [docs/TEST_MATRIX.md](docs/TEST_MATRIX.md).
-- Follow the MVP scope: Thai, THB, offline, on-device storage, Android and iOS. Do not add accounts, sync, notifications, exports, or a backend without a new user request.
+- Follow the MVP scope: English UI, THB, offline, on-device storage, Android and iOS. Do not add accounts, sync, notifications, exports, or a backend without a new user request.
 
 ## Delivery and Git ownership
 
@@ -36,6 +36,11 @@
 - The verification command and CI must enforce the same gates. Add tests for the coverage checker itself, including missing source files and threshold boundaries.
 - For every schema change, version the schema, keep snapshots, provide migrations from all supported previous versions, and test both schema correctness and preservation of existing financial data. Never silently recreate a populated database.
 - Record Android physical-device results and iOS build/core-flow results before claiming support is fully verified on both platforms.
+
+## Language and currency
+
+- Use English for product UI, validation, confirmations, accessibility labels, and month names. Use Gregorian years and explicit THB amounts with two decimal places.
+- Keep user-entered Unicode names and notes unchanged, including existing Thai data. UI language must not change money, calendar, or storage semantics.
 
 ## Business invariants
 

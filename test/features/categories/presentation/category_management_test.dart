@@ -59,7 +59,7 @@ void main() {
 
   Future<void> name(WidgetTester tester, String value) async {
     await tester.enterText(find.byKey(const ValueKey('category-name')), value);
-    await tester.tap(find.text('บันทึก'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
   }
 
@@ -67,11 +67,14 @@ void main() {
     tester,
   ) async {
     await open(tester, home: true);
-    await tester.tap(find.byTooltip('จัดการหมวดหมู่'));
+    await tester.tap(find.byTooltip('Manage categories'));
     await tester.pumpAndSettle();
-    expect(find.text('หมวดหมู่'), findsOneWidget);
-    expect(find.text('ยังไม่มีหมวดหมู่ เริ่มจากเพิ่มหมวดใหญ่'), findsOneWidget);
-    expect(find.text('เพิ่มหมวดใหญ่'), findsOneWidget);
+    expect(find.text('Categories'), findsOneWidget);
+    expect(
+      find.text('No categories yet. Add a main category to get started.'),
+      findsOneWidget,
+    );
+    expect(find.text('Add main category'), findsOneWidget);
     expect(await f.categories.getAll(), isEmpty);
   });
 
@@ -79,27 +82,27 @@ void main() {
     'FR03 creates and renames both levels; children cannot create a third level',
     (tester) async {
       await open(tester);
-      await tester.tap(find.text('เพิ่มหมวดใหญ่'));
+      await tester.tap(find.text('Add main category'));
       await tester.pumpAndSettle();
       await name(tester, '  อาหาร  ');
       final root = (await f.categories.getAll()).single;
       expect(find.text('อาหาร'), findsOneWidget);
-      expect(find.text('บันทึกหมวดแล้ว'), findsOneWidget);
-      await menu(tester, root.id, 'เพิ่มหมวดย่อย');
-      expect(find.text('หมวดใหญ่: อาหาร'), findsOneWidget);
+      expect(find.text('Category saved.'), findsOneWidget);
+      await menu(tester, root.id, 'Add subcategory');
+      expect(find.text('Main category: อาหาร'), findsOneWidget);
       await name(tester, 'ทั่วไป');
       final child = (await f.categories.getAll()).last;
       expect(child.parentId, root.id);
       await tester.tap(find.byKey(ValueKey('category-menu-${child.id}')));
       await tester.pumpAndSettle();
-      expect(find.text('เพิ่มหมวดย่อย'), findsNothing);
-      await tester.tap(find.text('แก้ชื่อ'));
+      expect(find.text('Add subcategory'), findsNothing);
+      await tester.tap(find.text('Rename'));
       await tester.pumpAndSettle();
-      expect(find.text('แก้ชื่อหมวดย่อย'), findsOneWidget);
+      expect(find.text('Rename subcategory'), findsOneWidget);
       await name(tester, 'มื้อหลัก');
       expect(find.text('มื้อหลัก'), findsOneWidget);
-      await menu(tester, root.id, 'แก้ชื่อ');
-      expect(find.text('แก้ชื่อหมวดใหญ่'), findsOneWidget);
+      await menu(tester, root.id, 'Rename');
+      expect(find.text('Rename main category'), findsOneWidget);
       await name(tester, 'อาหารใหม่');
       expect(find.text('อาหารใหม่'), findsOneWidget);
       expect((await f.categories.getAll()).last.parentId, root.id);
@@ -110,10 +113,10 @@ void main() {
     'AC25 empty name errors stay next to the field and do not write',
     (tester) async {
       await open(tester);
-      await tester.tap(find.text('เพิ่มหมวดใหญ่'));
+      await tester.tap(find.text('Add main category'));
       await tester.pumpAndSettle();
       await name(tester, '   ');
-      expect(find.text('กรอกชื่อหมวด'), findsOneWidget);
+      expect(find.text('Enter a category name.'), findsOneWidget);
       expect(find.byType(CategoryFormPage), findsOneWidget);
       expect(repository.creates, 0);
       expect(await f.categories.getAll(), isEmpty);
@@ -125,10 +128,13 @@ void main() {
     (tester) async {
       repository.failWrites = true;
       await open(tester);
-      await tester.tap(find.text('เพิ่มหมวดใหญ่'));
+      await tester.tap(find.text('Add main category'));
       await tester.pumpAndSettle();
       await name(tester, 'อาหารเดิม');
-      expect(find.text('บันทึกหมวดไม่สำเร็จ โปรดลองอีกครั้ง'), findsOneWidget);
+      expect(
+        find.text('Could not save the category. Try again.'),
+        findsOneWidget,
+      );
       expect(
         tester
             .widget<TextFormField>(find.byKey(const ValueKey('category-name')))
@@ -136,7 +142,7 @@ void main() {
             .text,
         'อาหารเดิม',
       );
-      expect(find.text('บันทึกหมวดแล้ว'), findsNothing);
+      expect(find.text('Category saved.'), findsNothing);
       expect(await f.categories.getAll(), isEmpty);
       repository.failWrites = false;
       await name(tester, 'อาหารใหม่');
@@ -151,7 +157,7 @@ void main() {
       final gate = Completer<void>();
       repository.writeGate = gate;
       await open(tester);
-      await tester.tap(find.text('เพิ่มหมวดใหญ่'));
+      await tester.tap(find.text('Add main category'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey('category-name')),
@@ -165,18 +171,18 @@ void main() {
             ),
           )
           .onSubmitted!;
-      await tester.tap(find.text('บันทึก'));
+      await tester.tap(find.text('Save'));
       await tester.pump();
       submit('อาหาร');
       await tester.pump();
       expect(repository.creates, 1);
-      expect(find.text('กำลังบันทึก'), findsOneWidget);
+      expect(find.text('Saving'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      expect(find.text('บันทึกหมวดแล้ว'), findsNothing);
+      expect(find.text('Category saved.'), findsNothing);
       await tester.pageBack();
       await tester.pump();
       expect(find.byType(CategoryFormPage), findsOneWidget);
-      expect(find.text('ทิ้งการแก้ไขหรือไม่?'), findsNothing);
+      expect(find.text('Discard changes?'), findsNothing);
       gate.complete();
       await tester.pumpAndSettle();
       expect((await f.categories.getAll()), hasLength(1));
@@ -188,12 +194,12 @@ void main() {
     'RG13 dirty back supports continue, discard and unchanged immediate back',
     (tester) async {
       await open(tester);
-      await tester.tap(find.text('เพิ่มหมวดใหญ่'));
+      await tester.tap(find.text('Add main category'));
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('ทิ้งการแก้ไขหรือไม่?'), findsNothing);
-      await tester.tap(find.text('เพิ่มหมวดใหญ่'));
+      expect(find.text('Discard changes?'), findsNothing);
+      await tester.tap(find.text('Add main category'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey('category-name')),
@@ -201,8 +207,8 @@ void main() {
       );
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('ทิ้งการแก้ไขหรือไม่?'), findsOneWidget);
-      await tester.tap(find.text('แก้ไขต่อ'));
+      expect(find.text('Discard changes?'), findsOneWidget);
+      await tester.tap(find.text('Keep editing'));
       await tester.pumpAndSettle();
       expect(
         tester
@@ -213,7 +219,7 @@ void main() {
       );
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ทิ้งการแก้ไข'));
+      await tester.tap(find.text('Discard changes'));
       await tester.pumpAndSettle();
       expect(find.byType(CategoryFormPage), findsNothing);
       expect(await f.categories.getAll(), isEmpty);
@@ -225,16 +231,16 @@ void main() {
     (tester) async {
       final id = await f.categories.create('ลบได้');
       await open(tester);
-      await menu(tester, id, 'ลบหมวด');
-      await tester.tap(find.text('ยกเลิก'));
+      await menu(tester, id, 'Delete category');
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(repository.deletes, 0);
       expect(find.text('ลบได้'), findsOneWidget);
-      await menu(tester, id, 'ลบหมวด');
-      await tester.tap(find.widgetWithText(FilledButton, 'ลบหมวด'));
+      await menu(tester, id, 'Delete category');
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete category'));
       await tester.pumpAndSettle();
       expect(find.text('ลบได้'), findsNothing);
-      expect(find.text('ลบหมวดแล้ว'), findsOneWidget);
+      expect(find.text('Category deleted.'), findsOneWidget);
       expect(await f.categories.getAll(), isEmpty);
     },
   );
@@ -252,11 +258,11 @@ void main() {
       );
       await open(tester);
       for (final id in [f.root, f.child]) {
-        await menu(tester, id, 'ลบหมวด');
-        await tester.tap(find.widgetWithText(FilledButton, 'ลบหมวด'));
+        await menu(tester, id, 'Delete category');
+        await tester.tap(find.widgetWithText(FilledButton, 'Delete category'));
         await tester.pumpAndSettle();
         expect(
-          find.textContaining('กรุณาจัดการรายการอ้างอิงก่อนลบ'),
+          find.textContaining('Remove those references before deleting it.'),
           findsWidgets,
         );
       }
@@ -273,8 +279,8 @@ void main() {
       final gate = Completer<void>();
       repository.writeGate = gate;
       await open(tester);
-      await menu(tester, id, 'ลบหมวด');
-      await tester.tap(find.widgetWithText(FilledButton, 'ลบหมวด'));
+      await menu(tester, id, 'Delete category');
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete category'));
       await tester.pump();
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       expect(repository.deletes, 1);
@@ -287,16 +293,16 @@ void main() {
       expect(
         tester
             .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'เพิ่มหมวดใหญ่'),
+              find.widgetWithText(FilledButton, 'Add main category'),
             )
             .onPressed,
         isNull,
       );
-      expect(find.text('ลบหมวดแล้ว'), findsNothing);
+      expect(find.text('Category deleted.'), findsNothing);
       gate.complete();
       await tester.pumpAndSettle();
       expect(find.text('ลบได้'), findsNothing);
-      expect(find.text('ลบหมวดแล้ว'), findsOneWidget);
+      expect(find.text('Category deleted.'), findsOneWidget);
       expect(repository.deletes, 1);
     },
   );
@@ -306,18 +312,18 @@ void main() {
   ) async {
     await f.seedCategories();
     await open(tester);
-    await menu(tester, f.root, 'แก้ชื่อ');
+    await menu(tester, f.root, 'Rename');
     await name(tester, 'อาหารใหม่');
-    await menu(tester, f.child, 'แก้ชื่อ');
+    await menu(tester, f.child, 'Rename');
     await name(tester, 'มื้อหลัก');
-    await menu(tester, f.root, 'ลบหมวด');
-    await tester.tap(find.widgetWithText(FilledButton, 'ลบหมวด'));
+    await menu(tester, f.root, 'Delete category');
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete category'));
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('กรุณาจัดการรายการอ้างอิงก่อนลบ'),
+      find.textContaining('Remove those references before deleting it.'),
       findsOneWidget,
     );
-    expect(find.text('บันทึกหมวดแล้ว'), findsNothing);
+    expect(find.text('Category saved.'), findsNothing);
   });
 
   testWidgets('RG13 failed deletion leaves row and no success message', (
@@ -326,11 +332,14 @@ void main() {
     final id = await f.categories.create('ยังอยู่');
     repository.failWrites = true;
     await open(tester);
-    await menu(tester, id, 'ลบหมวด');
-    await tester.tap(find.widgetWithText(FilledButton, 'ลบหมวด'));
+    await menu(tester, id, 'Delete category');
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete category'));
     await tester.pumpAndSettle();
-    expect(find.text('ลบหมวดไม่สำเร็จ โปรดลองอีกครั้ง'), findsOneWidget);
-    expect(find.text('ลบหมวดแล้ว'), findsNothing);
+    expect(
+      find.text('Could not delete the category. Try again.'),
+      findsOneWidget,
+    );
+    expect(find.text('Category deleted.'), findsNothing);
     expect(find.text('ยังอยู่'), findsOneWidget);
     expect(await f.categories.getAll(), hasLength(1));
   });
@@ -341,9 +350,9 @@ void main() {
     await f.categories.create('อาหาร');
     repository.failWatch = true;
     await open(tester);
-    expect(find.text('โหลดหมวดหมู่ไม่สำเร็จ'), findsOneWidget);
+    expect(find.text('Could not load categories.'), findsOneWidget);
     repository.failWatch = false;
-    await tester.tap(find.text('ลองอีกครั้ง'));
+    await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('อาหาร'), findsOneWidget);
   });
@@ -360,15 +369,15 @@ void main() {
     );
     await open(tester, scale: 2.5);
     expect(tester.takeException(), isNull);
-    await menu(tester, id, 'แก้ชื่อ');
+    await menu(tester, id, 'Rename');
     expect(tester.takeException(), isNull);
     await tester.enterText(
       find.byKey(const ValueKey('category-name')),
       'อาหารใหม่',
     );
-    await tester.ensureVisible(find.text('บันทึก'));
+    await tester.ensureVisible(find.text('Save'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('บันทึก'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect((await f.categories.getAll()).single.name, 'อาหารใหม่');
     expect(tester.takeException(), isNull);

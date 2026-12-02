@@ -31,7 +31,7 @@ class _CategoryManagementPageState
         builder: (_) => CategoryFormPage(category: category, parent: parent),
       ),
     );
-    if (saved == true && mounted) _message('บันทึกหมวดแล้ว');
+    if (saved == true && mounted) _message('Category saved.');
   }
 
   Future<void> _delete(CategoryRecord category) async {
@@ -39,20 +39,20 @@ class _CategoryManagementPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('ลบหมวด “${category.name}” หรือไม่?'),
+        title: Text('Delete “${category.name}”?'),
         content: const SingleChildScrollView(
           child: Text(
-            'หากหมวดนี้ยังมีหมวดย่อยหรือรายการอ้างอิงอยู่ จะลบไม่ได้ และรายการการเงินจะไม่ถูกลบตาม',
+            'Categories with subcategories or linked items cannot be deleted. Financial records are kept.',
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('ยกเลิก'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('ลบหมวด'),
+            child: const Text('Delete category'),
           ),
         ],
       ),
@@ -61,11 +61,14 @@ class _CategoryManagementPageState
     setState(() => _deleting = true);
     try {
       await ref.read(categoryServiceProvider).delete(category.id);
-      if (mounted) _message('ลบหมวดแล้ว');
+      if (mounted) _message('Category deleted.');
     } on Object catch (error) {
       if (mounted) {
         _message(
-          categoryFailureMessage(error, 'ลบหมวดไม่สำเร็จ โปรดลองอีกครั้ง'),
+          categoryFailureMessage(
+            error,
+            'Could not delete the category. Try again.',
+          ),
         );
       }
     } finally {
@@ -76,24 +79,24 @@ class _CategoryManagementPageState
   Widget _row(CategoryRecord category, {CategoryRecord? parent}) => ListTile(
     key: ValueKey('category-${category.id}'),
     title: Text(category.name),
-    subtitle: Text(category.isRoot ? 'หมวดใหญ่' : 'หมวดย่อย'),
+    subtitle: Text(category.isRoot ? 'Main category' : 'Subcategory'),
     trailing: PopupMenuButton<_CategoryAction>(
       key: ValueKey('category-menu-${category.id}'),
-      tooltip: 'ตัวเลือกหมวด ${category.name}',
+      tooltip: 'Options for ${category.name}',
       enabled: !_deleting,
       itemBuilder: (_) => [
         if (category.isRoot)
           const PopupMenuItem(
             value: _CategoryAction.addChild,
-            child: Text('เพิ่มหมวดย่อย'),
+            child: Text('Add subcategory'),
           ),
         const PopupMenuItem(
           value: _CategoryAction.rename,
-          child: Text('แก้ชื่อ'),
+          child: Text('Rename'),
         ),
         const PopupMenuItem(
           value: _CategoryAction.delete,
-          child: Text('ลบหมวด'),
+          child: Text('Delete category'),
         ),
       ],
       onSelected: (action) {
@@ -111,14 +114,14 @@ class _CategoryManagementPageState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('หมวดหมู่')),
+    appBar: AppBar(title: const Text('Categories')),
     body: SafeArea(
       child: ref
           .watch(categoriesProvider)
           .when(
             loading: () => const Center(
               child: CircularProgressIndicator(
-                semanticsLabel: 'กำลังโหลดหมวดหมู่',
+                semanticsLabel: 'Loading categories',
               ),
             ),
             error: (error, stack) => Center(
@@ -127,10 +130,10 @@ class _CategoryManagementPageState
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('โหลดหมวดหมู่ไม่สำเร็จ'),
+                    const Text('Could not load categories.'),
                     TextButton(
                       onPressed: () => ref.invalidate(categoriesProvider),
-                      child: const Text('ลองอีกครั้ง'),
+                      child: const Text('Try again'),
                     ),
                   ],
                 ),
@@ -141,17 +144,19 @@ class _CategoryManagementPageState
               children: [
                 if (_deleting)
                   const LinearProgressIndicator(
-                    semanticsLabel: 'กำลังลบหมวดหมู่',
+                    semanticsLabel: 'Deleting category',
                   ),
                 FilledButton.icon(
                   onPressed: _deleting ? null : () => _form(),
                   icon: const Icon(Icons.add),
-                  label: const Text('เพิ่มหมวดใหญ่'),
+                  label: const Text('Add main category'),
                 ),
                 if (categories.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Text('ยังไม่มีหมวดหมู่ เริ่มจากเพิ่มหมวดใหญ่'),
+                    child: Text(
+                      'No categories yet. Add a main category to get started.',
+                    ),
                   ),
                 for (final root in categories.where((row) => row.isRoot))
                   Card(
