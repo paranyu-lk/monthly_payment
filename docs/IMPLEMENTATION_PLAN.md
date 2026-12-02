@@ -8,7 +8,7 @@
 
 พัฒนา MVP ให้ครบ FR01–FR10 และผ่าน AC01–AC28 ทุก feature ส่งพร้อม test ในรอบเดียวกัน แบ่งส่งมอบทีละรอบ โดยผู้ใช้เป็นคน stage, commit และ push แล้วสั่งเริ่มรอบถัดไป
 
-สถานะเริ่มต้นเป็น Flutter counter scaffold มี counter smoke test ยังไม่มีระบบธุรกิจหรือ persistence ใช้ Flutter 3.47.5 / Dart 3.13.4 ตาม SDK ที่โปรเจกต์อ้างอิง ปัจจุบัน Flutter ไม่อยู่ใน PATH; SDK ที่พบคือ `/Users/paranyu.l/fvm/versions/3.47.5` ให้ใช้ SDK รุ่นเดียวกันใน local และ CI โดยไม่ฝัง absolute path นี้ลงในเครื่องมือที่แชร์
+สถานะเริ่มต้นก่อนพัฒนาเป็น Flutter counter scaffold มี counter smoke test ยังไม่มีระบบธุรกิจหรือ persistence ใช้ Flutter 3.47.5 / Dart 3.13.4 ตาม SDK ที่โปรเจกต์อ้างอิง รอบ 1 pin รุ่นใน `.fvmrc` และใช้ verifier เดียวกันใน local/CI โดยไม่ฝัง absolute path ของ SDK ลงในเครื่องมือที่แชร์
 
 ก่อนรอบ 0 มี README ที่ผู้ใช้แก้ไว้และ PRD ที่ยัง untracked ต้องรักษาเนื้อหาเดิมและรวมในชุดเอกสารที่ผู้ใช้ตรวจเพื่อ commit
 
@@ -62,7 +62,7 @@
 
 ## รอบส่งมอบ
 
-รอบปัจจุบัน: **0 — เอกสารและข้อตกลงการทำงาน** ผ่านการตรวจเอกสารและรอผู้ใช้ commit/push ก่อนเริ่มรอบ 1 ไม่มี product AC ที่ผ่านจากงานเอกสารนี้ ดูหลักฐานใน test matrix
+รอบปัจจุบัน: **1 — โครงแอปและ quality gates** พร้อมให้ผู้ใช้ตรวจและ commit/push รอบ 0 ถูก commit แล้วที่ `bb98758` รอบ 1 มี core money/calendar/clock, Riverpod, หน้าเริ่มต้นไทย และ local/CI verification ผ่าน quality gate กับ Android/iOS simulator integration แล้ว ดูหลักฐานและส่วนของ AC ที่ยังไม่ครบใน test matrix; GitHub-hosted workflow จะเริ่มเมื่อผู้ใช้ push
 
 | รอบ | Commit message ที่เสนอ | งานและ test ในรอบเดียวกัน | AC หลัก |
 | --- | --- | --- | --- |
@@ -92,7 +92,7 @@
 
 ตั้งแต่รอบ 1 ต้องมีคำสั่ง verification เดียวที่ local และ CI ใช้ร่วมกันสำหรับ format check, `flutter analyze`, `flutter test --coverage` และ coverage enforcement; รัน integration ที่ได้รับผลกระทบด้วย ทุก push/PR รัน suite เต็มพร้อม Android/iOS build และ integration ของ flows ที่มีแล้ว
 
-Line coverage ขั้นต่ำ 95% สำหรับ domain/application และ core money/calendar; 85% สำหรับ handwritten production Dart ทั้งหมด รวมไฟล์ที่ไม่มี coverage ด้วย ยกเว้นเฉพาะ generated files ไม่ยกเว้น handwritten bootstrap/UI/migrations ทดสอบ coverage checker เรื่อง missing file, threshold boundary และ exclusion policy ห้าม skip tests หรือลด threshold เพื่อให้ผ่าน
+Line coverage ขั้นต่ำ 95% สำหรับ domain/application และ core money/calendar; 85% สำหรับ handwritten production Dart ทั้งหมด รวมไฟล์ที่ไม่มี coverage ด้วย ยกเว้นเฉพาะ generated files ไม่ยกเว้น handwritten bootstrap/UI/migrations รอบ 1 ใช้วิธี fail closed: ถ้าไฟล์ใดไม่มี executable coverage record ให้ gate ตกทันทีแทนการตัดออกจากตัวหาร; นับ DA lines ที่ไม่ซ้ำและไม่เชื่อค่า LF/LH ที่อาจรวมซ้ำ Generated exclusion ต้องมีทั้ง `.g.dart` และ generator header ทดสอบ checker เรื่อง missing file, threshold boundary และ exclusion policy ห้าม skip tests หรือลด threshold เพื่อให้ผ่าน
 
 Critical branches ด้านเงิน ประวัติ วัน และ rollback ต้องมี explicit assertions แม้ coverage ผ่าน Migration ทุกครั้งตรวจ schema และ data preservation จากทุกรุ่นที่รองรับ รุ่นแรกตรวจ fresh schema/reopen และเก็บ snapshot จริง ไม่สร้าง migration สมมติเพื่ออ้างว่าผ่าน
 
@@ -109,7 +109,7 @@ Critical branches ด้านเงิน ประวัติ วัน แ�
 
 ## ข้อจำกัดที่ทราบ
 
-Baseline `flutter test --no-pub` ในช่วงวางแผนยังรันไม่สำเร็จ เพราะ Flutter ต้องเขียน engine cache ภายนอก writable workspace จึงยังไม่มีผลยืนยัน baseline ต้องแก้ SDK/cache execution environment ก่อนยืนยัน gate ของรอบ 1
+Baseline `flutter test --no-pub` ในช่วงวางแผนเคยติดสิทธิ์เขียน engine cache ภายนอก workspace รอบ 1 รันด้วยสิทธิ์ SDK/cache ที่จำเป็นได้แล้ว และผ่าน format/analyze/unit/widget/coverage gate ดูผลใน test matrix สำหรับการรันผ่าน agent ให้ใช้สิทธิ์ที่จำเป็นกับ Flutter/Dart และอุปกรณ์แทนการเปลี่ยน configuration ของผู้ใช้
 
 Scope ยังคงตาม PRD: offline, on-device, Thai, THB ไม่มี accounts/sync/notifications/backend/backup ข้อเปลี่ยนแปลงผลิตภัณฑ์ในอนาคตต้องปรับ PRD/plan/matrix ให้สัมพันธ์กัน
 

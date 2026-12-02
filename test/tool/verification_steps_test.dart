@@ -1,0 +1,74 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../tool/verification_steps.dart';
+
+void main() {
+  List<VerificationStep> steps(List<String> arguments) =>
+      verificationSteps(arguments, dart: 'dart', flutter: 'flutter');
+
+  test('RG17 quality runs format, analysis, full unit/widget coverage and gate in order', () {
+    final plan = steps([]);
+    expect(plan.map((step) => step.executable), [
+      'dart',
+      'flutter',
+      'flutter',
+      'dart',
+    ]);
+    expect(plan[0].arguments, [
+      'format',
+      '--output=none',
+      '--set-exit-if-changed',
+      'lib',
+      'test',
+      'tool',
+      'integration_test',
+    ]);
+    expect(plan[1].arguments, ['analyze', '--no-pub']);
+    expect(plan[2].arguments, [
+      'test',
+      '--no-pub',
+      '--coverage',
+      '--coverage-path=coverage/lcov.info',
+      '--reporter=expanded',
+    ]);
+    expect(plan[3].arguments, ['run', 'tool/coverage_gate.dart']);
+  });
+
+  test(
+    'mobile jobs build Android or unsigned iOS then run all integration tests',
+    () {
+      final android = steps(['mobile', 'android', 'emulator-5554']);
+      expect(android[0].arguments, ['build', 'apk', '--debug', '--no-pub']);
+      expect(android[1].arguments, [
+        'test',
+        '--no-pub',
+        'integration_test',
+        '-d',
+        'emulator-5554',
+      ]);
+      final ios = steps(['mobile', 'ios', 'SIMULATOR_UDID']);
+      expect(ios[0].arguments, [
+        'build',
+        'ios',
+        '--simulator',
+        '--debug',
+        '--no-codesign',
+        '--no-pub',
+      ]);
+      expect(ios[1].arguments.last, 'SIMULATOR_UDID');
+    },
+  );
+
+  test('invalid mobile requests fail rather than silently skipping checks', () {
+    for (final arguments in [
+      <String>['unknown'],
+      ['mobile'],
+      ['mobile', 'web', 'id'],
+      ['mobile', 'ios', ''],
+      ['mobile', 'android', '  '],
+      ['mobile', 'android', 'id', 'extra'],
+    ]) {
+      expect(() => steps(arguments), throwsFormatException);
+    }
+  });
+}

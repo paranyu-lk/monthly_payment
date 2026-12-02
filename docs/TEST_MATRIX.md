@@ -5,7 +5,7 @@
 
 ## วิธีใช้และสถานะ
 
-เอกสารนี้เป็นรายการ test ที่ต้องสร้าง ไม่ใช่รายงานว่าแอปผ่านแล้ว รอบ 0 ตรวจเฉพาะความครบของเอกสาร ทุก product FR/AC ยังเป็น **planned** Counter smoke test เดิมไม่ครอบคลุมข้อกำหนดเหล่านี้
+เอกสารนี้ติดตามทั้ง tests ที่ต้องสร้างและหลักฐานที่รันแล้ว รอบ 0 ตรวจเฉพาะเอกสาร; รอบ 1 มีหลักฐานของ core types และหน้าเริ่มต้น โดย AC ที่ต้องใช้ฟอร์มหรือ persistence ยังคง **partial** จนตรวจครบทั้งข้อ Counter smoke test เดิมถูกแทนด้วย tests ของพฤติกรรมจริง
 
 - `planned`: ยังไม่มี test/evidence ที่ยืนยันข้อกำหนด
 - `partial`: มีบางส่วนแล้ว ต้องระบุส่วนที่ผ่านและส่วนที่ยังขาด
@@ -21,15 +21,15 @@
 
 | FR | พฤติกรรม | AC ที่เกี่ยวข้อง | รอบ implementation | ระดับที่ต้องมี | สถานะ |
 | --- | --- | --- | --- | --- | --- |
-| FR01 | สรุปรายเดือนและสูตร | AC01, AC03, AC05–AC09, AC18–AC21, AC23, AC27 | 1, 8, 9 | U/P/W/I | planned |
+| FR01 | สรุปรายเดือนและสูตร | AC01, AC03, AC05–AC09, AC18–AC21, AC23, AC27 | 1, 8, 9 | U/P/W/I | partial |
 | FR02 | เงินเดือนและรายรับเฉพาะเดือน | AC02, AC12–AC14, AC20, AC25 | 4–6 | U/R/P/W/I | planned |
 | FR03 | หมวดสองระดับและยอดรวม | AC03, AC04, AC25, AC26 | 3, 7, 8 | U/R/W/I | planned |
 | FR04 | คงที่ แปรผัน ผ่อน ครั้งเดียว | AC04–AC06, AC10, AC11, AC25 | 4, 7 | U/R/P/W/I | planned |
 | FR05 | ประมาณการกับยอดจริง | AC06, AC08, AC09, AC25 | 7–9 | U/R/P/W/I | planned |
 | FR06 | จ่ายเต็มยอด แก้และยกเลิก | AC07–AC09, AC19, AC27 | 9 | U/R/P/W/I | planned |
 | FR07 | รุ่นต้นแบบ ข้อยกเว้น และหยุด | AC10–AC14 | 4–7, 10 | U/R/P/W/I | planned |
-| FR08 | เดือนปัจจุบัน อนาคต และประวัติ | AC01, AC10, AC12–AC14, AC22 | 4, 5, 8, 10 | U/R/W/I | planned |
-| FR09 | กำหนดจ่ายและบิลค้าง | AC14–AC19 | 4, 5, 7–10 | U/R/P/W/I | planned |
+| FR08 | เดือนปัจจุบัน อนาคต และประวัติ | AC01, AC10, AC12–AC14, AC22 | 4, 5, 8, 10 | U/R/W/I | partial |
+| FR09 | กำหนดจ่ายและบิลค้าง | AC14–AC19 | 4, 5, 7–10 | U/R/P/W/I | partial |
 | FR10 | Local/offline persistence และมือถือ | AC10, AC14, AC24, AC27, AC28 | 2 เป็นต้นไป, ตรวจรับ 11 | R/I/D | planned |
 
 ## Acceptance scenarios
@@ -38,7 +38,7 @@
 
 | AC | Assertions ที่ต้องมี | Planned target / ระดับ | รอบเจ้าของ → ตรวจครบ | สถานะ |
 | --- | --- | --- | --- | --- |
-| AC01 | ครั้งแรกใช้เดือนปัจจุบัน ยอดห้าช่องเป็นศูนย์ ไม่มีข้อมูลตัวอย่าง และเริ่มเพิ่มข้อมูลได้ | summary + first-launch flow; W/I | 1 → 8, 11 | planned |
+| AC01 | ครั้งแรกใช้เดือนปัจจุบัน ยอดห้าช่องเป็นศูนย์ ไม่มีข้อมูลตัวอย่าง และเริ่มเพิ่มข้อมูลได้ | [widget](../test/features/summary/presentation/monthly_summary_page_test.dart), [integration](../integration_test/first_launch_test.dart); W/I (round 1 shell only) | 1 → 8, 11 | partial |
 | AC02 | ม.ค.เงินเดือน 30,000 + เพิ่ม 2,000 = 32,000; ก.พ. 30,000 | income; U/R/P/W/I | 6 → 11 | planned |
 | AC03 | อาหารสองหมวดย่อย 4,000 + 2,000 = 6,000 และเดือนนับเพียง 6,000; รวมรายการตรงหมวดใหญ่ด้วย | summary/categories; U/W/I | 8 → 11 | planned |
 | AC04 | บันทึกภาระใต้หมวดใหญ่โดยไม่มีหมวดย่อยได้และรวมยอดถูกต้อง | categories/expenses/summary; R/W/I | 3, 7 → 8, 11 | planned |
@@ -52,17 +52,17 @@
 | AC12 | แก้เฉพาะ มี.ค.เปลี่ยนเพียงเดือนนั้น ไม่เปลี่ยน template/เดือนอื่น; ทดสอบรายรับและภาระ | recurring/income + scope flow; U/R/W/I | 5 → 6, 10, 11 | planned |
 | AC13 | แก้ตั้งแต่ เม.ย.รักษาเดือนก่อนหน้า paid และ monthly overrides รวม actual ที่ยืนยันแล้ว; ทดสอบรายรับ/ภาระ | recurring/income; U/R/W/I | 5 → 6, 10, 11 | planned |
 | AC14 | Stop แล้ว reopen ไม่สร้างใหม่ รักษา paid/overdue และแสดงรายการที่จะนำออกก่อนยืนยัน | recurring + stop flow; U/R/W/I | 5 → 10, 11 | planned |
-| AC15 | วันประจำ 31 ให้ 31 ม.ค., 28 ก.พ., 31 มี.ค.2027 และจำวันต้นฉบับ | calendar/recurring; U/R/W/I | 4 → 7, 8, 11 | planned |
-| AC16 | วันประจำ 29 ให้ 29 ก.พ.2028 ตาม leap year | calendar/recurring; U/R/W/I | 1, 4 → 7, 8, 11 | planned |
+| AC15 | วันประจำ 31 ให้ 31 ม.ค., 28 ก.พ., 31 มี.ค.2027 และจำวันต้นฉบับ | [calendar](../test/core/domain/calendar_test.dart); U (engine/UI pending) | 4 → 7, 8, 11 | partial |
+| AC16 | วันประจำ 29 ให้ 29 ก.พ.2028 ตาม leap year | [calendar](../test/core/domain/calendar_test.dart); U (engine/UI pending) | 1, 4 → 7, 8, 11 | partial |
 | AC17 | ไม่มีกำหนดยังรวมยอด; ค้างหลังสิ้นเดือนเท่านั้น ไม่ค้างระหว่างเดือน | calendar/recurring/summary; U/R/W/I | 4 → 8, 11 | planned |
 | AC18 | ม.ค.ค้างแสดงแยกใน ก.พ. ระบุอยู่นอกภาระ ก.พ. และเปิดรายการเดิมได้ | summary + overdue flow; U/R/W/I | 8 → 11 | planned |
 | AC19 | จ่ายบิล ม.ค.ใน ก.พ.: payment date ก.พ. แต่ paid/summary เปลี่ยนที่ ม.ค. และหายจากค้าง | payments/summary; U/R/W/I | 9 → 11 | planned |
 | AC20 | เงินเหลือบวก/ลบและรายรับครั้งเดียวไม่ถูกยกเดือนถัดไป | income/summary; U/R/W/I | 6 → 8, 11 | planned |
 | AC21 | รายรับ 10,000 ภาระ 12,000 เหลือ −2,000 พร้อมข้อความภาระเกินรายรับ | summary; U/W/I | 8 → 11 | planned |
 | AC22 | ปัจจุบันถึง +12 เดือนรวม 13 เดือน ปฏิเสธ +13; กลับเดือนปัจจุบัน เปิดประวัติที่มีข้อมูล และสิ้นสุดผ่อนถูกต้อง | recurring/summary; U/R/W/I | 4 → 8, 11 | planned |
-| AC23 | Parse/save/reopen/sum/display 0.10 + 0.20 = 0.30 โดยไม่มี floating-point artifacts | money/summary + persistence flow; U/R/W/I | 1, 2 → 8, 11 | planned |
+| AC23 | Parse/save/reopen/sum/display 0.10 + 0.20 = 0.30 โดยไม่มี floating-point artifacts | [money](../test/core/domain/money_test.dart); U (persistence/UI flow pending) | 1, 2 → 8, 11 | partial |
 | AC24 | ไม่มี network/login: เพิ่มและแก้ทุกชนิดที่เกี่ยวข้อง ปิด process เปิดใหม่แล้วรายการ/สรุป/สถานะยังอยู่ | persistence + offline restart flow; R/I/D | 2 เป็นต้นไป → 11 | planned |
-| AC25 | ช่องเงินว่าง/ติดลบ/>2 decimals, งวดไม่เป็นบวกหรือไม่เป็น integer, หมวดผิด ownership บันทึกไม่ได้ และ error อยู่ใกล้ช่อง | money/categories/income/expenses/payments; U/R/W/I | 1, 3, 6, 7, 9 → 11 | planned |
+| AC25 | ช่องเงินว่าง/ติดลบ/>2 decimals, งวดไม่เป็นบวกหรือไม่เป็น integer, หมวดผิด ownership บันทึกไม่ได้ และ error อยู่ใกล้ช่อง | [money](../test/core/domain/money_test.dart); U (forms/installments/categories pending) | 1, 3, 6, 7, 9 → 11 | partial |
 | AC26 | Rename ไม่เปลี่ยนเงิน/paid; delete ที่มี children หรือ financial refs ถูกป้องกันและข้อมูลไม่หาย | categories; R/W/I | 3 → 11 | planned |
 | AC27 | แก้จ่ายคำนวณใหม่ถูกต้อง; failure rollback ทุก write, ไม่มี success ก่อนบันทึกจริง และ retry/double-tap ไม่ซ้ำ | persistence/payments + failure flow; R/P/W/I | 2 → 9, 11 | planned |
 | AC28 | เพิ่มรายรับ เพิ่มภาระ ดูสรุป และจ่าย ผ่าน Android จริง พร้อม iOS build และ core-flow results | mobile acceptance; I/D | 11 | planned |
@@ -80,17 +80,17 @@
 | RG05 | ตั้ง มิ.ย.9,000 แล้วแก้ตั้งแต่ เม.ย.8,500: แทนรุ่นถัดไป มี impact preview และยังรักษา paid/overrides | U/R/W/I | 5, 10 | planned |
 | RG06 | Stop/shorten รักษา overdue/paid ลบเฉพาะรายการที่ยืนยันให้นำออก; งวดใหม่เริ่มนับที่เดือนมีผล | U/R/W/I | 5, 10 | planned |
 | RG07 | วันครบกำหนดวันนี้ยังไม่ overdue; ข้ามวัน/เดือน/ปีแล้วสถานะอัปเดตโดยไม่ต้องเปลี่ยนข้อมูลการเงิน | U/P/W/I | 4, 8 | planned |
-| RG08 | เปลี่ยน timezone ไม่เลื่อน month/due/payment/received dates ที่บันทึก; วันนี้ใช้ local clock | U/R/I | 1, 2, 8, 9 | planned |
-| RG09 | เงินศูนย์ใช้ได้ทั้ง estimate/actual/payment/income; null/ช่องว่างไม่ถูกตีเป็นศูนย์ | U/R/W/I | 1, 6, 7, 9 | planned |
+| RG08 | เปลี่ยน timezone ไม่เลื่อน month/due/payment/received dates ที่บันทึก; วันนี้ใช้ local clock | U/R/I | 1, 2, 8, 9 | partial |
+| RG09 | เงินศูนย์ใช้ได้ทั้ง estimate/actual/payment/income; null/ช่องว่างไม่ถูกตีเป็นศูนย์ | U/R/W/I | 1, 6, 7, 9 | partial |
 | RG10 | ยอดรวมสัมพันธ์กันหลัง create/edit/actual/pay/edit-pay/undo/delete/cancel และไม่บวก subtotal ซ้ำ | U/R/P/I | 8, 9, 10 | planned |
 | RG11 | จ่ายล่วงหน้าเปลี่ยนยอดเฉพาะเดือนของภาระ และไม่เปลี่ยนเดือนของ payment date | U/R/W/I | 9 | planned |
 | RG12 | ลบ one-off paid มีคำเตือน ยอดเปลี่ยนหลัง transaction สำเร็จเท่านั้น; failure ไม่ลบครึ่งชุด | R/W/I | 7, 9 | planned |
 | RG13 | Form validation/failure คงข้อมูล ไม่มี false success ป้องกัน duplicate submit และ back แบบ unsaved มี confirmation | P/W/I | ทุก feature ที่มีฟอร์ม | planned |
 | RG14 | Income received date อยู่ในเดือนที่เลือก; เปลี่ยนหมวดใหญ่ล้าง/ปฏิเสธหมวดย่อยเดิมที่ไม่ตรง | U/R/W/I | 3, 6, 7 | planned |
-| RG15 | ชื่อไทย/ตัวอักษรระบบใหญ่ไม่ overflow; paid/unpaid/overdue/estimate มีข้อความ ไม่พึ่งสีอย่างเดียว | W/I/D | ทุก feature UI, 11 | planned |
+| RG15 | ชื่อไทย/ตัวอักษรระบบใหญ่ไม่ overflow; paid/unpaid/overdue/estimate มีข้อความ ไม่พึ่งสีอย่างเดียว | W/I/D | ทุก feature UI, 11 | partial |
 | RG16 | ทุก schema upgrade ที่รองรับคง IDs/versions/overrides/cancellations/actuals/payment dates และสรุปเดิม | R/I | ทุก schema change, 11 | planned |
-| RG17 | Coverage gate นับ source ที่ไม่มี coverage, แยก threshold 95/85, boundary ผ่าน/ตก และยกเว้น generated เท่านั้น | U | 1 | planned |
-| RG18 | Unit/widget tests แยก clock/container/database/fixtures ไม่มีการพึ่งลำดับหรือ network | U/R/P/W | ทุกรอบ code | planned |
+| RG17 | Coverage gate นับ source ที่ไม่มี coverage, แยก threshold 95/85, boundary ผ่าน/ตก และยกเว้น generated เท่านั้น | U | 1 | passed |
+| RG18 | Unit/widget tests แยก clock/container/database/fixtures ไม่มีการพึ่งลำดับหรือ network | U/R/P/W | ทุกรอบ code | partial |
 
 ## หลักฐานการตรวจ
 
@@ -100,6 +100,24 @@
 | รอบ 0: เอกสาร — 1 ธ.ค.2026 | Python 3 standard library ตรวจเทียบ identifiers กับ PRD, สถานะ, ลิงก์ภายใน, จำนวนคอลัมน์ตาราง, รอบและ commit messages | passed | ครบ 10 FR, 28 AC, 18 regression scenarios, 12 รอบ (0–11), ลิงก์ภายใน 11 จุด; product FR/AC ทุกข้อยัง planned |
 | รอบ 0: รักษาข้อมูลเดิม — 1 ธ.ค.2026 | SHA-256 ของ PRD ก่อน/หลัง และตรวจ README diff | passed | PRD คงเดิม: `f65ee81418c5daed66cd6a7ffa34afc3bbf041ac686f6bc3e4c765d69fcb8453`; README คงส่วนเดิมและเพิ่มเฉพาะทางเข้าเอกสาร |
 | รอบ 0: tracked diff — 1 ธ.ค.2026 | `git diff --check` | passed | ตรวจ tracked diff เท่านั้น; เอกสารใหม่ตรวจลิงก์/ตาราง/identifiers แยกตามรายการด้านบน ไม่มี application code เปลี่ยน จึงไม่รัน application tests ในรอบเอกสาร |
+| รอบ 1: quality — 1 ธ.ค.2026 | `dart run tool/verify.dart` บน Flutter 3.47.5 / Dart 3.13.4 | passed | Format 21 files ไม่เปลี่ยน, analyzer ไม่มี issues, unit/widget/tool tests 38 tests ผ่าน ไม่มี skip |
+| รอบ 1: coverage — 1 ธ.ค.2026 | `tool/coverage_gate.dart` ใช้ `coverage/lcov.info` จาก suite ข้างต้น | passed | Handwritten lib 137/137 lines = 100.00%; domain/application 103/103 = 100.00%; ไม่มี handwritten source หลุดจากรายงาน |
+| รอบ 1: iOS — 1 ธ.ค.2026 | `dart run tool/verify.dart mobile ios 8BA1B4B4-FD2F-4ED7-B1DE-3D5D1D21E77A` | passed | Build debug แบบ unsigned simulator และ first-launch integration 1 test ผ่าน บน iPhone 18 Pro / iOS 27.0 Simulator; ยังไม่ใช่ผลบน iPhone จริง |
+| รอบ 1: Android — 1 ธ.ค.2026 | `dart run tool/verify.dart mobile android emulator-5554` | passed | Build APK debug และ first-launch integration 1 test ผ่าน บน Pixel 8 / Android 17, SDK 37 (sdk_full 37.2), arm64 emulator; มี SDK XML version warning ในเครื่อง แต่ build/test สำเร็จ |
+| รอบ 1: GitHub workflow — 1 ธ.ค.2026 | Ruby YAML parser ตรวจ `.github/workflows/ci.yml` และตรวจคำสั่ง jobs เทียบ verifier | partial | YAML ถูกต้อง มี quality + Android + iOS jobs ใช้ SDK จาก `.fvmrc`; ยังไม่มีผล GitHub-hosted run เพราะผู้ใช้ยังไม่ได้ push รอบนี้ |
+| รอบ 1: Android จริง | ต้องตรวจบน physical device ตาม PRD | planned | ไม่มี Android จริงเชื่อมต่อในรอบนี้ เก็บเป็นเกณฑ์ตรวจรับรอบ 11; ผล emulator ไม่แทน AC28 |
+| รอบ 1: เอกสารและ diff — 1 ธ.ค.2026 | Python 3 ตรวจ FR/AC/RG, ตาราง, local links, รอบ และ PRD SHA-256; `git diff --check` | passed | ครบ 10 FR, 28 AC, 18 RG, 12 รอบ และลิงก์ภายใน 24 จุด; PRD คงเดิม ไม่มี product AC ถูกยกเป็น passed ก่อนครบข้อ |
+
+## หลักฐาน test ของรอบ 1 และส่วนที่ยังขาด
+
+- [Money tests](../test/core/domain/money_test.dart): AC23/AC25/RG09 — exact satang, explicit zero, invalid input, signed 64-bit boundaries/overflow, negative balances, formatting, equality และ arithmetic invariants ยังไม่พิสูจน์ persistence หรือฟอร์มของ feature
+- [Calendar/clock tests](../test/core/domain/calendar_test.dart): AC15/AC16/RG08/RG18 — strict calendar values, storage roundtrip, ข้ามปี, leap-year/century rules, day clamp และ local clock ยังไม่พิสูจน์ due dates จากบิลจริงหรือการบันทึกฐานข้อมูล
+- [Provider tests](../test/core/application/clock_provider_test.dart): RG18 — fresh containers ใช้ fixed dates แยกกัน default wiring ใช้ SystemClock โดยไม่ assert วันที่วันนี้จริง
+- [Widget tests](../test/features/summary/presentation/monthly_summary_page_test.dart): AC01/RG15 — ภาษาไทย เดือนจาก injected clock ยอดศูนย์ห้าช่อง empty state bootstrap และจอ 320×640 ที่ text scale 2.5 ยังไม่มีฟอร์มเพิ่มข้อมูล ตัวเลือกเดือน หรือสถานะจ่ายจริง
+- [Integration test](../integration_test/first_launch_test.dart): AC01 — assertion ชุดเดียวกับ widget บน Android/iOS ผ่าน UI จริงโดยใช้ fixed date; ยังไม่มี data-entry/persistence flow
+- [Coverage checker tests](../test/tool/coverage_gate_test.dart) และ [verification step tests](../test/tool/verification_steps_test.dart): RG17 ผ่าน exact thresholds, source missing, handwritten bootstrap/UI/migrations, generated-only exclusions, duplicate LCOV records, malformed coverage, critical layer classification และคำสั่ง mobile/quality
+
+ทุก product AC ยังคง planned/partial; ไม่มี AC ใดถูกระบุว่าผ่านครบจาก core types หรือหน้าเริ่มต้นเพียงอย่างเดียว สำหรับ RG18 รอบนี้ยังไม่มีฐานข้อมูลให้ตรวจ isolation ส่วนดังกล่าวจะเพิ่มเมื่อมี persistence
 
 เมื่อส่งมอบแต่ละรอบให้เพิ่มวันที่ SDK/อุปกรณ์ คำสั่ง test cases ผล จำนวน tests และ coverage ที่ตรวจได้จริง สำหรับอุปกรณ์จริงบันทึก OS/device และขั้นตอนโดยไม่ใส่ข้อมูลการเงินจริง
 
