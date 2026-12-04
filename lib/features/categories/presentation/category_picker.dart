@@ -11,10 +11,14 @@ class CategoryPicker extends ConsumerWidget {
     required this.value,
     required this.onChanged,
     this.enabled = true,
+    this.rootFailure,
+    this.childFailure,
   });
   final CategorySelection value;
   final ValueChanged<CategorySelection> onChanged;
   final bool enabled;
+  final String? rootFailure;
+  final String? childFailure;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,6 +55,7 @@ class CategoryPicker extends ConsumerWidget {
         DropdownButtonFormField<int>(
           key: const ValueKey('category-root'),
           initialValue: rootId,
+          forceErrorText: rootFailure,
           isExpanded: true,
           itemHeight: null,
           decoration: const InputDecoration(
@@ -74,6 +79,7 @@ class CategoryPicker extends ConsumerWidget {
         DropdownButtonFormField<int>(
           key: const ValueKey('category-child'),
           initialValue: childId,
+          forceErrorText: childFailure,
           isExpanded: true,
           itemHeight: null,
           decoration: const InputDecoration(

@@ -12,9 +12,9 @@ The headline totals are **Income**, **Expenses**, and **Balance**. Active instal
 - [Working agreement and quality gates](AGENTS.md)
 - [Archived planner scope and evidence](docs/archive/monthly-planner/README.md)
 
-**New rounds 1-2 implement the worksheet backend, live summary, and income entry.** The main screen shows Income, Expenses, and Balance from saved source items. Add/edit/delete income with optional notes, exact THB amounts (including zero), validation, confirmations, pending/failure handling, and retry. Category management uses the worksheet database.
+**New rounds 1-3 implement the worksheet, income, and expense flows.** The main screen shows Income, Expenses, and Balance from saved source items. Add/edit/delete income and Regular/Installment expenses with optional notes, exact THB amounts (including zero), validation, confirmations, pending/failure handling, and retry. Expand main categories and subcategories to see their computed totals and items.
 
-The calendar shell and remaining clock/calendar code have been retired with their obsolete tests. Expense entry, installment controls, and detailed category groups are planned for new round 3; existing stored expenses already contribute to the headline and main-category totals. The old planner rounds 6-11 are superseded; checkpoint `9039096` retains their history. See the matrix for actual acceptance evidence.
+The calendar shell and remaining clock/calendar code have been retired with their obsolete tests. Installment counts are edited manually; each row shows amount × months remaining, with Completed at zero and reactivation above zero. Changing to Regular clears installment-only state. Category changes clear incompatible children and are revalidated in the save transaction. New round 4 remains the full offline/mobile acceptance round, including controlled process restart and physical Android. The old planner rounds 6-11 are superseded; checkpoint `9039096` retains their history. See the matrix for actual acceptance evidence.
 
 The calculator reuses Money, category interactions, Riverpod/Drift patterns, and test tooling. Its separate store imports existing categories once, starts income/expenses empty, and preserves legacy planner storage. See the [handoff plan](docs/IMPLEMENTATION_PLAN.md) and test matrix for actual verified behavior.
 
@@ -29,7 +29,7 @@ flutter pub get --enforce-lockfile
 flutter run
 ```
 
-`flutter run` opens the three-total worksheet, income CRUD, and worksheet-backed category UI. See the matrix for implemented behavior and actual evidence as new rounds are delivered.
+`flutter run` opens the three-total worksheet, income/expense CRUD, expandable category groups, and category management. See the matrix for implemented behavior and actual evidence as new rounds are delivered.
 
 ## Verification
 
@@ -74,4 +74,4 @@ Delivered active schema upgrades require a version bump and data-preserving migr
 
 Frozen planner artifacts live under `drift_schemas/legacy` and `test/drift/legacy`; their contents are unchanged from the checkpoint. `tool/check_schema.dart` checks active source/snapshot/helpers and regenerates the legacy helpers for comparison. Do not hand-edit generated code, overwrite delivered snapshots, weaken the gate, or use production financial data in tests. Native checks use isolated test directories.
 
-`sqlite3` moved from a development dependency to a runtime dependency in round 1 for the read-only compatibility reader; the locked version is unchanged. Round 2 changes no dependencies or schema artifacts. Worksheet notifications trigger a single transactional snapshot of categories, income, expenses, and computed totals, so lists and totals share the same committed state. Initialization/read errors show a manual retry instead of false zero totals.
+`sqlite3` moved from a development dependency to a runtime dependency in round 1 for the read-only compatibility reader; the locked version is unchanged. Rounds 2-3 change no dependencies or schema artifacts. Worksheet notifications trigger a single transactional snapshot of categories, income, expenses, and computed totals, so lists and totals share the same committed state. Initialization/read errors show a manual retry instead of false zero totals.

@@ -17,6 +17,8 @@ Future<void> expectEmptyWorksheet(WidgetTester tester) async {
   }
   await tester.scrollUntilVisible(find.text('Add income'), 120);
   expect(find.text('No income yet. Add your first income.'), findsOneWidget);
+  await tester.scrollUntilVisible(find.text('Add expense'), 120);
+  expect(find.text('Add expense'), findsOneWidget);
   await tester.scrollUntilVisible(find.text('No expenses yet.'), 120);
   expect(find.byType(DatePickerDialog), findsNothing);
   for (final obsolete in [

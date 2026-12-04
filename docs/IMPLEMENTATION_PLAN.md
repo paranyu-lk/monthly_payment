@@ -1,6 +1,6 @@
 # Single-Sheet Calculator Implementation Plan
 
-Date: 2 December 2026
+Date: 3 December 2026
 
 Requirements: [PRD](PRD.md). Verification ownership: [test matrix](TEST_MATRIX.md). Working agreement: [AGENTS](../AGENTS.md).
 
@@ -111,3 +111,19 @@ Round 0 runs document checks only and records exactly what was checked. Historic
 - Bootstrap accepts an optional database injection for isolated tests; normal startup still uses the production provider. Every test uses its own in-memory or temporary store and never touches production financial files.
 - Same-round tests cover atomic provider refresh/rollback, error/retry, full income CRUD/notes, zero/exact satang, validation/overflow, failed writes and stale records, pending duplicate guards, immediate dirty navigation, narrow/2.5x layouts, English on Thai locale, exact negative THB balance, and unchanged stored counts/totals after advancing the UI clock 400 days. Native income integration includes SQLite close/reopen with all stored fields compared; that is not process-restart acceptance.
 - Verification results and remaining acceptance boundaries are recorded in the [round 2 test evidence](TEST_MATRIX.md#new-round-2-evidence---2-december-2026). Round 3 begins only after user-owned commit/push and the next instruction. Suggested commit: `feat: add worksheet summary and income entry`.
+
+
+## New round 3 implementation record - 2 December 2026
+
+- Started from clean `72e09f5` after the user committed round 2 and requested the next round. Staging, commits, and pushes remain user-owned.
+- Added expense add/edit forms for Regular/Installment, required name/amount/main category, optional child/notes, manually entered months, and a checked remaining-amount preview. Explicit zero is valid. Changing to Regular clears count state; returning to Installment requires a fresh count.
+- The main screen now has Add expense and expandable main/subcategory groups. Direct items appear once under the root; child items appear once under their child. Headline/main/child totals use the existing immutable transactional snapshot. Completed remains visible with zero contribution and can reactivate without changing ID. Source amounts and notes remain visible even for Completed items.
+- Added commit-time category validation inside the shared UnitOfWork and typed main/child failures, in addition to existing raw SQLite relationship constraints. The reusable picker renders those failures beside the correct field. A changed root clears incompatible children; stale cached roots/children cannot commit.
+- Reused guarded navigation, confirmations, pending/failure handling, and post-commit messages for expense saves/deletes. A category-management link inside the expense form preserves the draft, supports a fresh installation with no categories, and removes returning SnackBars before they can cover Save. All expense fields stay mounted in a scrollable short form, including on narrow/large-text screens, so off-screen required fields still validate.
+- WS-RG17 reproduced missing inline stale-category errors before the fix: Form.validate ran before the rebuilt picker received the commit failure. Explicit FormField forceErrorText now updates the correct error immediately. Extended WS-RG16 with a reproduced Category saved message obscuring the returning expense form; both regressions assert data/error behavior after actual interactions.
+- Added same-round pure validation and real-SQLite application tests, 20 expense widget flows, and a native complete fixture covering income/expense/category interactions, 6→5→0→3 installments, type changes, direct grouping, deletion confirmation, Completed category protection, rename preservation, zero/satang, and complete database-row equality after reopen. Native checks use isolated directories, not production files.
+- WS-RG18 reproduced long-name deletion dialog overflow at 320x640/2.5x. The shared income/expense confirmation now scrolls title/content while keeping actions usable; the regression scrolls the dialog, cancels without changing data, then confirms individual deletion.
+- Kept schema version 1, generated/snapshot/legacy artifacts, dependencies, SDK pin, CI, PRD, and AGENTS unchanged. The existing monetary/storage/domain tests remain in the full suite; coverage thresholds and exclusions are unchanged.
+- Quality/native evidence and remaining round 4 boundaries are recorded in the [round 3 test evidence](TEST_MATRIX.md#new-round-3-evidence---2-december-2026). Suggested commit: `feat: add regular and installment expenses`. Stop after this round for the user to stage/commit/push and request round 4.
+
+- Round 3 final verification completed 3 December 2026: 137 tests; handwritten lib 1125/1127 (99.82%), domain/application 220/220 (100%); final iOS Simulator and Android Emulator build/integration suites passed 5 flows each. Physical Android and controlled OS process-restart/upgrade/date acceptance remain round 4.

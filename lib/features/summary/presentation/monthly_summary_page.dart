@@ -5,6 +5,9 @@ import '../../../core/data/database_providers.dart';
 import '../../../core/domain/financial_records.dart';
 import '../../../core/domain/money.dart';
 import '../../categories/presentation/category_management_page.dart';
+import '../../expenses/domain/expense_validation.dart';
+import '../../expenses/presentation/expense_form_page.dart';
+import '../../expenses/presentation/expense_groups.dart';
 import '../../income/domain/income_validation.dart';
 import '../../income/presentation/income_form_page.dart';
 import '../../worksheet/application/worksheet_providers.dart';
@@ -19,7 +22,7 @@ class MonthlySummaryPage extends ConsumerStatefulWidget {
 class _MonthlySummaryPageState extends ConsumerState<MonthlySummaryPage> {
   bool _confirming = false;
   bool _formOpen = false;
-  int? _deleting;
+  String? _deleting;
   bool get _busy => _confirming || _deleting != null;
   void _message(String value) {
     final messenger = ScaffoldMessenger.of(context);
@@ -27,31 +30,53 @@ class _MonthlySummaryPageState extends ConsumerState<MonthlySummaryPage> {
     messenger.showSnackBar(SnackBar(content: Text(value)));
   }
 
-  Future<void> _form([IncomeItem? item]) async {
+  Future<void> _form([IncomeItem? item]) =>
+      _openForm(IncomeFormPage(income: item), 'Income saved.');
+  Future<void> _expenseForm([ExpenseItem? item]) =>
+      _openForm(ExpenseFormPage(expense: item), 'Expense saved.');
+
+  Future<void> _openForm(Widget form, String success) async {
     if (_busy || _formOpen) return;
     _formOpen = true;
     final messenger = ScaffoldMessenger.of(context);
     messenger.clearSnackBars();
     messenger.removeCurrentSnackBar();
     try {
-      final saved = await Navigator.of(context).push<bool>(
-        MaterialPageRoute(builder: (_) => IncomeFormPage(income: item)),
-      );
-      if (saved == true && mounted) _message('Income saved.');
+      final saved = await Navigator.of(context)
+          .push<bool>(MaterialPageRoute(builder: (_) => form));
+      if (saved == true && mounted) _message(success);
     } finally {
       _formOpen = false;
     }
   }
 
-  Future<void> _delete(IncomeItem item) async {
+  Future<void> _delete(IncomeItem item) => _deleteRecord(
+    name: item.name,
+    kind: 'income',
+    remove: () => ref.read(worksheetServiceProvider).deleteIncome(item.id!),
+    failureMessage: incomeFailureMessage,
+  );
+  Future<void> _deleteExpense(ExpenseItem item) => _deleteRecord(
+    name: item.name,
+    kind: 'expense',
+    remove: () => ref.read(worksheetServiceProvider).deleteExpense(item.id!),
+    failureMessage: expenseFailureMessage,
+  );
+  Future<void> _deleteRecord({
+    required String name,
+    required String kind,
+    required Future<void> Function() remove,
+    required String Function(Object, String) failureMessage,
+  }) async {
     if (_busy) return;
     setState(() => _confirming = true);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete “${item.name}”?'),
-        content: const Text(
-          'This income will be removed from your worksheet. Totals will update after deletion.',
+        scrollable: true,
+        title: Text('Delete “$name”?'),
+        content: Text(
+          'This $kind will be removed from your worksheet. Totals will update after deletion.',
         ),
         actions: [
           TextButton(
@@ -60,7 +85,7 @@ class _MonthlySummaryPageState extends ConsumerState<MonthlySummaryPage> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete income'),
+            child: Text('Delete $kind'),
           ),
         ],
       ),
@@ -68,19 +93,18 @@ class _MonthlySummaryPageState extends ConsumerState<MonthlySummaryPage> {
     if (!mounted) return;
     setState(() {
       _confirming = false;
-      if (confirmed == true) _deleting = item.id;
+      if (confirmed == true) _deleting = kind;
     });
     if (confirmed != true) return;
     try {
-      await ref.read(worksheetServiceProvider).deleteIncome(item.id!);
-      if (mounted) _message('Income deleted.');
+      await remove();
+      if (mounted) {
+        _message(kind == 'income' ? 'Income deleted.' : 'Expense deleted.');
+      }
     } on Object catch (error) {
       if (mounted) {
         _message(
-          incomeFailureMessage(
-            error,
-            'Could not delete the income. Try again.',
-          ),
+          failureMessage(error, 'Could not delete the $kind. Try again.'),
         );
       }
     } finally {
@@ -144,7 +168,7 @@ class _MonthlySummaryPageState extends ConsumerState<MonthlySummaryPage> {
       const SizedBox(height: 16),
       Text('Income items', style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 8),
-      if (_deleting != null)
+      if (_deleting == 'income')
         const LinearProgressIndicator(semanticsLabel: 'Deleting income'),
       FilledButton.icon(
         onPressed: _busy ? null : () => _form(),
@@ -159,23 +183,25 @@ class _MonthlySummaryPageState extends ConsumerState<MonthlySummaryPage> {
       for (final item in data.income) _income(item),
       const SizedBox(height: 24),
       Text('Expense categories', style: Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height: 8),
+      if (_deleting == 'expense')
+        const LinearProgressIndicator(semanticsLabel: 'Deleting expense'),
+      FilledButton.icon(
+        onPressed: _busy ? null : () => _expenseForm(),
+        icon: const Icon(Icons.add),
+        label: const Text('Add expense'),
+      ),
       if (data.expenses.isEmpty)
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 16),
           child: Text('No expenses yet.'),
-        )
-      else
-        for (final category in data.categories.where((c) => c.isRoot))
-          if (data.expenses.any((e) => e.categoryId == category.id))
-            Card(
-              key: ValueKey('expense-category-${category.id}'),
-              child: ListTile(
-                title: Text(category.name),
-                subtitle: Text(
-                  'THB ${data.summary.mainTotals[category.id]!.format()}',
-                ),
-              ),
-            ),
+        ),
+      ExpenseGroups(
+        data: data,
+        enabled: !_busy,
+        onEdit: _expenseForm,
+        onDelete: _deleteExpense,
+      ),
     ],
   );
   @override
