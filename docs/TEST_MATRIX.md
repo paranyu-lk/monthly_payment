@@ -1,12 +1,12 @@
 # Worksheet Feature and Acceptance Test Matrix
 
-Date: 3 December 2026
+Date: 4 December 2026
 
 Requirements: [PRD](PRD.md). Delivery ownership: [implementation plan](IMPLEMENTATION_PLAN.md). Historical evidence: [monthly-planner archive](archive/monthly-planner/README.md).
 
 ## Status and evidence rules
 
-New rounds 1-3 implement the worksheet backend, isolated store/category handoff, three live totals, income and expense CRUD, manual installments, and expandable category groups. The new round 3 evidence below covers delivered expense behavior; controlled process restart/upgrade/date changes, physical Android, and final platform acceptance remain round 4. Entries below distinguish current evidence from complete product acceptance. The archived 162-test results describe checkpoint `9039096`, not a worksheet run.
+New rounds 1-3 implement the worksheet backend, isolated store/category handoff, three live totals, income/expense CRUD, manual installments, and expandable category groups. Round 4 adds controlled upgrade/process-restart/date acceptance, real storage-recovery regressions, and physical Android evidence. Current statuses combine the actual tests shipped in each round with final cross-feature acceptance below. The archived 162-test results describe checkpoint `9039096`, not a worksheet run.
 
 - **planned:** no complete current-scope test/evidence yet.
 - **partial:** some assertions implemented and verified; identify missing behavior/levels explicitly.
@@ -16,24 +16,24 @@ New rounds 1-3 implement the worksheet backend, isolated store/category handoff,
 
 Levels: **U** pure unit/domain; **R** real SQLite repositories/storage; **P** application/providers; **W** widget; **I** native integration; **D** physical device/build acceptance. Lower-level evidence does not replace required platform/UI evidence.
 
-Use stable `WS-ACxx` and `WS-RGxx` identifiers in new test descriptions. The test-owner names below are planned areas, not links to nonexistent test files. Replace them with real paths/test names/evidence as each feature ships. Historic IDs remain in the archive; do not recycle their status.
+Use stable `WS-ACxx` and `WS-RGxx` identifiers in test descriptions. The links below identify implemented tests and reviewed evidence; historical IDs and results remain in the archive.
 
 ## Feature coverage
 
 | Feature | Required behavior | Acceptance | Owner rounds | Required levels | Status |
 | --- | --- | --- | --- | --- | --- |
-| WS-FR01 | One persistent date-independent worksheet; three totals | WS-AC01, WS-AC08, WS-AC13, WS-AC18, WS-AC19 | 1, 2, 3 -> 4 | U/R/P/W/I/D | partial |
-| WS-FR02 | Multiple income item CRUD and automatic totals | WS-AC02, WS-AC14, WS-AC15, WS-AC17, WS-AC18, WS-AC20 | 1, 2 -> 4 | U/R/P/W/I | partial |
-| WS-FR03 | Regular/Installment expense CRUD and type transitions | WS-AC03, WS-AC04, WS-AC11, WS-AC12, WS-AC15-18, WS-AC20 | 1, 3 -> 4 | U/R/P/W/I | partial |
-| WS-FR04 | Two-level categories, guarded CRUD, exact-once grouping | WS-AC08-10, WS-AC12, WS-AC17, WS-AC21 | 1, 2, 3 -> 4 | U/R/P/W/I | partial |
-| WS-FR05 | Manual remaining months, outstanding amount, Completed/reactivation | WS-AC04-07, WS-AC11, WS-AC16, WS-AC19 | 1, 3 -> 4 | U/R/P/W/I | partial |
+| WS-FR01 | One persistent date-independent worksheet; three totals | WS-AC01, WS-AC08, WS-AC13, WS-AC18, WS-AC19 | 1, 2, 3 -> 4 | U/R/P/W/I/D | passed |
+| WS-FR02 | Multiple income item CRUD and automatic totals | WS-AC02, WS-AC14, WS-AC15, WS-AC17, WS-AC18, WS-AC20 | 1, 2 -> 4 | U/R/P/W/I | passed |
+| WS-FR03 | Regular/Installment expense CRUD and type transitions | WS-AC03, WS-AC04, WS-AC11, WS-AC12, WS-AC15-18, WS-AC20 | 1, 3 -> 4 | U/R/P/W/I | passed |
+| WS-FR04 | Two-level categories, guarded CRUD, exact-once grouping | WS-AC08-10, WS-AC12, WS-AC17, WS-AC21 | 1, 2, 3 -> 4 | U/R/P/W/I | passed |
+| WS-FR05 | Manual remaining months, outstanding amount, Completed/reactivation | WS-AC04-07, WS-AC11, WS-AC16, WS-AC19 | 1, 3 -> 4 | U/R/P/W/I | passed |
 | WS-FR06 | Exact satang, zero/range/field/relationship validation | WS-AC13-17, WS-AC20 | 1, 2, 3 -> 4 | U/R/P/W/I | passed |
-| WS-FR07 | Offline durable data and non-destructive category handoff | WS-AC18-22, WS-AC24 | 1, 2, 3 -> 4 | R/P/W/I/D | partial |
-| WS-FR08 | English/THB, usable forms/states, accessibility, platform readiness | WS-AC01, WS-AC20, WS-AC23, WS-AC24 | 2, 3 -> 4 | W/I/D | partial |
+| WS-FR07 | Offline durable data and non-destructive category handoff | WS-AC18-22, WS-AC24 | 1, 2, 3 -> 4 | R/P/W/I/D | passed |
+| WS-FR08 | English/THB, usable forms/states, accessibility, platform readiness | WS-AC01, WS-AC20, WS-AC23, WS-AC24 | 2, 3 -> 4 | W/I/D | passed |
 
 ## Acceptance ownership
 
-Read the complete assertion in the PRD; these summaries do not reduce it. New financial paths belong to the planned worksheet/income/expense areas, with core Money/category/handoff tests as appropriate.
+Read the complete assertion in the PRD; these summaries do not reduce it. Feature-round unit/SQLite/widget/native tests remain required alongside round 4 process/device acceptance.
 
 | Acceptance | Assertions to implement and verify | Evidence / levels | Implement -> complete | Status |
 | --- | --- | --- | --- | --- |
@@ -54,13 +54,13 @@ Read the complete assertion in the PRD; these summaries do not reduce it. New fi
 | WS-AC15 | Reject blank/negative/malformed/overprecise amounts and sum/product overflow; retain input/data | [domain](../test/features/worksheet/domain/worksheet_test.dart), [repositories](../test/core/data/repositories_test.dart), [SQL constraints](../test/core/data/schema_constraints_test.dart), [income UI](../test/features/income/presentation/income_flow_test.dart), [expense validation](../test/features/expenses/domain/expense_validation_test.dart), [expense UI](../test/features/expenses/presentation/expense_flow_test.dart); U/R/P/W/I, sum/product errors and rollback including Completed reactivation | 1, 2, 3 -> 4 | passed |
 | WS-AC16 | Count required integer >=0 only on Installment; reject invalid/range input; accept zero | [domain](../test/features/worksheet/domain/worksheet_test.dart), [SQL constraints](../test/core/data/schema_constraints_test.dart), [expense validation](../test/features/expenses/domain/expense_validation_test.dart), [expense UI](../test/features/expenses/presentation/expense_flow_test.dart), [native expenses](../integration_test/expenses_test.dart); U/R/W/I, required/integer/range/zero/type-specific counts | 1, 3 -> 4 | passed |
 | WS-AC17 | Required names/main category, matching optional child, stale selection checks, Unicode notes | [domain](../test/features/worksheet/domain/worksheet_test.dart), [category UI](../test/features/categories/presentation/category_management_test.dart), [income UI](../test/features/income/presentation/income_flow_test.dart), [expense service](../test/features/worksheet/application/expense_service_test.dart), [expense UI](../test/features/expenses/presentation/expense_flow_test.dart), [native expenses](../integration_test/expenses_test.dart); U/R/P/W/I, category clearing/stale commit errors/Unicode fields | 1, 2, 3 -> 4 | passed |
-| WS-AC18 | Every saved field/relationship and rebuilt totals survive offline close/process relaunch | [persistence](../test/core/data/persistence_test.dart), [native storage](../integration_test/database_test.dart), [native income](../integration_test/income_test.dart), [native expenses](../integration_test/expenses_test.dart); R/I, all item kinds and complete row snapshots after database close/reopen (controlled OS process restart remains round 4) | 1, 2, 3 -> 4 | partial |
-| WS-AC19 | Date/month/year changes do not change stored worksheet/counts/totals or introduce calendar UI | [persistence](../test/core/data/persistence_test.dart), [summary](../test/features/summary/presentation/monthly_summary_page_test.dart); R/W, unchanged source snapshot/counts/totals after 400-day UI-clock advance, no calendar UI (controlled native date/relaunch acceptance pending) | 1, 2, 3 -> 4 | partial |
+| WS-AC18 | Every saved field/relationship and rebuilt totals survive offline close/process relaunch | [persistence](../test/core/data/persistence_test.dart), [native storage](../integration_test/database_test.dart), [process probe](../tool/acceptance/worksheet_app.dart), [reviewed device reports](acceptance/round4/README.md); R/I/D, exact source rows/relationships/totals through offline abrupt process termination and relaunch | 1, 2, 3 -> 4 | passed |
+| WS-AC19 | Date/month/year changes do not change stored worksheet/counts/totals or introduce calendar UI | [persistence](../test/core/data/persistence_test.dart), [summary](../test/features/summary/presentation/monthly_summary_page_test.dart), [iOS native-clock evidence](acceptance/round4/ios_simulator.json), [Android native-clock evidence](acceptance/round4/android_emulator.json); R/W/I, unchanged source data/counts/totals through observed 2027/2028/2029 dates and timezone changes; no calendar UI | 1, 2, 3 -> 4 | passed |
 | WS-AC20 | Pending/failure/duplicate submission, no false success, deletion cancel, unsaved back, atomic retry | [repositories](../test/core/data/repositories_test.dart), [category UI](../test/features/categories/presentation/category_management_test.dart), [income UI](../test/features/income/presentation/income_flow_test.dart), [summary retry](../test/features/summary/presentation/monthly_summary_page_test.dart), [expense UI](../test/features/expenses/presentation/expense_flow_test.dart), [native expenses](../integration_test/expenses_test.dart); R/P/W/I, every delivered form/pending/failure/confirmation/retry path | 1, 2, 3 -> 4 | passed |
-| WS-AC21 | Preserve legacy data, copy categories/relationships, new financial lists empty; legacy refs isolated | [handoff](../test/core/data/legacy_categories_test.dart), [native storage](../integration_test/database_test.dart); R/I (controlled process-upgrade acceptance pending) | 1 -> 4 | partial |
-| WS-AC22 | Absent/empty/repeated/interrupted/unsupported/corrupt handoff, no duplicates or overwritten edits, safe failure/retry | [handoff](../test/core/data/legacy_categories_test.dart), [persistence](../test/core/data/persistence_test.dart), [summary retry](../test/features/summary/presentation/monthly_summary_page_test.dart); R/P/W/I (controlled upgrade/relaunch acceptance pending) | 1 -> 4 | partial |
+| WS-AC21 | Preserve legacy data, copy categories/relationships, new financial lists empty; legacy refs isolated | [handoff](../test/core/data/legacy_categories_test.dart), [native storage](../integration_test/database_test.dart), [fixture upgrade](../tool/acceptance/legacy_app.dart), [process probe](../tool/acceptance/worksheet_app.dart); R/I/D, supported frozen-schema installation/update preserves legacy bytes/rows/schema, imports categories once and starts finances empty | 1 -> 4 | passed |
+| WS-AC22 | Absent/empty/repeated/interrupted/unsupported/corrupt handoff, no duplicates or overwritten edits, safe failure/retry | [handoff](../test/core/data/legacy_categories_test.dart), [persistence](../test/core/data/persistence_test.dart), [real recovery](../test/features/summary/presentation/storage_retry_test.dart), [native recovery](../integration_test/initialization_retry_test.dart), [process probe](../tool/acceptance/worksheet_app.dart); R/P/W/I/D, interrupted real import/save rollback, repeated safe initialization, unsupported/corrupt safe failure and recovered connection retry | 1 -> 4 | passed |
 | WS-AC23 | English on Thai device, THB decimals, long Unicode, narrow 320x640/2.5x text, Completed text | [category UI](../test/features/categories/presentation/category_management_test.dart), [summary](../test/features/summary/presentation/monthly_summary_page_test.dart), [income UI](../test/features/income/presentation/income_flow_test.dart), [expense UI](../test/features/expenses/presentation/expense_flow_test.dart), [native expenses](../integration_test/expenses_test.dart); W/I, Thai-locale/320x640/2.5x/long Unicode/Completed/scrollable deletion confirmation | 2, 3 -> 4 | passed |
-| WS-AC24 | Complete native flows, offline process restart without reinstall/clearing proof data, Android physical + iOS build/core flows | mobile acceptance; I/D | feature rounds -> 4 | planned |
+| WS-AC24 | Complete native flows, offline process restart without reinstall/clearing proof data, Android physical + iOS build/core flows | [native suites](../integration_test), [acceptance runner](../tool/mobile_acceptance.dart), [iOS](acceptance/round4/ios_simulator.json), [emulator](acceptance/round4/android_emulator.json), [physical Xiaomi 13T](acceptance/round4/android_physical.json); I/D, 7 integration tests per platform plus six fresh-process acceptance phases per target with no worksheet reinstall/data clearing | feature rounds -> 4 | passed |
 
 ## Cross-feature regressions
 
@@ -68,24 +68,26 @@ These are additional scenarios, not replacements for acceptance. Add more stable
 
 | Regression | Scenario and required result | Levels | Owner rounds | Status |
 | --- | --- | --- | --- | --- |
-| WS-RG01 | Same worksheet survives local date/month/year/timezone changes; no count decrement/reset/generation | U/R/W/I | 1-4 | partial |
-| WS-RG02 | Completed excluded from direct/subcategory/main/global totals while still visible and persistent | U/R/P/W/I | 1, 3, 4 | partial |
-| WS-RG03 | Reactivation and type switches clear incompatible state and retain identity without duplicate items | U/R/W/I | 1, 3, 4 | partial |
-| WS-RG04 | Sum of main-category contributions equals Expenses; mixed direct/child items counted once | U/R/P/W/I | 1, 3, 4 | partial |
-| WS-RG05 | Explicit zero differs from blank; negative Balance allowed; entered amounts stay non-negative | U/R/W/I | 1-4 | partial |
-| WS-RG06 | Boundary satang/count input, sum/subtraction/product overflow never wraps/truncates/partially saves | U/R/P/W/I | 1-4 | partial |
-| WS-RG07 | Main-category change clears incompatible child; stale IDs/wrong parent rejected at commit | U/R/P/W/I | 1, 3, 4 | partial |
-| WS-RG08 | Pending duplicate submit, failed save/delete, retry and committed summary refresh preserve consistency | R/P/W/I | 1-4 | partial |
-| WS-RG09 | Clean/immediately dirty back navigation, keep editing/discard, delete cancellation preserve intended data | W/I | 2-4 | partial |
-| WS-RG10 | Handoff repeated/interrupted after partial category work is atomic/idempotent and never overwrites existing edits | R/P/I | 1, 4 | partial |
-| WS-RG11 | Legacy financial rows/schema remain intact and never enter worksheet totals or its category deletion guards | R/I | 1, 3, 4 | partial |
-| WS-RG12 | Referenced/completed categories reject deletion; unused delete and rename retain all financial values/IDs | R/P/W/I | 1-4 | partial |
-| WS-RG13 | English UI, THB code/decimals, Unicode names and Completed text remain usable at large text | W/I/D | 2-4 | partial |
-| WS-RG14 | Fresh containers/databases/fixtures isolated; coverage includes missing/untested handwritten files and preserves thresholds | U/R/P/W | every code round | partial |
-| WS-RG15 | Unsupported/corrupt legacy/destination storage fails safely without resetting data; retry gives truthful state | R/P/W/I | 1, 2, 4 | partial |
+| WS-RG01 | Same worksheet survives local date/month/year/timezone changes; no count decrement/reset/generation | U/R/W/I | 1-4 | passed |
+| WS-RG02 | Completed excluded from direct/subcategory/main/global totals while still visible and persistent | U/R/P/W/I | 1, 3, 4 | passed |
+| WS-RG03 | Reactivation and type switches clear incompatible state and retain identity without duplicate items | U/R/W/I | 1, 3, 4 | passed |
+| WS-RG04 | Sum of main-category contributions equals Expenses; mixed direct/child items counted once | U/R/P/W/I | 1, 3, 4 | passed |
+| WS-RG05 | Explicit zero differs from blank; negative Balance allowed; entered amounts stay non-negative | U/R/W/I | 1-4 | passed |
+| WS-RG06 | Boundary satang/count input, sum/subtraction/product overflow never wraps/truncates/partially saves | U/R/P/W/I | 1-4 | passed |
+| WS-RG07 | Main-category change clears incompatible child; stale IDs/wrong parent rejected at commit | U/R/P/W/I | 1, 3, 4 | passed |
+| WS-RG08 | Pending duplicate submit, failed save/delete, retry and committed summary refresh preserve consistency | R/P/W/I | 1-4 | passed |
+| WS-RG09 | Clean/immediately dirty back navigation, keep editing/discard, delete cancellation preserve intended data | W/I | 2-4 | passed |
+| WS-RG10 | Handoff repeated/interrupted after partial category work is atomic/idempotent and never overwrites existing edits | R/P/I | 1, 4 | passed |
+| WS-RG11 | Legacy financial rows/schema remain intact and never enter worksheet totals or its category deletion guards | R/I | 1, 3, 4 | passed |
+| WS-RG12 | Referenced/completed categories reject deletion; unused delete and rename retain all financial values/IDs | R/P/W/I | 1-4 | passed |
+| WS-RG13 | English UI, THB code/decimals, Unicode names and Completed text remain usable at large text | W/I/D | 2-4 | passed |
+| WS-RG14 | Fresh containers/databases/fixtures isolated; coverage includes missing/untested handwritten files and preserves thresholds | U/R/P/W | every code round | passed |
+| WS-RG15 | Unsupported/corrupt legacy/destination storage fails safely without resetting data; retry gives truthful state | R/P/W/I | 1, 2, 4 | passed |
 | WS-RG16 | Recent success messages cannot obscure Save in subsequent income/expense forms or after returning from Categories; edited data is persisted, including at 2.5x | [income UI](../test/features/income/presentation/income_flow_test.dart), [expense UI](../test/features/expenses/presentation/expense_flow_test.dart); W | 2, 3 | passed |
 | WS-RG17 | Commit-time stale main/child errors appear immediately beside the corresponding picker field, retain the draft and permit corrected retry | [expense UI](../test/features/expenses/presentation/expense_flow_test.dart), [expense service](../test/features/worksheet/application/expense_service_test.dart); R/P/W | 3 | passed |
 | WS-RG18 | Long-name deletion confirmation remains scrollable and usable at 320x640/2.5x; cancellation retains the row and confirmation deletes only that row without overflow | [expense UI](../test/features/expenses/presentation/expense_flow_test.dart); W | 3 | passed |
+| WS-RG19 | Required income fields still produce inline errors when scrolled off-screen under keyboard/2.5x text; invalid data is never saved | [income UI](../test/features/income/presentation/income_flow_test.dart); W | 4 | passed |
+| WS-RG20 | A recovered failed SQLite open can retry through worksheet/category management without losing rows; disabled picker retry cannot reset storage | [storage retry](../test/features/summary/presentation/storage_retry_test.dart), [native retry](../integration_test/initialization_retry_test.dart); R/P/W/I | 4 | passed |
 
 ## Confirmed-decision trace
 
@@ -205,3 +207,27 @@ WS-AC01-17, WS-AC20 and WS-AC23 now pass with actual implemented assertions and 
 
 
 New round 3 implementation and required local checks are complete; final Android evidence was recorded on 3 December 2026. All 137 tests passed, including 20 new expense widget flows, with no skips or lowered coverage rules. Final native suites passed 5 flows per platform. WS-RG17 and WS-RG18 had reproducing red results before their production fixes, and WS-RG16 gained an additional reproduced category-return case. The user owns staging/commit/push. Suggested commit: `feat: add regular and installment expenses`. Stop here; new round 4 starts after the user commits/pushes and requests it.
+
+
+## New round 4 evidence - 4 December 2026
+
+- [Acceptance runner](../tool/mobile_acceptance.dart), [native worksheet probe](../tool/acceptance/worksheet_app.dart), [legacy producer](../tool/acceptance/legacy_app.dart), [protocol](../tool/acceptance/protocol.dart), and [evidence validation](../tool/acceptance/evidence.dart) implement real OS process termination/relaunch. The two installed executables share a test package; the first writes the exact frozen version-1 legacy schema, and the second exercises production AppDatabase/handoff/services/UI against an isolated directory. This is a supported-schema fixture upgrade, not a historical release-binary or signed-release test.
+- Distinct-PID/nonce checks prove fresh processes. Import is held after one uncommitted real category insert with zero marker rows, then killed. The next process verifies zero partial rows/marker before retrying the real initialization path. A second kill holds a real UI income save inside its outer transaction with Saving visible and no success message. Final launch rejects the uncommitted income and compares every committed source row/field/count with the previous snapshot.
+- Offline fixture entry uses Salary/Extra/zero/0.10/0.20 income and Regular/Installment/Completed/direct/child/zero/satang expenses. UI totals are Income 32,000.30, Expenses 16,000.30 and Balance 16,000.00; post-restart UI edits change Income to 33,000.30 and Phone 6→5, with Expenses 16,000.30 and Balance 17,000.00. Final 2.5x launch retains the Completed row, relationships, Unicode and every edited value. Legacy rows/schema/version and bytes remain unchanged by the application.
+- Emulator native dates advance from January 2027 to February 2028 to December 2029 with different native timezone offsets. iOS uses [native clock interposition](../tool/acceptance/clock_shim.c) only inside the isolated simulator process; Android changes only the isolated emulator clock and restores it afterward. Reported native UTC year/offset must match the controlled values; mismatches fail acceptance. No application clock provider or calendar identity was introduced.
+- The Android acceptance APK has a distinct package and no INTERNET permission, checked before installation; phone connectivity and clock settings remain untouched. The worksheet probe rejects HTTP clients. The iOS runtime guard denies app HTTP requests but does not claim host-wide network disconnection.
+- [Evidence tests](../test/tool/acceptance_evidence_test.dart) reject stale nonces, reordered/failed/reused-PID results, unobserved native clock changes, missing crash checkpoints, lost fields/counts, changed snapshots and incomplete runs. [Verification routing](../test/tool/verification_steps_test.dart) keeps the native and acceptance commands behind the shared SDK-pinned verifier. CI invokes both levels, but no remote CI result is claimed locally.
+- WS-RG19 had a red regression before the income form fix: off-screen required name validation was absent with a keyboard and 2.5x text. WS-RG20 had red results through both worksheet and category retry after real file recovery; new connections now replace failed Drift-open futures. [Shared recovery assertions](../test/support/storage_retry_assertions.dart) cover retained rows/totals and untouched unsupported legacy files, then safe retry after test-owned recovery. [Native initialization retry](../integration_test/initialization_retry_test.dart) supplements all five existing flows.
+
+| Check | Scope | Status | Actual evidence |
+| --- | --- | --- | --- |
+| Quality | `dart run tool/verify.dart` | passed | 76 Dart files formatted unchanged; analyzer/schema/helper checks passed; 147 tests, no skips. |
+| Coverage | Shared gate | passed | Handwritten lib 1134/1136 = 99.82%; domain/application 220/220 = 100%; thresholds/exclusions unchanged. |
+| iOS process acceptance | `dart run tool/verify.dart acceptance ios DEVICE_ID` | passed | [Reviewed report](acceptance/round4/ios_simulator.json): six distinct live processes passed on the isolated iPhone 17 / iOS 27.0 Simulator. Observed native 2027/2028/2029 dates and offsets 420/840/-600; upgrade, both crash recoveries, category UI/Completed-reference guard, edits and exact source snapshots verified. |
+| Android emulator process acceptance | `dart run tool/verify.dart acceptance android emulator-5556` | passed | [Reviewed report](acceptance/round4/android_emulator.json): six distinct live processes passed with no INTERNET permission. Observed native 2027/2028/2029 dates and offsets 420/840/-600; emulator settings restored. Upgrade, category UI/Completed-reference guard, both crash recoveries and exact source snapshots verified. |
+| Full iOS native suite | `dart run tool/verify.dart mobile ios DEVICE_ID` | passed | Unsigned debug simulator build and all 7 integration tests passed on the isolated iPhone 17 / iOS 27.0 Simulator, including both native storage recovery cases. An earlier launch stalled before assertions; restarting only this owned simulator resolved it. The interrupted attempt is not counted as a pass. |
+| Full Android native suite | `dart run tool/verify.dart mobile android emulator-5556` | passed | Debug APK build and all 7 integration tests passed on sdk_gphone16k_arm64 / Android 17. Temporary emulator data leaves the existing AVD data intact. |
+| Physical Android | `dart run tool/verify.dart acceptance android DEVICE_ID` | passed | [Reviewed report](acceptance/round4/android_physical.json): Xiaomi 13T (2306EPN60G), Android 15 / API 35, verified physical USB device. Six distinct processes passed, including category UI/Completed deletion protection, upgrade, offline entry/edit/relaunch, import rollback, and pending-save rollback with six uncommitted/five final income rows. Phone clock/connectivity unchanged. Initial install was blocked by Xiaomi until the user enabled Install via USB; the subsequent complete run passed. |
+| Documents/artifacts/Git | IDs, links/tables, fixture/schema provenance, diff/staging | passed | 8 WS-FR / 24 WS-AC / 20 WS-RG; 168 local links, 14 Markdown tables and all three reviewed JSON reports checked. Core/schema/generated/frozen legacy artifacts, dependencies, SDK pin, iOS configuration, PRD, AGENTS and archive unchanged from 540d419. Android/CI changes are explicit acceptance routing only; no staging; whitespace clean. |
+
+New round 4 implementation and required local checks are complete. All 8 WS-FR, 24 WS-AC and 20 WS-RG are passed with the combined feature-round tests and final evidence. Final quality: 147 tests, no skips; handwritten lib 1134/1136 (99.82%), domain/application 220/220 (100%). Native suites passed 7 tests per platform; controlled six-process acceptance passed on iOS Simulator, Android emulator and physical Xiaomi 13T. See the [evidence scope](acceptance/round4/README.md) for the debug/schema-fixture and clock/network boundaries; no remote CI or signed iOS device release is claimed. The user owns staging/commit/push. Suggested commit: `test: verify single-sheet offline mobile acceptance`. Stop for user review and Git actions.

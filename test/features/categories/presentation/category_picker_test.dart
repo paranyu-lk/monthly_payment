@@ -257,6 +257,18 @@ void main() {
     expect(root.onChanged, isNull);
     expect(child.onChanged, isNull);
     expect(host.selection.categoryId, f.root);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    repository.failWatch = true;
+    await open(tester, enabled: false);
+    expect(
+      tester
+          .widget<TextButton>(
+            find.widgetWithText(TextButton, 'Retry loading categories'),
+          )
+          .onPressed,
+      isNull,
+    );
   });
 
   testWidgets(

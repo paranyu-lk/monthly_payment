@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/data/database_providers.dart';
 import '../../../core/domain/financial_records.dart';
 import '../application/category_providers.dart';
 import '../domain/category_rules.dart';
@@ -132,7 +133,10 @@ class _CategoryManagementPageState
                   children: [
                     const Text('Could not load categories.'),
                     TextButton(
-                      onPressed: () => ref.invalidate(categoriesProvider),
+                      onPressed: () {
+                        ref.invalidate(databaseProvider);
+                        ref.invalidate(categoriesProvider);
+                      },
                       child: const Text('Try again'),
                     ),
                   ],

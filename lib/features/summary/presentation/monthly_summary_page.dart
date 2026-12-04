@@ -244,7 +244,12 @@ class _MonthlySummaryPageState extends ConsumerState<MonthlySummaryPage> {
                         'Could not load worksheet. Your saved data is kept.',
                       ),
                       TextButton(
-                        onPressed: () => ref.invalidate(worksheetProvider),
+                        onPressed: () {
+                          // Drift can retain a failed open future. Recreate the
+                          // connection after storage has been recovered.
+                          ref.invalidate(databaseProvider);
+                          ref.invalidate(worksheetProvider);
+                        },
                         child: const Text('Try again'),
                       ),
                     ],

@@ -22,7 +22,11 @@ void main() {
     income = ControlledIncomeRepository(f.income);
   });
   tearDown(() => db.close());
-  Future<void> open(WidgetTester tester, {double scale = 1}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    double scale = 1,
+    EdgeInsets keyboard = EdgeInsets.zero,
+  }) async {
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
@@ -34,7 +38,10 @@ void main() {
           incomeRepositoryProvider.overrideWithValue(income),
         ],
         child: MediaQuery(
-          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          data: MediaQueryData(
+            textScaler: TextScaler.linear(scale),
+            viewInsets: keyboard,
+          ),
           child: const MonthlyPaymentApp(),
         ),
       ),
@@ -441,6 +448,36 @@ void main() {
       await save(tester);
       expect(tester.takeException(), isNull);
       expect((await f.income.getAll()).single.notes, 'Changed');
+    },
+  );
+  testWidgets(
+    'WS-AC15 / WS-AC20 / WS-RG19 off-screen required income fields validate inline with keyboard and 2.5x text',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await open(
+        tester,
+        scale: 2.5,
+        keyboard: const EdgeInsets.only(bottom: 300),
+      );
+      await add(tester);
+      await fields(
+        tester,
+        '',
+        '10',
+        notes: 'Long notes keeping the keyboard and a short viewport active',
+      );
+      await save(tester);
+      expect(await f.income.getAll(), isEmpty);
+      expect(find.text('Enter an income name.'), findsOneWidget);
+      expect(
+        find.text(
+          'Could not save the income. Your entries are kept. Try again.',
+        ),
+        findsNothing,
+      );
     },
   );
 }

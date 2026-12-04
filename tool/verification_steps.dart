@@ -35,12 +35,22 @@ List<VerificationStep> verificationSteps(
     ];
   }
   if (arguments.length != 3 ||
-      arguments[0] != 'mobile' ||
+      !['mobile', 'acceptance'].contains(arguments[0]) ||
       !['android', 'ios'].contains(arguments[1]) ||
       arguments[2].trim().isEmpty) {
     throw const FormatException(
-      'Usage: dart run tool/verify.dart [mobile android|ios DEVICE_ID]',
+      'Usage: dart run tool/verify.dart [mobile|acceptance android|ios DEVICE_ID]',
     );
+  }
+  if (arguments[0] == 'acceptance') {
+    return [
+      VerificationStep(dart, [
+        'run',
+        'tool/mobile_acceptance.dart',
+        arguments[1],
+        arguments[2],
+      ]),
+    ];
   }
   return [
     VerificationStep(

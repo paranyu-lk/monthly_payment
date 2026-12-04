@@ -12,9 +12,9 @@ The headline totals are **Income**, **Expenses**, and **Balance**. Active instal
 - [Working agreement and quality gates](AGENTS.md)
 - [Archived planner scope and evidence](docs/archive/monthly-planner/README.md)
 
-**New rounds 1-3 implement the worksheet, income, and expense flows.** The main screen shows Income, Expenses, and Balance from saved source items. Add/edit/delete income and Regular/Installment expenses with optional notes, exact THB amounts (including zero), validation, confirmations, pending/failure handling, and retry. Expand main categories and subcategories to see their computed totals and items.
+**New rounds 1-4 are implemented and locally verified.** The main screen shows Income, Expenses, and Balance from saved source items. Add/edit/delete income and Regular/Installment expenses with optional notes, exact THB amounts (including zero), validation, confirmations, pending/failure handling, and retry. Expand main categories and subcategories to see their computed totals and items.
 
-The calendar shell and remaining clock/calendar code have been retired with their obsolete tests. Installment counts are edited manually; each row shows amount × months remaining, with Completed at zero and reactivation above zero. Changing to Regular clears installment-only state. Category changes clear incompatible children and are revalidated in the save transaction. New round 4 remains the full offline/mobile acceptance round, including controlled process restart and physical Android. The old planner rounds 6-11 are superseded; checkpoint `9039096` retains their history. See the matrix for actual acceptance evidence.
+The calendar shell and remaining clock/calendar code have been retired with their obsolete tests. Installment counts are edited manually; each row shows amount × months remaining, with Completed at zero and reactivation above zero. Changing to Regular clears installment-only state. Category changes clear incompatible children and are revalidated in the save transaction. Round 4 completes controlled process-restart/upgrade/offline/date acceptance on simulator/emulator and physical Xiaomi 13T, with [reviewed reports](docs/acceptance/round4/README.md). The old planner rounds 6-11 are superseded; checkpoint `9039096` retains their history. See the matrix for actual acceptance evidence.
 
 The calculator reuses Money, category interactions, Riverpod/Drift patterns, and test tooling. Its separate store imports existing categories once, starts income/expenses empty, and preserves legacy planner storage. See the [handoff plan](docs/IMPLEMENTATION_PLAN.md) and test matrix for actual verified behavior.
 
@@ -29,7 +29,7 @@ flutter pub get --enforce-lockfile
 flutter run
 ```
 
-`flutter run` opens the three-total worksheet, income/expense CRUD, expandable category groups, and category management. See the matrix for implemented behavior and actual evidence as new rounds are delivered.
+`flutter run` opens the three-total worksheet, income/expense CRUD, expandable category groups, and category management. See the matrix for implemented behavior and actual test/device evidence.
 
 ## Verification
 
@@ -51,6 +51,17 @@ dart run tool/verify.dart mobile ios SIMULATOR_UDID
 ```
 
 Mobile commands build debug and run the integration suite. Android requires its SDK/JDK; iOS requires macOS/Xcode and a simulator. The iOS check is an unsigned simulator build, not a signed release/device build. Record physical Android acceptance before claiming both platforms fully verified.
+
+Controlled upgrade, offline process restart, interrupted transaction recovery, and source-row preservation use a separate acceptance command:
+
+```sh
+dart run tool/verify.dart acceptance android DEVICE_ID
+dart run tool/verify.dart acceptance ios SIMULATOR_UDID
+```
+
+Use an isolated Android emulator or an authorized physical phone. Android installs **Worksheet Acceptance** under a separate `.acceptance` package without INTERNET permission; it leaves the main application and the phone's clock/network settings intact. Physical Xiaomi devices may require **Install via USB** and approval of the installation prompt. iOS requires a booted simulator named `Worksheet Acceptance...`, because this command installs its two fixture executables in that simulator. All financial data is synthetic and isolated in a unique app-private run directory.
+
+The runner installs a frozen legacy-schema fixture and updates it to the worksheet probe, then verifies six distinct OS processes without reinstalling or clearing worksheet data between launches. It tests the supported disk-schema handoff, not an independently released historical binary. Controlled native dates/timezones run only on isolated emulator/simulator targets; Android emulator settings are restored, and iOS uses a process-local wall-clock shim. The iOS HTTP-client guard does not disconnect the host network. Raw reports/build logs are written to ignored `build/acceptance/`; reviewed, sanitized results belong in the test matrix.
 
 GitHub Actions uses the same verifier, pinned SDK, and lockfile on push/PR, followed by native emulator/simulator checks. Do not claim a remote run from local results. Documentation-only rounds record document checks without inventing product test passes.
 
@@ -74,4 +85,4 @@ Delivered active schema upgrades require a version bump and data-preserving migr
 
 Frozen planner artifacts live under `drift_schemas/legacy` and `test/drift/legacy`; their contents are unchanged from the checkpoint. `tool/check_schema.dart` checks active source/snapshot/helpers and regenerates the legacy helpers for comparison. Do not hand-edit generated code, overwrite delivered snapshots, weaken the gate, or use production financial data in tests. Native checks use isolated test directories.
 
-`sqlite3` moved from a development dependency to a runtime dependency in round 1 for the read-only compatibility reader; the locked version is unchanged. Rounds 2-3 change no dependencies or schema artifacts. Worksheet notifications trigger a single transactional snapshot of categories, income, expenses, and computed totals, so lists and totals share the same committed state. Initialization/read errors show a manual retry instead of false zero totals.
+`sqlite3` moved from a development dependency to a runtime dependency in round 1 for the read-only compatibility reader; the locked version is unchanged. Rounds 2-4 change no dependencies or schema artifacts. Worksheet notifications trigger a single transactional snapshot of categories, income, expenses, and computed totals, so lists and totals share the same committed state. Initialization/read errors show a manual retry instead of false zero totals.

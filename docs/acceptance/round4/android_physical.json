@@ -1,0 +1,111 @@
+{
+  "run": "r4_1796359235174471_71022",
+  "platform": "android",
+  "device": "Xiaomi 13T (2306EPN60G), physical USB Android",
+  "physical": true,
+  "deviceDetails": {
+    "ro.kernel.qemu": "",
+    "ro.hardware": "mt6895",
+    "ro.product.name": "aristotle_global",
+    "ro.product.model": "2306EPN60G",
+    "ro.build.version.sdk": "35",
+    "ro.build.version.release": "15"
+  },
+  "installs": [
+    {
+      "version": 1
+    },
+    {
+      "version": 2
+    }
+  ],
+  "reports": [
+    {
+      "run": "r4_1796359235174471_71022",
+      "nonce": "r4_1796359235174471_71022-0",
+      "phase": "legacy",
+      "status": "complete",
+      "pid": 15933,
+      "utc": "2026-12-04T04:41:05.264361Z",
+      "local": "2026-12-04T11:41:05.264361",
+      "timezone": "+07",
+      "offsetMinutes": 420,
+      "legacyVersion": 1,
+      "worksheetExists": false
+    },
+    {
+      "run": "r4_1796359235174471_71022",
+      "nonce": "r4_1796359235174471_71022-1",
+      "phase": "interrupt",
+      "status": "paused",
+      "pid": 17628,
+      "utc": "2026-12-04T04:41:14.994038Z",
+      "local": "2026-12-04T11:41:14.994038",
+      "timezone": "+07",
+      "offsetMinutes": 420,
+      "uncommittedCategories": 1,
+      "markerRows": 0
+    },
+    {
+      "run": "r4_1796359235174471_71022",
+      "nonce": "r4_1796359235174471_71022-2",
+      "phase": "prepare",
+      "status": "complete",
+      "pid": 19617,
+      "utc": "2026-12-04T04:42:27.834355Z",
+      "local": "2026-12-04T11:42:27.834355",
+      "timezone": "+07",
+      "offsetMinutes": 420,
+      "incomeCount": 5,
+      "expenseCount": 8,
+      "phoneMonths": 6,
+      "snapshot": "{\"categories\":[{\"id\":10,\"name\":\"มื้อหลัก 🍜\",\"parent_id\":20},{\"id\":20,\"name\":\"อาหาร\",\"parent_id\":null},{\"id\":31,\"name\":\"Housing\",\"parent_id\":null},{\"id\":32,\"name\":\"Installments\",\"parent_id\":null},{\"id\":33,\"name\":\"Large meals\",\"parent_id\":20},{\"id\":34,\"name\":\"Finished\",\"parent_id\":32}],\"income_items\":[{\"id\":1,\"name\":\"Salary เงินเดือน\",\"amount_satang\":3000000,\"notes\":\"รายรับ 🍜\"},{\"id\":2,\"name\":\"Extra income\",\"amount_satang\":200000,\"notes\":\"\"},{\"id\":3,\"name\":\"Zero\",\"amount_satang\":0,\"notes\":\"\"},{\"id\":4,\"name\":\"Satang A\",\"amount_satang\":10,\"notes\":\"\"},{\"id\":5,\"name\":\"Satang B\",\"amount_satang\":20,\"notes\":\"\"}],\"expense_items\":[{\"id\":1,\"name\":\"Rent\",\"amount_satang\":800000,\"type\":\"regular\",\"category_id\":31,\"subcategory_id\":null,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":2,\"name\":\"General food\",\"amount_satang\":400000,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":10,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":3,\"name\":\"Large meals\",\"amount_satang\":200000,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":33,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":4,\"name\":\"Phone โทรศัพท์\",\"amount_satang\":200000,\"type\":\"installment\",\"category_id\":32,\"subcategory_id\":null,\"months_remaining\":6,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":5,\"name\":\"Finished item\",\"amount_satang\":100000,\"type\":\"installment\",\"category_id\":32,\"subcategory_id\":34,\"months_remaining\":0,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":6,\"name\":\"Zero regular\",\"amount_satang\":0,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":null,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":7,\"name\":\"Expense satang A\",\"amount_satang\":10,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":10,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":8,\"name\":\"Expense satang B\",\"amount_satang\":20,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":10,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"}],\"worksheet_initialization\":[{\"id\":1}]}"
+    },
+    {
+      "run": "r4_1796359235174471_71022",
+      "nonce": "r4_1796359235174471_71022-3",
+      "phase": "verify",
+      "status": "complete",
+      "pid": 23013,
+      "utc": "2026-12-04T04:42:51.849548Z",
+      "local": "2026-12-04T11:42:51.849548",
+      "timezone": "+07",
+      "offsetMinutes": 420,
+      "incomeCount": 5,
+      "expenseCount": 8,
+      "phoneMonths": 5,
+      "snapshot": "{\"categories\":[{\"id\":10,\"name\":\"มื้อหลัก 🍜\",\"parent_id\":20},{\"id\":20,\"name\":\"Food อาหาร\",\"parent_id\":null},{\"id\":31,\"name\":\"Housing\",\"parent_id\":null},{\"id\":32,\"name\":\"Installments\",\"parent_id\":null},{\"id\":33,\"name\":\"Large meals\",\"parent_id\":20},{\"id\":34,\"name\":\"Finished\",\"parent_id\":32}],\"income_items\":[{\"id\":1,\"name\":\"Salary เงินเดือน\",\"amount_satang\":3100000,\"notes\":\"รายรับ 🍜\"},{\"id\":2,\"name\":\"Extra income\",\"amount_satang\":200000,\"notes\":\"\"},{\"id\":3,\"name\":\"Zero\",\"amount_satang\":0,\"notes\":\"\"},{\"id\":4,\"name\":\"Satang A\",\"amount_satang\":10,\"notes\":\"\"},{\"id\":5,\"name\":\"Satang B\",\"amount_satang\":20,\"notes\":\"\"}],\"expense_items\":[{\"id\":1,\"name\":\"Rent\",\"amount_satang\":800000,\"type\":\"regular\",\"category_id\":31,\"subcategory_id\":null,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":2,\"name\":\"General food\",\"amount_satang\":400000,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":10,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":3,\"name\":\"Large meals\",\"amount_satang\":200000,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":33,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":4,\"name\":\"Phone โทรศัพท์\",\"amount_satang\":200000,\"type\":\"installment\",\"category_id\":32,\"subcategory_id\":null,\"months_remaining\":5,\"notes\":\"แก้หลังเปิดใหม่ 🍜\"},{\"id\":5,\"name\":\"Finished item\",\"amount_satang\":100000,\"type\":\"installment\",\"category_id\":32,\"subcategory_id\":34,\"months_remaining\":0,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":6,\"name\":\"Zero regular\",\"amount_satang\":0,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":null,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":7,\"name\":\"Expense satang A\",\"amount_satang\":10,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":10,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":8,\"name\":\"Expense satang B\",\"amount_satang\":20,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":10,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"}],\"worksheet_initialization\":[{\"id\":1}]}"
+    },
+    {
+      "run": "r4_1796359235174471_71022",
+      "nonce": "r4_1796359235174471_71022-4",
+      "phase": "pending",
+      "status": "paused",
+      "pid": 23693,
+      "utc": "2026-12-04T04:42:57.505191Z",
+      "local": "2026-12-04T11:42:57.505191",
+      "timezone": "+07",
+      "offsetMinutes": 420,
+      "pendingSave": true,
+      "uncommittedIncomeRows": 6
+    },
+    {
+      "run": "r4_1796359235174471_71022",
+      "nonce": "r4_1796359235174471_71022-5",
+      "phase": "final",
+      "status": "complete",
+      "pid": 23927,
+      "utc": "2026-12-04T04:43:03.109706Z",
+      "local": "2026-12-04T11:43:03.109706",
+      "timezone": "+07",
+      "offsetMinutes": 420,
+      "incomeCount": 5,
+      "expenseCount": 8,
+      "phoneMonths": 5,
+      "snapshot": "{\"categories\":[{\"id\":10,\"name\":\"มื้อหลัก 🍜\",\"parent_id\":20},{\"id\":20,\"name\":\"Food อาหาร\",\"parent_id\":null},{\"id\":31,\"name\":\"Housing\",\"parent_id\":null},{\"id\":32,\"name\":\"Installments\",\"parent_id\":null},{\"id\":33,\"name\":\"Large meals\",\"parent_id\":20},{\"id\":34,\"name\":\"Finished\",\"parent_id\":32}],\"income_items\":[{\"id\":1,\"name\":\"Salary เงินเดือน\",\"amount_satang\":3100000,\"notes\":\"รายรับ 🍜\"},{\"id\":2,\"name\":\"Extra income\",\"amount_satang\":200000,\"notes\":\"\"},{\"id\":3,\"name\":\"Zero\",\"amount_satang\":0,\"notes\":\"\"},{\"id\":4,\"name\":\"Satang A\",\"amount_satang\":10,\"notes\":\"\"},{\"id\":5,\"name\":\"Satang B\",\"amount_satang\":20,\"notes\":\"\"}],\"expense_items\":[{\"id\":1,\"name\":\"Rent\",\"amount_satang\":800000,\"type\":\"regular\",\"category_id\":31,\"subcategory_id\":null,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":2,\"name\":\"General food\",\"amount_satang\":400000,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":10,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":3,\"name\":\"Large meals\",\"amount_satang\":200000,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":33,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":4,\"name\":\"Phone โทรศัพท์\",\"amount_satang\":200000,\"type\":\"installment\",\"category_id\":32,\"subcategory_id\":null,\"months_remaining\":5,\"notes\":\"แก้หลังเปิดใหม่ 🍜\"},{\"id\":5,\"name\":\"Finished item\",\"amount_satang\":100000,\"type\":\"installment\",\"category_id\":32,\"subcategory_id\":34,\"months_remaining\":0,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":6,\"name\":\"Zero regular\",\"amount_satang\":0,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":null,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":7,\"name\":\"Expense satang A\",\"amount_satang\":10,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":10,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"},{\"id\":8,\"name\":\"Expense satang B\",\"amount_satang\":20,\"type\":\"regular\",\"category_id\":20,\"subcategory_id\":10,\"months_remaining\":null,\"notes\":\"เก็บข้อมูลข้าม process 🍜\"}],\"worksheet_initialization\":[{\"id\":1}]}"
+    }
+  ],
+  "status": "passed",
+  "collectedOn": "2026-12-04",
+  "scope": "Isolated acceptance debug package; synthetic fixture data; physical clock/connectivity unchanged."
+}

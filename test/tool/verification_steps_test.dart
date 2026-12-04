@@ -73,4 +73,20 @@ void main() {
       expect(() => steps(arguments), throwsFormatException);
     }
   });
+
+  test('WS-AC24 acceptance routing invokes the restart/upgrade harness on either mobile platform', () {
+    for (final platform in ['android', 'ios']) {
+      final plan = steps(['acceptance', platform, 'device']);
+      expect(plan, hasLength(1));
+      expect(plan.single.executable, 'dart');
+      expect(plan.single.arguments, [
+        'run',
+        'tool/mobile_acceptance.dart',
+        platform,
+        'device',
+      ]);
+    }
+    expect(() => steps(['acceptance', 'web', 'device']), throwsFormatException);
+    expect(() => steps(['acceptance', 'android', '']), throwsFormatException);
+  });
 }

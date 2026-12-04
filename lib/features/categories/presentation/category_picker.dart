@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/data/database_providers.dart';
 import '../application/category_providers.dart';
 import '../domain/category_rules.dart';
 
@@ -47,7 +48,12 @@ class CategoryPicker extends ConsumerWidget {
           const LinearProgressIndicator(semanticsLabel: 'Loading categories'),
         if (state.hasError)
           TextButton(
-            onPressed: () => ref.invalidate(categoriesProvider),
+            onPressed: !enabled
+                ? null
+                : () {
+                    ref.invalidate(databaseProvider);
+                    ref.invalidate(categoriesProvider);
+                  },
             child: const Text('Retry loading categories'),
           ),
         if (categories != null && roots.isEmpty)

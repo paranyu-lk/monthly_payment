@@ -130,78 +130,83 @@ class _IncomeFormPageState extends ConsumerState<IncomeFormPage> {
       body: SafeArea(
         child: Form(
           key: _form,
-          child: ListView(
+          child: SingleChildScrollView(
             key: const ValueKey('income-form-scroll'),
             padding: const EdgeInsets.all(16),
-            children: [
-              TextFormField(
-                key: const ValueKey('income-name'),
-                controller: _name,
-                enabled: !_saving,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Income name',
-                  border: OutlineInputBorder(),
-                  errorMaxLines: 4,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  key: const ValueKey('income-name'),
+                  controller: _name,
+                  enabled: !_saving,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(
+                    labelText: 'Income name',
+                    border: OutlineInputBorder(),
+                    errorMaxLines: 4,
+                  ),
+                  validator: incomeNameError,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  onChanged: _changed,
                 ),
-                validator: incomeNameError,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                onChanged: _changed,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                key: const ValueKey('income-amount'),
-                controller: _amount,
-                enabled: !_saving,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+                const SizedBox(height: 16),
+                TextFormField(
+                  key: const ValueKey('income-amount'),
+                  controller: _amount,
+                  enabled: !_saving,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  textInputAction: TextInputAction.done,
+                  decoration: const InputDecoration(
+                    labelText: 'Amount (THB)',
+                    border: OutlineInputBorder(),
+                    errorMaxLines: 4,
+                  ),
+                  validator: (value) =>
+                      _amountFailure ?? incomeAmountError(value),
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  onChanged: _changed,
+                  onFieldSubmitted: (_) => _save(),
                 ),
-                textInputAction: TextInputAction.done,
-                decoration: const InputDecoration(
-                  labelText: 'Amount (THB)',
-                  border: OutlineInputBorder(),
-                  errorMaxLines: 4,
+                const SizedBox(height: 16),
+                TextFormField(
+                  key: const ValueKey('income-notes'),
+                  controller: _notes,
+                  enabled: !_saving,
+                  minLines: 1,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'Notes (optional)',
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: _changed,
                 ),
-                validator: (value) =>
-                    _amountFailure ?? incomeAmountError(value),
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                onChanged: _changed,
-                onFieldSubmitted: (_) => _save(),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                key: const ValueKey('income-notes'),
-                controller: _notes,
-                enabled: !_saving,
-                minLines: 1,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Notes (optional)',
-                  border: OutlineInputBorder(),
-                ),
-                onChanged: _changed,
-              ),
-              if (_failure case final failure?) ...[
-                const SizedBox(height: 12),
-                Text(
-                  failure,
-                  semanticsLabel: failure,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                if (_failure case final failure?) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    failure,
+                    semanticsLabel: failure,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                if (_saving)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 16),
+                    child: LinearProgressIndicator(
+                      semanticsLabel: 'Saving income',
+                    ),
+                  ),
+                FilledButton(
+                  onPressed: _saving ? null : _save,
+                  child: Text(_saving ? 'Saving' : 'Save'),
                 ),
               ],
-              const SizedBox(height: 24),
-              if (_saving)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 16),
-                  child: LinearProgressIndicator(
-                    semanticsLabel: 'Saving income',
-                  ),
-                ),
-              FilledButton(
-                onPressed: _saving ? null : _save,
-                child: Text(_saving ? 'Saving' : 'Save'),
-              ),
-            ],
+            ),
           ),
         ),
       ),

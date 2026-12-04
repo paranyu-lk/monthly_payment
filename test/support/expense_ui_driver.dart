@@ -79,17 +79,22 @@ final class ExpenseUiDriver {
     await enter('expense-notes', notes);
   }
 
-  Future<void> submit() async {
+  Future<void> tapSave({String formKey = 'expense-form-scroll'}) async {
     await tester.scrollUntilVisible(
       find.text('Save'),
       180,
-      scrollable: formScroll,
+      scrollable: find
+          .descendant(
+            of: find.byKey(ValueKey(formKey)),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.pumpAndSettle();
     expect(
       find.byType(SnackBar),
       findsNothing,
-      reason: 'A prior message must not cover expense form actions.',
+      reason: 'A prior message must not cover form actions.',
     );
     final save = find.widgetWithText(FilledButton, 'Save');
     // Native IME insets can arrive after Flutter animations settle. Reveal the
@@ -101,6 +106,10 @@ final class ExpenseUiDriver {
     }
     expect(save.hitTestable(), findsOneWidget);
     await tester.tap(save);
+  }
+
+  Future<void> submit() async {
+    await tapSave();
     await tester.pumpAndSettle();
   }
 

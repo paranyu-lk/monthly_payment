@@ -51,7 +51,9 @@ jobs:
           api-level: 35
           arch: x86_64
           disable-animations: true
-          script: dart run tool/verify.dart mobile android emulator-5554
+          script: |
+            dart run tool/verify.dart mobile android emulator-5554
+            dart run tool/verify.dart acceptance android emulator-5554
 
   ios:
     needs: quality
@@ -84,3 +86,7 @@ jobs:
           xcrun simctl boot "$SIMULATOR_UDID"
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
           dart run tool/verify.dart mobile ios "$SIMULATOR_UDID"
+      - name: Verify upgrade and real process restart
+        run: |
+          xcrun simctl rename "$SIMULATOR_UDID" "Worksheet Acceptance CI"
+          dart run tool/verify.dart acceptance ios "$SIMULATOR_UDID"
