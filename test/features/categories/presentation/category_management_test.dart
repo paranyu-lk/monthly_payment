@@ -8,6 +8,7 @@ import 'package:monthly_payment/core/data/app_database.dart';
 import 'package:monthly_payment/core/data/database_providers.dart';
 import 'package:monthly_payment/core/domain/financial_records.dart';
 import 'package:monthly_payment/core/domain/money.dart';
+import 'package:monthly_payment/core/presentation/worksheet_theme.dart';
 import 'package:monthly_payment/features/categories/presentation/category_management_page.dart';
 import 'package:monthly_payment/features/categories/presentation/category_form_page.dart';
 
@@ -41,7 +42,10 @@ void main() {
           data: MediaQueryData(textScaler: TextScaler.linear(scale)),
           child: home
               ? const MonthlyPaymentApp()
-              : const MaterialApp(home: CategoryManagementPage()),
+              : MaterialApp(
+                  theme: worksheetTheme(),
+                  home: const CategoryManagementPage(),
+                ),
         ),
       ),
     );

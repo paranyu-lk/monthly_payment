@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'core/presentation/worksheet_theme.dart';
 import 'features/summary/presentation/monthly_summary_page.dart';
 
 class MonthlyPaymentApp extends StatelessWidget {
@@ -13,10 +14,7 @@ class MonthlyPaymentApp extends StatelessWidget {
       locale: const Locale('en', 'US'),
       supportedLocales: const [Locale('en', 'US')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF176B59)),
-      ),
+      theme: worksheetTheme(),
       home: const MonthlySummaryPage(),
     );
   }

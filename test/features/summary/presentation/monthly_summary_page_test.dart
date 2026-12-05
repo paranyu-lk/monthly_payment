@@ -9,6 +9,7 @@ import 'package:monthly_payment/core/domain/money.dart';
 import 'package:monthly_payment/main.dart' as entrypoint;
 
 import '../../../support/database_fixture.dart';
+import '../../../support/expense_ui_driver.dart';
 import '../../../support/first_launch_assertions.dart';
 import '../../../support/persistence_fixture.dart';
 
@@ -176,4 +177,144 @@ void main() {
     expect(find.text('THB 0.00'), findsNWidgets(3));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'UI-1 Balance leads the summary and Income/Expenses share a row when space allows',
+    (tester) async {
+      await populatePersistenceFixture(f);
+      final before = await snapshot(db);
+      await open(tester);
+      final balance = find.byKey(const ValueKey('summary-balance'));
+      final income = find.byKey(const ValueKey('summary-income'));
+      final expenses = find.byKey(const ValueKey('summary-expenses'));
+      expect(
+        tester.getTopLeft(balance).dy,
+        lessThan(tester.getTopLeft(income).dy),
+      );
+      expect(tester.getTopLeft(income).dy, tester.getTopLeft(expenses).dy);
+      expect(
+        tester.getTopLeft(income).dx,
+        lessThan(tester.getTopLeft(expenses).dx),
+      );
+      await total(tester, 'balance', '16,000.00');
+      expect(await snapshot(db), before);
+    },
+  );
+
+  testWidgets(
+    'UI-1 / WS-AC23 large amounts, Unicode, source notes and Completed remain usable at 320x640/2.5x',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await f.seedCategories();
+      await f.income.save(
+        IncomeItem(
+          name: 'รายรับชื่อยาว 🍜 ' * 5,
+          amount: Money.parse('92233720368547758.07'),
+          notes: 'Keep all saved income notes',
+        ),
+      );
+      final id = await f.expenses.save(
+        ExpenseItem(
+          name: 'เครื่องใช้ชื่อยาว 📱 ' * 5,
+          amount: Money.parse('1000'),
+          type: ExpenseType.installment,
+          categoryId: f.root,
+          subcategoryId: f.child,
+          monthsRemaining: 0,
+          notes: 'Keep all saved expense notes',
+        ),
+      );
+      final before = await snapshot(db);
+      await open(tester, scale: 2.5);
+      await total(tester, 'income', '92,233,720,368,547,758.07');
+      final income = find.byKey(const ValueKey('summary-income'));
+      final expenses = find.byKey(const ValueKey('summary-expenses'));
+      expect(
+        tester.getTopLeft(income).dy,
+        lessThan(tester.getTopLeft(expenses).dy),
+      );
+      final ui = ExpenseUiDriver(tester);
+      await tester.scrollUntilVisible(
+        find.text('Keep all saved income notes'),
+        180,
+        scrollable: ui.worksheetScroll,
+      );
+      expect(find.text('Keep all saved income notes'), findsOneWidget);
+      await ui.expand(f.root, child: f.child);
+      final row = find.byKey(ValueKey('expense-$id'));
+      expect(
+        find.descendant(of: row, matching: find.text('Completed')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('THB 1,000.00')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.text('Keep all saved expense notes'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.text('THB 1,000.00 × 0 months = THB 0.00'),
+        ),
+        findsOneWidget,
+      );
+      await tester.scrollUntilVisible(
+        find.byKey(ValueKey('expense-menu-$id')),
+        180,
+        scrollable: ui.worksheetScroll,
+      );
+      expect(
+        find.byKey(ValueKey('expense-menu-$id')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(await snapshot(db), before);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'WS-RG21 floating save feedback does not block the final category header',
+    (tester) async {
+      await f.seedCategories();
+      await open(tester);
+      final ui = ExpenseUiDriver(tester);
+      await ui.add();
+      await ui.fields(name: 'Phone', amount: '500', root: 'ที่อยู่อาศัย');
+      await ui.save();
+      expect(find.byType(SnackBar), findsOneWidget);
+      await ui.expand(f.otherRoot);
+      final item = (await f.expenses.getAll()).single;
+      final menu = find.byKey(ValueKey('expense-menu-${item.id}'));
+      await tester.scrollUntilVisible(
+        menu,
+        180,
+        scrollable: ui.worksheetScroll,
+      );
+      await tester.pumpAndSettle();
+      expect(menu.hitTestable(), findsOneWidget);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      expect(
+        tester
+            .widget<TextFormField>(find.byKey(const ValueKey('expense-name')))
+            .controller!
+            .text,
+        'Phone',
+      );
+      expect((await f.expenses.getAll()).single.amount, Money.parse('500'));
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

@@ -611,9 +611,7 @@ void main() {
       );
       expect(
         tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Add income'),
-            )
+            .widget<TextButton>(find.widgetWithText(TextButton, 'Add income'))
             .onPressed,
         isNull,
       );

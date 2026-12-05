@@ -8,6 +8,8 @@ Requirements: [PRD](PRD.md). Delivery ownership: [implementation plan](IMPLEMENT
 
 New rounds 1-3 implement the worksheet backend, isolated store/category handoff, three live totals, income/expense CRUD, manual installments, and expandable category groups. Round 4 adds controlled upgrade/process-restart/date acceptance, real storage-recovery regressions, and physical Android evidence. Current statuses combine the actual tests shipped in each round with final cross-feature acceptance below. The archived 162-test results describe checkpoint `9039096`, not a worksheet run.
 
+The accepted Soft focus redesign is tracked as UI-1/UI-2/UI-3. Its [current evidence](#ui-1-evidence---4-december-2026) is separate from worksheet round 4's device/process results; earlier passes are preserved as earlier evidence, not a fresh verification of changed UI.
+
 - **planned:** no complete current-scope test/evidence yet.
 - **partial:** some assertions implemented and verified; identify missing behavior/levels explicitly.
 - **passed:** complete required assertions and actual evidence exist. A name, percentage, planned path, old pass, or document check is insufficient.
@@ -88,6 +90,7 @@ These are additional scenarios, not replacements for acceptance. Add more stable
 | WS-RG18 | Long-name deletion confirmation remains scrollable and usable at 320x640/2.5x; cancellation retains the row and confirmation deletes only that row without overflow | [expense UI](../test/features/expenses/presentation/expense_flow_test.dart); W | 3 | passed |
 | WS-RG19 | Required income fields still produce inline errors when scrolled off-screen under keyboard/2.5x text; invalid data is never saved | [income UI](../test/features/income/presentation/income_flow_test.dart); W | 4 | passed |
 | WS-RG20 | A recovered failed SQLite open can retry through worksheet/category management without losing rows; disabled picker retry cannot reset storage | [storage retry](../test/features/summary/presentation/storage_retry_test.dart), [native retry](../integration_test/initialization_retry_test.dart); R/P/W/I | 4 | passed |
+| WS-RG21 | Floating save feedback must not obscure the final category header or block its item Edit action; saved source data stays intact | [summary UI](../test/features/summary/presentation/monthly_summary_page_test.dart); W, reproduced by the initial UI-1 CRUD run, then covered by direct save/expand/Edit assertions | UI-1 | passed |
 
 ## Confirmed-decision trace
 
@@ -231,3 +234,23 @@ New round 3 implementation and required local checks are complete; final Android
 | Documents/artifacts/Git | IDs, links/tables, fixture/schema provenance, diff/staging | passed | 8 WS-FR / 24 WS-AC / 20 WS-RG; 168 local links, 14 Markdown tables and all three reviewed JSON reports checked. Core/schema/generated/frozen legacy artifacts, dependencies, SDK pin, iOS configuration, PRD, AGENTS and archive unchanged from 540d419. Android/CI changes are explicit acceptance routing only; no staging; whitespace clean. |
 
 New round 4 implementation and required local checks are complete. All 8 WS-FR, 24 WS-AC and 20 WS-RG are passed with the combined feature-round tests and final evidence. Final quality: 147 tests, no skips; handwritten lib 1134/1136 (99.82%), domain/application 220/220 (100%). Native suites passed 7 tests per platform; controlled six-process acceptance passed on iOS Simulator, Android emulator and physical Xiaomi 13T. See the [evidence scope](acceptance/round4/README.md) for the debug/schema-fixture and clock/network boundaries; no remote CI or signed iOS device release is claimed. The user owns staging/commit/push. Suggested commit: `test: verify single-sheet offline mobile acceptance`. Stop for user review and Git actions.
+
+## UI-1 evidence - 4 December 2026
+
+This evidence applies to the cream/teal/charcoal/orange theme and Balance-first worksheet. UI-2 financial form layouts and UI-3 category form layouts/final physical acceptance remain planned. Existing forms/categories inherit the theme and are exercised now; round 4's physical/process reports remain historical evidence for that earlier build.
+
+| Check | Current evidence | Result |
+| --- | --- | --- |
+| Shared quality gate | `fvm dart run tool/verify.dart`: pinned Flutter 3.47.5/Dart 3.13.4, formatting, analyzer, schema/helpers and all 151 unit/widget/repository/tool tests; no skips | passed |
+| Coverage | Handwritten lib 1262/1264 = 99.84%; domain/application 220/220 = 100%; existing 85%/95% gates and generated exclusions retained | passed |
+| Palette and contrast | [Theme contract](../test/core/presentation/worksheet_theme_test.dart): exact four palette roles; normal foreground/background pairs >=4.5:1; focus/cursor >=3:1; primary actions >=48 logical pixels | passed |
+| Hierarchy and source preservation | [Summary tests](../test/features/summary/presentation/monthly_summary_page_test.dart): Balance leads; Income/Expenses share a row or stack; maximum Money/long Unicode/Completed/source notes/menu access at 320x640/2.5x; real SQLite snapshot unchanged by viewing/expansion | passed |
+| Main/form/category regression | [Income flows](../test/features/income/presentation/income_flow_test.dart), [expense flows](../test/features/expenses/presentation/expense_flow_test.dart), [category management](../test/features/categories/presentation/category_management_test.dart), [picker](../test/features/categories/presentation/category_picker_test.dart), and [storage retry](../test/features/summary/presentation/storage_retry_test.dart) run with the shared theme; validation, dropdowns, pending/errors, confirmations, draft/duplicate guards and 320x640/2.5x paths retained | passed |
+| WS-RG21 | Initial targeted CRUD run reproduced floating feedback over the last category header. Scaled bottom scroll room fixes it; the new summary regression saves, expands the final category, hits its menu and opens Edit while feedback is visible | passed |
+| Android native | `fvm dart run tool/verify.dart mobile android emulator-5556`: debug APK build and all 8 native integration tests, including [Soft focus fixture/navigation](../integration_test/ui_theme_test.dart), complete financial/category flows, first launch, storage/handoff and recovery | passed |
+| iOS native | `fvm dart run tool/verify.dart mobile ios DEVICE_ID` on the isolated iOS 27.0 Simulator: unsigned debug simulator build and all 8 native integration tests passed, including Soft focus fixture/navigation and financial/category/storage/recovery flows | passed |
+| Visual review | [Reviewed widget renders](acceptance/ui1/README.md): actual overview, expanded Installments/Completed and inherited expense-form theme with isolated synthetic data; text/icons, palette, wrapping and controls inspected | passed |
+
+Financial WS-AC01-23 behavior is retained by the full automated suite and native flows. WS-AC24's fresh physical Android acceptance for the redesigned UI is scheduled in UI-3; no new physical-device, six-process upgrade/date acceptance, remote CI or signed iOS release result is claimed in UI-1. No production financial data is used.
+
+UI-1 implementation and its required local quality/native checks are complete. Current verification is 151 tests plus 8 native tests per platform, with handwritten lib 99.84% and domain/application 100%. UI-2/UI-3 remain planned. Source calculations, schema/generated/legacy artifacts, dependencies, SDK pin, CI, PRD and working agreement are unchanged. The user owns staging/commit/push before requesting UI-2. Suggested commit: `feat: apply Soft focus worksheet UI`.

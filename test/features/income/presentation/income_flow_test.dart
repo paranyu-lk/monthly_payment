@@ -118,7 +118,7 @@ void main() {
     await open(tester);
     await tester.scrollUntilVisible(find.text('Add income'), 150);
     final action = tester
-        .widget<FilledButton>(find.widgetWithText(FilledButton, 'Add income'))
+        .widget<TextButton>(find.widgetWithText(TextButton, 'Add income'))
         .onPressed!;
     action();
     action();
@@ -347,9 +347,7 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       expect(
         tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Add income'),
-            )
+            .widget<TextButton>(find.widgetWithText(TextButton, 'Add income'))
             .onPressed,
         isNull,
       );

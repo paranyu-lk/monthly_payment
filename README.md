@@ -18,6 +18,8 @@ The calendar shell and remaining clock/calendar code have been retired with thei
 
 The calculator reuses Money, category interactions, Riverpod/Drift patterns, and test tooling. Its separate store imports existing categories once, starts income/expenses empty, and preserves legacy planner storage. See the [handoff plan](docs/IMPLEMENTATION_PLAN.md) and test matrix for actual verified behavior.
 
+The accepted **Soft focus** refresh uses cream, teal, charcoal and orange. UI-1 adds a Balance-first worksheet with responsive Income/Expenses summaries, quieter grouped rows, and a shared theme for the existing forms. The three-round [UI delivery plan](docs/IMPLEMENTATION_PLAN.md#accepted-ui-refresh-plan---4-december-2026) and [UI-1 evidence](docs/TEST_MATRIX.md#ui-1-evidence---4-december-2026) distinguish this work from the completed worksheet rounds. Bespoke financial and category form layouts follow in UI-2/UI-3.
+
 Every feature/bug fix ships with meaningful tests in its own round. The user owns staging, commits, and pushes; each round stops for their next instruction.
 
 ## Development

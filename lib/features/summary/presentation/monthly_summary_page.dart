@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/database_providers.dart';
 import '../../../core/domain/financial_records.dart';
-import '../../../core/domain/money.dart';
+import '../../../core/presentation/worksheet_widgets.dart';
 import '../../categories/presentation/category_management_page.dart';
 import '../../expenses/domain/expense_validation.dart';
 import '../../expenses/presentation/expense_form_page.dart';
@@ -112,78 +112,117 @@ class _MonthlySummaryPageState extends ConsumerState<MonthlySummaryPage> {
     }
   }
 
-  Widget _total(String key, String label, Money amount) => Card(
-    key: ValueKey('summary-$key'),
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(
-            'THB ${amount.format()}',
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-        ],
+  Widget _summary(WorksheetSnapshot data) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      WorksheetTotal(
+        key: const ValueKey('summary-balance'),
+        label: 'Balance',
+        amount: data.summary.balance,
+        emphasized: true,
+        caption: data.summary.balance.satang < 0
+            ? 'Expenses exceed income.'
+            : 'Income minus expenses',
       ),
-    ),
-  );
-  Widget _income(IncomeItem item) => Card(
-    key: ValueKey('income-${item.id}'),
-    child: ListTile(
-      title: Text(item.name),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('THB ${item.amount.format()}'),
-          if (item.notes.isNotEmpty) Text(item.notes),
-        ],
-      ),
-      trailing: PopupMenuButton<String>(
-        key: ValueKey('income-menu-${item.id}'),
-        tooltip: 'Options for ${item.name}',
-        enabled: !_busy,
-        itemBuilder: (_) => const [
-          PopupMenuItem(value: 'edit', child: Text('Edit')),
-          PopupMenuItem(value: 'delete', child: Text('Delete')),
-        ],
-        onSelected: (action) {
-          if (action == 'edit') {
-            _form(item);
-          } else {
-            _delete(item);
+      const SizedBox(height: 12),
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final income = WorksheetTotal(
+            key: const ValueKey('summary-income'),
+            label: 'Income',
+            amount: data.summary.income,
+          );
+          final expenses = WorksheetTotal(
+            key: const ValueKey('summary-expenses'),
+            label: 'Expenses',
+            amount: data.summary.expenses,
+          );
+          if (constraints.maxWidth < 340 ||
+              MediaQuery.textScalerOf(context).scale(14) > 18) {
+            return Column(
+              children: [income, const SizedBox(height: 12), expenses],
+            );
           }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: income),
+              const SizedBox(width: 12),
+              Expanded(child: expenses),
+            ],
+          );
         },
       ),
+    ],
+  );
+  Widget _income(IncomeItem item) => WorksheetRecordRow(
+    key: ValueKey('income-${item.id}'),
+    name: item.name,
+    amount: item.amount,
+    details: [if (item.notes.isNotEmpty) Text(item.notes)],
+    menu: PopupMenuButton<String>(
+      key: ValueKey('income-menu-${item.id}'),
+      tooltip: 'Options for ${item.name}',
+      enabled: !_busy,
+      itemBuilder: (_) => const [
+        PopupMenuItem(value: 'edit', child: Text('Edit')),
+        PopupMenuItem(value: 'delete', child: Text('Delete')),
+      ],
+      onSelected: (action) {
+        if (action == 'edit') {
+          _form(item);
+        } else {
+          _delete(item);
+        }
+      },
     ),
   );
   Widget _data(WorksheetSnapshot data) => ListView(
     key: const ValueKey('worksheet-scroll'),
-    padding: const EdgeInsets.all(16),
+    // Give the final group enough scroll room above a floating message.
+    padding: EdgeInsets.fromLTRB(
+      16,
+      16,
+      16,
+      96 * MediaQuery.textScalerOf(context).scale(14) / 14,
+    ),
     children: [
-      _total('income', 'Income', data.summary.income),
-      _total('expenses', 'Expenses', data.summary.expenses),
-      _total('balance', 'Balance', data.summary.balance),
-      const SizedBox(height: 16),
-      Text('Income items', style: Theme.of(context).textTheme.titleLarge),
-      const SizedBox(height: 8),
-      if (_deleting == 'income')
-        const LinearProgressIndicator(semanticsLabel: 'Deleting income'),
-      FilledButton.icon(
-        onPressed: _busy ? null : () => _form(),
-        icon: const Icon(Icons.add),
-        label: const Text('Add income'),
+      _summary(data),
+      const SizedBox(height: 24),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          WorksheetSectionHeading(
+            title: 'Income items',
+            action: TextButton.icon(
+              onPressed: _busy ? null : () => _form(),
+              icon: const Icon(Icons.add),
+              label: const Text('Add income'),
+            ),
+          ),
+          if (_deleting == 'income')
+            const LinearProgressIndicator(semanticsLabel: 'Deleting income'),
+          if (data.income.isEmpty)
+            const WorksheetNotice(
+              message: 'No income yet. Add your first income.',
+              icon: Icons.account_balance_wallet_outlined,
+            ),
+          if (data.income.isNotEmpty)
+            Card(
+              child: Column(
+                children: [
+                  for (var i = 0; i < data.income.length; i++) ...[
+                    if (i > 0) const Divider(indent: 12, endIndent: 12),
+                    _income(data.income[i]),
+                  ],
+                ],
+              ),
+            ),
+        ],
       ),
-      if (data.income.isEmpty)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 16),
-          child: Text('No income yet. Add your first income.'),
-        ),
-      for (final item in data.income) _income(item),
       const SizedBox(height: 24),
       Text('Expense categories', style: Theme.of(context).textTheme.titleLarge),
-      const SizedBox(height: 8),
+      const SizedBox(height: 12),
       if (_deleting == 'expense')
         const LinearProgressIndicator(semanticsLabel: 'Deleting expense'),
       FilledButton.icon(
@@ -192,9 +231,9 @@ class _MonthlySummaryPageState extends ConsumerState<MonthlySummaryPage> {
         label: const Text('Add expense'),
       ),
       if (data.expenses.isEmpty)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 16),
-          child: Text('No expenses yet.'),
+        const WorksheetNotice(
+          message: 'No expenses yet.',
+          icon: Icons.receipt_long_outlined,
         ),
       ExpenseGroups(
         data: data,
@@ -209,7 +248,11 @@ class _MonthlySummaryPageState extends ConsumerState<MonthlySummaryPage> {
     canPop: !_busy,
     child: Scaffold(
       appBar: AppBar(
-        title: const Text('Monthly Payment'),
+        title: const Text(
+          'Monthly Payment',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
           IconButton(
             tooltip: 'Manage categories',
@@ -225,39 +268,45 @@ class _MonthlySummaryPageState extends ConsumerState<MonthlySummaryPage> {
         ],
       ),
       body: SafeArea(
-        child: ref
-            .watch(worksheetProvider)
-            .when(
-              skipLoadingOnRefresh: false,
-              loading: () => const Center(
-                child: CircularProgressIndicator(
-                  semanticsLabel: 'Loading worksheet',
-                ),
-              ),
-              error: (error, stack) => Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'Could not load worksheet. Your saved data is kept.',
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          // Drift can retain a failed open future. Recreate the
-                          // connection after storage has been recovered.
-                          ref.invalidate(databaseProvider);
-                          ref.invalidate(worksheetProvider);
-                        },
-                        child: const Text('Try again'),
-                      ),
-                    ],
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: ref
+                .watch(worksheetProvider)
+                .when(
+                  skipLoadingOnRefresh: false,
+                  loading: () => const Center(
+                    child: CircularProgressIndicator(
+                      semanticsLabel: 'Loading worksheet',
+                    ),
                   ),
+                  error: (error, stack) => Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const WorksheetNotice(
+                            message: 'Could not load worksheet. Your saved data is kept.',
+                            icon: Icons.storage_outlined,
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              // Drift can retain a failed open future. Recreate the
+                              // connection after storage has been recovered.
+                              ref.invalidate(databaseProvider);
+                              ref.invalidate(worksheetProvider);
+                            },
+                            child: const Text('Try again'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  data: _data,
                 ),
-              ),
-              data: _data,
-            ),
+          ),
+        ),
       ),
     ),
   );

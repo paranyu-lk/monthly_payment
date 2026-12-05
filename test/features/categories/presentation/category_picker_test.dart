@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monthly_payment/core/data/app_database.dart';
 import 'package:monthly_payment/core/data/database_providers.dart';
+import 'package:monthly_payment/core/presentation/worksheet_theme.dart';
 import 'package:monthly_payment/features/categories/domain/category_rules.dart';
 import 'package:monthly_payment/features/categories/presentation/category_picker.dart';
 
@@ -80,6 +81,7 @@ void main() {
         child: MediaQuery(
           data: MediaQueryData(textScaler: TextScaler.linear(scale)),
           child: MaterialApp(
+            theme: worksheetTheme(),
             home: PickerHost(initial: initial, enabled: enabled),
           ),
         ),
